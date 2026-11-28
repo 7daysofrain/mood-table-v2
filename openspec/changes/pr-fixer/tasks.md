@@ -196,7 +196,7 @@
   un push. Las reglas nuevas son `fixRoundsSpent` y `sameCheckTwice`, con su motivo en el aviso final.
   Si GitHub no da los commits, se decide como si no hubiera vueltas: el tope de gasto sigue acotando.
   El login de la App es configurable (`FIX_APP_LOGIN`).
-- [ ] 3.3 **(test en rojo)** La PR que cambia y el reinicio (`src/fixer/*.test.ts`, decisiones 6 y 9):
+- [x] 3.3 **(test en rojo)** La PR que cambia y el reinicio (`src/fixer/*.test.ts`, decisiones 6 y 9):
   - antes del push, con la PR cerrada, con la etiqueta `babysitter:stop` o con la cabeza en otro SHA,
     no se sube nada y el trabajo acaba como obsoleto;
   - al arrancar, un trabajo `running` en su primer intento se vuelve a empezar, y en el segundo queda
@@ -204,9 +204,16 @@
   - con la cabeza cambiada, queda obsoleto sin reintentar;
   - en `core/graph.test.ts`: `interrupted` da el aviso del estado final con el motivo, y obsoleto
     termina sin aviso.
-- [ ] 3.4 La comprobación antes del push y el arranque del *fixer* (`src/fixer/`).
+- [x] 3.4 La comprobación antes del push y el arranque del *fixer* (`src/fixer/`).
 
   Verificar: los tests de 3.3 en verde; `pnpm lint`, `pnpm typecheck` y `pnpm test` en verde.
+
+  Al implementar: los tests del grafo van en `core/graph-fix.test.ts`, con los demás del arreglo, y
+  pasaban ya: `interrupted` iba al aviso final desde la sección 2. Un trabajo obsoleto con la misma
+  cabeza en la foto no termina el hilo: la foto puede ir por detrás de GitHub, así que sigue esperando
+  sin aviso hasta ver el push nuevo, y una PR cerrada o detenida la termina el *driver*, como siempre. Si
+  al arrancar no se puede leer la PR, el trabajo se queda en marcha y lo dice el log; el babysitter avisa
+  al pasar su tiempo máximo.
 - [ ] 3.5 Documentación: `docs/umbrales-para-specs.md` (N = 3, *asumido*), README §2.2 (los límites)
   y `prompts.md`.
 - [ ] 3.6 **Prueba a mano** (sin commit), con el sistema en marcha:
