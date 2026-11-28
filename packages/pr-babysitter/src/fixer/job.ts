@@ -55,8 +55,13 @@ export function fixTrailer(finding: Finding): string {
   }
 }
 
-function commitMessage(finding: Finding): string {
-  return `fix: arreglar ${findingLabel(finding)}\n\nBabysitter-Fix: ${fixTrailer(finding)}\n`;
+/**
+ * El mensaje del commit: qué arregla (`Babysitter-Fix`) y de qué push (`Babysitter-Push`, el SHA del
+ * trabajo). Con el segundo, el babysitter agrupa los commits del sistema en push para contar las
+ * vueltas (decisión 7), aunque dos push suyos vayan seguidos.
+ */
+function commitMessage(finding: Finding, push: string): string {
+  return `fix: arreglar ${findingLabel(finding)}\n\nBabysitter-Fix: ${fixTrailer(finding)}\nBabysitter-Push: ${push}\n`;
 }
 
 /** Arregla un hallazgo en el clon: el commit si pasa, o por qué no. */
@@ -76,7 +81,7 @@ async function fixOne(
     await discardChanges(dir);
     return { costUsd, unfixed: reason };
   }
-  await commitAll(dir, commitMessage(finding), deps.author);
+  await commitAll(dir, commitMessage(finding, job.sha), deps.author);
   return { costUsd };
 }
 

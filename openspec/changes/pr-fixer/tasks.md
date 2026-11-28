@@ -179,16 +179,23 @@
 
 ## 3. MOO-194 · infra
 
-- [ ] 3.1 **(test en rojo)** Las vueltas (`design.md` decisión 7):
+- [x] 3.1 **(test en rojo)** Las vueltas (`design.md` decisión 7):
   - **`core/decision.test.ts`:** `publish` con N push de la App desde el último commit ajeno, y con la
     misma comprobación en los *trailers* de los dos últimos push de la App y fallando otra vez; `fix`
     tras un push del mantenedor;
   - **`adapters/fix-rounds.test.ts`:** de una lista de commits (fixture), cuántos push de la App hay
     desde el último commit ajeno y qué comprobaciones arreglaron los dos últimos.
-- [ ] 3.2 El puerto `FixRounds` (`core/ports.ts`), su adaptador con el PAT (`adapters/fix-rounds.ts`),
+- [x] 3.2 El puerto `FixRounds` (`core/ports.ts`), su adaptador con el PAT (`adapters/fix-rounds.ts`),
   las reglas en `decide()` y `FIX_MAX_ROUNDS` en la configuración.
 
   Verificar: los tests de 3.1 en verde; `pnpm lint`, `pnpm typecheck` y `pnpm test` en verde.
+
+  Al implementar: de los commits no se sabe qué push trajo cada uno, y dos push del sistema pueden ir
+  seguidos. Cada commit del *fixer* lleva otro *trailer*, `Babysitter-Push: <SHA del trabajo>`, y el
+  adaptador agrupa por él. Un commit del sistema sin ese *trailer* (anterior a este cambio) cuenta como
+  un push. Las reglas nuevas son `fixRoundsSpent` y `sameCheckTwice`, con su motivo en el aviso final.
+  Si GitHub no da los commits, se decide como si no hubiera vueltas: el tope de gasto sigue acotando.
+  El login de la App es configurable (`FIX_APP_LOGIN`).
 - [ ] 3.3 **(test en rojo)** La PR que cambia y el reinicio (`src/fixer/*.test.ts`, decisiones 6 y 9):
   - antes del push, con la PR cerrada, con la etiqueta `babysitter:stop` o con la cabeza en otro SHA,
     no se sube nada y el trabajo acaba como obsoleto;

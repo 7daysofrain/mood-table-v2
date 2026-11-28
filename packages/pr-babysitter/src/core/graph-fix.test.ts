@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 import type { FixJob, FixStatus } from './fix.ts';
 import { createTrackingGraph, PR_ACTION_NODES, threadConfig } from './graph.ts';
 import { type Notice, noticeSummary } from './notice.ts';
-import type { DecisionModel, Findings, Fixer, Notifier } from './ports.ts';
+import type { DecisionModel, Findings, Fixer, FixRoundCount, FixRounds, Notifier } from './ports.ts';
 import type { Check, PullRequestSnapshot } from './pull-request.ts';
 import type { CheckFinding, Finding, PullRequestContext } from './triage.ts';
 
@@ -82,6 +82,7 @@ function fakeFixer() {
     spentUsd: 0,
     requestFails: false,
     statusFails: false,
+    rounds: { pushes: 0, repeatedChecks: [] } as FixRoundCount,
   };
   const fixer: Fixer = {
     request(job) {
@@ -93,7 +94,8 @@ function fakeFixer() {
       recorded.statusFails ? Promise.reject(new Error('el fixer no contesta')) : Promise.resolve(recorded.status),
     spent: () => Promise.resolve(recorded.spentUsd),
   };
-  return { fixer, recorded };
+  const fixRounds: FixRounds = { read: () => Promise.resolve(recorded.rounds) };
+  return { fixer, fixRounds, recorded };
 }
 
 function recordingNotifier() {
@@ -109,7 +111,7 @@ function recordingNotifier() {
 
 function setup(found: Finding[], { enabled = true } = {}) {
   const { notifier, notices } = recordingNotifier();
-  const { fixer, recorded } = fakeFixer();
+  const { fixer, fixRounds, recorded } = fakeFixer();
   const summaries: string[] = [];
   const graph = createTrackingGraph(
     {
@@ -126,6 +128,7 @@ function setup(found: Finding[], { enabled = true } = {}) {
       },
       checkReruns: { rerun: () => Promise.resolve() },
       fixer,
+      fixRounds,
     },
     new MemorySaver(),
     {
@@ -139,7 +142,7 @@ function setup(found: Finding[], { enabled = true } = {}) {
         ruleChecks: ['lint', 'typecheck'],
         sonarIssuesCheck: 'sonar-issues',
       },
-      fix: { enabled, budgetUsd: 2, timeoutMs: 60 * MINUTE },
+      fix: { enabled, budgetUsd: 2, timeoutMs: 60 * MINUTE, maxRounds: 3 },
     },
   );
   const config = threadConfig(74);
@@ -399,6 +402,47 @@ describe('pr-fix · El arreglo no pasa del tope de gasto de la PR', () => {
     await run.resume(snapshot(5, { checks: LINT_FAILS }));
 
     expect(run.recorded.jobs[0]?.budgetUsd).toBe(1.5);
+  });
+});
+
+describe('pr-fix · El sistema deja de arreglar cuando las vueltas no acaban', () => {
+  it('con 3 push del sistema desde el último del mantenedor, no pide el arreglo y avisa con el motivo', async () => {
+    const run = setup([checkFinding('lint')]);
+    run.recorded.rounds = { pushes: 3, repeatedChecks: [] };
+    await run.start(snapshot(0));
+    await run.resume(snapshot(5, { checks: LINT_FAILS }));
+
+    expect(run.recorded.jobs).toEqual([]);
+    expect(after(run.notices)).toEqual([
+      {
+        status: 'needsIntervention',
+        reasons: [{ kind: 'checksFailed', checks: ['lint'] }, { kind: 'fixRoundsSpent', rounds: 3 }],
+      },
+    ]);
+    expect((await run.state()).values).toMatchObject({ decision: { action: 'publish', rule: 'fixRoundsSpent' } });
+  });
+
+  it('la misma comprobación falla tras dos arreglos: no pide el arreglo y avisa de cuál', async () => {
+    const run = setup([checkFinding('lint')]);
+    run.recorded.rounds = { pushes: 2, repeatedChecks: ['lint'] };
+    await run.start(snapshot(0));
+    await run.resume(snapshot(5, { checks: LINT_FAILS }));
+
+    expect(run.recorded.jobs).toEqual([]);
+    const [notice] = after(run.notices);
+    expect(notice).toEqual({
+      status: 'needsIntervention',
+      reasons: [{ kind: 'checksFailed', checks: ['lint'] }, { kind: 'sameCheckTwice', checks: ['lint'] }],
+    });
+  });
+
+  it('tras un push del mantenedor, con la cuenta a cero, vuelve a pedir el arreglo', async () => {
+    const run = setup([checkFinding('lint')]);
+    run.recorded.rounds = { pushes: 0, repeatedChecks: [] };
+    await run.start(snapshot(0));
+    await run.resume(snapshot(5, { checks: LINT_FAILS }));
+
+    expect(run.recorded.jobs).toHaveLength(1);
   });
 });
 

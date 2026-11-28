@@ -742,3 +742,21 @@ describe('un comentario nuevo', () => {
     expect(error).not.toBeInstanceOf(GitHubRequestRejectedError);
   });
 });
+
+describe('los commits de una PR (change pr-fixer, decisión 7)', () => {
+  it('los lee del primero al último, con el login del autor y el mensaje', async () => {
+    const body = JSON.stringify([
+      { sha: 'a1', author: { login: '7daysofrain' }, commit: { message: 'feat: a1' } },
+      { sha: 'b1', author: null, commit: { message: 'fix: b1\n\nBabysitter-Fix: check:lint\n' } },
+    ]);
+    const { fetch, calls } = fakeFetch(() => json(body));
+
+    const commits = await reader(fetch).listPullRequestCommits(74);
+
+    expect(commits).toEqual([
+      { sha: 'a1', author: '7daysofrain', message: 'feat: a1' },
+      { sha: 'b1', author: null, message: 'fix: b1\n\nBabysitter-Fix: check:lint\n' },
+    ]);
+    expect(calls[0]?.url).toContain('/repos/7daysofrain/mood-table-v2/pulls/74/commits');
+  });
+});

@@ -81,7 +81,7 @@ describe('la configuración del entorno', () => {
     expect(result.ok && result.config.githubReviewer).toBe('otro-revisor[bot]');
   });
 
-  it('con FIXER_URL, arregla: por defecto encendido, con 2 $ de tope y una hora de espera (change pr-fixer)', () => {
+  it('con FIXER_URL, arregla: por defecto encendido, con 2 $ de tope, una hora de espera y 3 vueltas (change pr-fixer)', () => {
     const result = loadConfig({ ...env, FIXER_URL: 'http://fixer:8080' });
 
     expect(result.ok && result.config.fix).toEqual({
@@ -89,19 +89,27 @@ describe('la configuración del entorno', () => {
       enabled: true,
       budgetUsd: 2,
       timeoutMs: 60 * 60_000,
+      maxRounds: 3,
+      appLogin: 'mood-table-pr-babysitter[bot]',
     });
   });
 
-  it('lee si se arregla, el tope y la espera del arreglo', () => {
+  it('lee si se arregla, el tope, la espera y las vueltas del arreglo', () => {
     const result = loadConfig({
       ...env,
       FIXER_URL: 'http://fixer:8080',
       FIX_ENABLED: 'false',
       FIX_BUDGET_USD: '0.5',
       FIX_TIMEOUT_MINUTES: '30',
+      FIX_MAX_ROUNDS: '1',
     });
 
-    expect(result.ok && result.config.fix).toMatchObject({ enabled: false, budgetUsd: 0.5, timeoutMs: 30 * 60_000 });
+    expect(result.ok && result.config.fix).toMatchObject({
+      enabled: false,
+      budgetUsd: 0.5,
+      timeoutMs: 30 * 60_000,
+      maxRounds: 1,
+    });
   });
 
   it('FIX_ENABLED solo vale true o false', () => {

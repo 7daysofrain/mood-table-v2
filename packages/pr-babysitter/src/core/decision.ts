@@ -17,8 +17,9 @@ import type { Finding, FirstTriage, TriageRoundKind, Verdict } from './triage.ts
  * `skipRerun` no los relanza, porque la PR causa el fallo (`prCausesFailure`); `fix` pide arreglar
  * los hallazgos reales (`fixable`); `publish` publica el resumen del triaje y avisa del estado final,
  * con la regla de por qué no se arregla: no hay nada real (`finalState`), el arreglo está apagado
- * (`fixDisabled`), los reales son relanzables que la PR no causa (`notCausedByPr`) o no queda tope
- * (`fixBudgetSpent`).
+ * (`fixDisabled`), los reales son relanzables que la PR no causa (`notCausedByPr`), se han agotado las
+ * vueltas (`fixRoundsSpent`), la comprobación que arreglaron los dos últimos push del sistema vuelve a
+ * fallar (`sameCheckTwice`) o no queda tope (`fixBudgetSpent`).
  */
 export const decisionSchema = z.object({
   action: z.enum(['rerun', 'skipRerun', 'fix', 'publish']),
@@ -29,6 +30,8 @@ export const decisionSchema = z.object({
     'fixable',
     'fixDisabled',
     'notCausedByPr',
+    'fixRoundsSpent',
+    'sameCheckTwice',
     'fixBudgetSpent',
   ]),
 });
@@ -49,6 +52,10 @@ export interface FixContext {
   enabled: boolean;
   /** Si queda tope de gasto para arreglar en la PR (decisión 8). */
   budgetLeft: boolean;
+  /** Si quedan vueltas: menos de N push del sistema desde el último commit ajeno (decisión 7). */
+  roundsLeft: boolean;
+  /** Las comprobaciones que arreglaron los dos últimos push del sistema (decisión 7). */
+  repeatedChecks: string[];
 }
 
 /**
@@ -64,7 +71,12 @@ function decideFinal(fix: FixContext | undefined): Decision {
   const real = fix?.findings.filter(({ verdict }) => verdict.class === 'valid') ?? [];
   if (!fix || real.length === 0) return { action: 'publish', rule: 'finalState' };
   if (!fix.enabled) return { action: 'publish', rule: 'fixDisabled' };
-  if (!real.some(isFixable)) return { action: 'publish', rule: 'notCausedByPr' };
+  const fixable = fix.findings.filter(isFixable);
+  if (fixable.length === 0) return { action: 'publish', rule: 'notCausedByPr' };
+  if (!fix.roundsLeft) return { action: 'publish', rule: 'fixRoundsSpent' };
+  if (fixable.some(({ finding }) => finding.source === 'check' && fix.repeatedChecks.includes(finding.name))) {
+    return { action: 'publish', rule: 'sameCheckTwice' };
+  }
   if (!fix.budgetLeft) return { action: 'publish', rule: 'fixBudgetSpent' };
   return { action: 'fix', rule: 'fixable' };
 }
