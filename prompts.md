@@ -2925,6 +2925,12 @@ Instrucciones de `poke-holes` antes y después ([commit `4f7738f`](https://githu
 
 *Claude Code (`claude-opus-5-5`, 28-nov). La IA reconstruyó el contenedor de casa desde `main`, abrió la rama de `MOO-194` y siguió la sección 3 con TDD. Las vueltas se cuentan desde los commits de la PR, sin estado propio. Al escribirlo vio un hueco que el design no resolvía: de los commits no se sabe qué push trajo cada uno, y dos push del sistema pueden ir seguidos. Lo resolvió con un* trailer *más en cada commit del* fixer *(`Babysitter-Push`) y lo dejó apuntado en las tasks. El* fixer *mira la PR justo antes del push y retoma una vez los trabajos que se quedaron a medias al reiniciarse.*
 
+**Prompt 2** (con la #217 integrada, tras `/opsx:verify pr-fixer`, que dio un aviso: el escenario *El coste queda registrado* pide verlo en la traza del push, y solo estaba en el log del* fixer*):
+
+> Arreglarlo en una tarea
+
+*La IA había propuesto las dos salidas: una tarea pequeña antes de archivar, o reescribir el escenario para que dijera «en el log». Recomendó la tarea, porque al archivar la spec principal habría dicho algo falso. El mantenedor eligió la tarea (`MOO-199`, sección 4 del change): `esperarArreglo` pide al* fixer *el coste del trabajo cuando acaba y lo deja, con lo gastado por la PR, en el estado del arreglo, que LangSmith guarda en la traza.*
+
 ---
 
 ### 7. Pull Requests

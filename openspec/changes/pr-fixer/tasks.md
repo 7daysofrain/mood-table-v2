@@ -240,7 +240,7 @@
 
 ## 4. MOO-199 · infra
 
-- [ ] 4.1 **(test en rojo)** El coste del arreglo en la traza (`design.md` decisión 8, escenario *El
+- [x] 4.1 **(test en rojo)** El coste del arreglo en la traza (`design.md` decisión 8, escenario *El
   coste queda registrado* de `pr-fix`):
   - en `src/fixer/store.test.ts`, el coste de un trabajo es la suma de sus `query()`, también entre
     sus dos intentos, sin contar los de otro push de la misma PR;
@@ -250,11 +250,11 @@
   - en `core/graph-fix.test.ts`, cuando el trabajo acaba (subido, fallido, interrumpido u obsoleto),
     `esperarArreglo` deja en el estado del arreglo su coste y lo gastado por la PR, una sola vez; si el
     *fixer* no lo da, el hilo sigue igual y lo dice el log.
-- [ ] 4.2 La ruta, el puerto `Fixer.cost` (`core/ports.ts`, `core/fix.ts`), su adaptador y
+- [x] 4.2 La ruta, el puerto `Fixer.cost` (`core/ports.ts`, `core/fix.ts`), su adaptador y
   `esperarArreglo`.
 
   Verificar: los tests de 4.1 en verde; `pnpm lint`, `pnpm typecheck` y `pnpm test` en verde.
-- [ ] 4.3 Documentación: `design.md` decisión 8 y el boceto del puerto (decisión 3), la fila *Fixer*
+- [x] 4.3 Documentación: `design.md` decisión 8 y el boceto del puerto (decisión 3), la fila *Fixer*
   del README §2.2 y `prompts.md`.
 - [ ] 4.4 **Prueba a mano** (sin commit), con el sistema en marcha desde esta rama: una PR de prueba
   con un hallazgo real. Verificar en LangSmith que la salida de `esperarArreglo` da el coste del
