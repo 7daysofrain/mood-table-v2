@@ -216,7 +216,7 @@
   al pasar su tiempo máximo.
 - [x] 3.5 Documentación: `docs/umbrales-para-specs.md` (N = 3, *asumido*), README §2.2 (los límites)
   y `prompts.md`.
-- [ ] 3.6 **Prueba a mano** (sin commit), con el sistema en marcha:
+- [x] 3.6 **Prueba a mano** (sin commit), con el sistema en marcha:
   - con `FIX_MAX_ROUNDS=1`, una PR de prueba cuyo arreglo deja otro hallazgo real: tras el primer
     arreglo, aviso con el motivo de las vueltas;
   - un push del mantenedor mientras el *fixer* arregla: no se sube nada, y el push se sigue;
@@ -225,6 +225,16 @@
 
   Verificar: los cuatro puntos y, en LangSmith, el camino de nodos y la decisión con su regla de cada
   hilo. Los enlaces, en la descripción de la PR de la tarea.
+
+  Al implementar (28-nov, PR #218 a #221, cerradas sin integrar): pasan los cuatro.
+  - **Push del mantenedor** (#218): el trabajo acabó obsoleto antes del push y el push nuevo se trió y
+    se arregló.
+  - **Reinicio a mitad** (#218): el trabajo se retomó con el tope rebajado por lo gastado, se subió y no
+    hubo aviso del reinicio.
+  - **`babysitter:stop`** (#219): obsoleto, sin push, con el aviso de que se detiene.
+  - **Las vueltas** (#221): un arreglo que deja otro hallazgo real no salió de forma natural en la #220.
+    La #221 lo simula con un commit con autor de la App y sus *trailers*. `decidir` publicó con
+    `fixRoundsSpent` y el aviso dio el motivo, que decía «1 arreglos»: corregida la concordancia.
 
 ## Workflow follow-up
 
