@@ -2931,6 +2931,32 @@ Instrucciones de `poke-holes` antes y después ([commit `4f7738f`](https://githu
 
 *La IA había propuesto las dos salidas: una tarea pequeña antes de archivar, o reescribir el escenario para que dijera «en el log». Recomendó la tarea, porque al archivar la spec principal habría dicho algo falso. El mantenedor eligió la tarea (`MOO-199`, sección 4 del change): `esperarArreglo` pide al* fixer *el coste del trabajo cuando acaba y lo deja, con lo gastado por la PR, en el estado del arreglo, que LangSmith guarda en la traza.*
 
+#### 6.108 Comprobar si el PR Babysitter puede arreglar las PR de Dependabot (`MOO-191`, *spike*)
+
+**Prompt 1** (con el plan aprobado de probar en un repo público de prueba):
+
+> ¿Por qué no lo podemos probar en este mismo repo?
+
+*Claude Code (`claude-opus-5-5`, 28-nov). La IA había propuesto el repo de prueba por cautela, para no dejar sin mantener una PR real. Al preguntarlo el humano, rehízo la cuenta: la #216 es la PR semanal del grupo, que Dependabot sustituye cada semana, un commit vacío no cambia código y `@dependabot recreate` la deja como estaba; la prueba gana la configuración, el `main` y la CI reales. Lo que se perdía (el actor no es la App del arreglador) se perdía igual en el repo de prueba. Recomendó la #216, cambió el non-goal en Linear y la probó: Dependabot se negó al rebase a los 4 s por un commit vacío, `recreate` rehízo la misma PR en 6 min, y `[dependabot skip]` evitó la negativa.*
+
+**Prompt 2** (con la #216 llevando un commit con `[dependabot skip]` y la propuesta de dejarlo hasta que avanzara `main`):
+
+> Tanto y cuando merece la pena esperar. ¿Merece la pena por la información que obtenemos esperar horas o días? O si no, la cerramos ya.
+
+*La IA rectificó su propia recomendación: esperar solo confirmaba lo que la documentación dice con esas palabras, y ninguno de los dos resultados cambiaba el veredicto. Lo dejó como límite en el documento del* spike *y cerró con `recreate` para dejar la #216 limpia.*
+
+**Prompt 3** (respuesta a la puerta de `/close-spike`: veredicto, tiempo y capturas):
+
+> 1- Aprobado
+> 2- 1/2 dia
+> 3- Quiero una sola captura, que cuando dependabot haga una PR, el babysitter la trate como si fuera mia, lanze Codex, trie y arregle
+
+*La IA había propuesto tres capturas (pedir la revisión en cada push, arreglarlas, y el fallo de la #216 en el cliente del modelo de decisión). El humano las juntó en una. La IA la redactó con la duda que deja el* spike *para su refinamiento: un arreglo en la rama hace que Dependabot deje de mantener la PR, y no se sabe si la semanal siguiente la cierra. Resultado: D132, BA2 refutado, BA7 ampliado y BQ3 resuelta. ½ día frente a ½ de* timebox*.*
+
+*Ajustes:*
+- *La IA empezó a investigar y a escribir en Linear antes de plantear el* spike *con `/create-spike`, y escribió con el conector de Linear de claude.ai, fuera de la lista* deny *y del hook de `.claude/settings.json`. Paró al leer `workflow.md` §7, lo dijo, y el humano autenticó el MCP del proyecto antes de seguir.*
+- *Al pedir la revisión de Codex en la #216 salió un hallazgo que nadie buscaba: Codex tampoco revisa solos los push siguientes de una PR de Dependabot. Pasó al veredicto: el sistema la pide en cada push.*
+
 ---
 
 ### 7. Pull Requests
