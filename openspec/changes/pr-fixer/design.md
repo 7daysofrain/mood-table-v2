@@ -189,7 +189,9 @@ acotan lo que tarda en seguirse un push del mantenedor mientras el trabajo, ya i
   (`fixJobSchema`, `fixStatusSchema`), como los adaptadores. `src/core` sigue sin importar nada del
   *fixer*.
 - **Tres rutas, no dos:** `GET /pulls/:pr/spent` da lo gastado por la PR, que el puerto pide aparte
-  (`Fixer.spent`).
+  (`Fixer.spent`). El estado del trabajo no lo lleva, a diferencia del boceto de la decisión 3.
+- *Con `MOO-199` (28-nov), cuatro:* `GET /jobs/:pr/:sha/cost` da lo que ha costado el trabajo de ese
+  push, entre sus intentos, y lo gastado por la PR (`Fixer.cost`). Ver la decisión 8.
 - **La rama no va en el trabajo:** el *fixer* la lee de GitHub con el token de la App, la misma
   lectura que hará la comprobación antes del push (`MOO-194`).
 - **El clon sale de la URL pública, sin token,** para que el agente no lo encuentre en `.git/config`;
@@ -282,6 +284,12 @@ de partida que se mide en la prueba a mano (`docs/umbrales-para-specs.md`).
   PR al encolar cada trabajo y, al sacarlo, le resta lo gastado desde entonces. Si no, un trabajo
   encolado mientras otro de la misma PR seguía gastando conservaba el tope calculado al encolarse, y
   la PR podía pasar de su tope.
+- *Implementado así, tras verificar el change (28-nov, `MOO-199`):* lo gastado no va en `status`, sino
+  en su propia ruta (decisión 4). Para que la traza del push dé el coste (escenario *El coste queda
+  registrado* de `pr-fix`), `esperarArreglo` pide al *fixer*, cuando el trabajo acaba (subido,
+  fallido, interrumpido u obsoleto), lo que ha costado y lo gastado por la PR, y lo deja en el estado
+  del arreglo (`fix.cost`), que va en la salida del nodo. Lo pide una vez; si el *fixer* no lo da, el
+  hilo sigue igual y lo dice el log. Antes solo estaba en el log y en la SQLite del *fixer*.
 - **Es aparte del tope del triaje** (0,05 $, D90), que paga otro proveedor con otro saldo.
 - **Por qué 2 $:** no está para ahorrar, sino para frenar lo anómalo. Se mide en la prueba a mano, como
   se hizo con el tope del triaje.

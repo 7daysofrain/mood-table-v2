@@ -83,6 +83,15 @@ describe('las rutas del fixer (design.md decisión 4)', () => {
     expect(await response.json()).toEqual({ usd: 0.4 });
   });
 
+  it('GET /jobs/:pr/:sha/cost da el coste del trabajo y lo gastado por la PR (MOO-199)', async () => {
+    store.addCost(12, 'abc123', 0.4);
+    store.addCost(12, 'otro', 0.1);
+
+    const response = await fetch(`${base}/jobs/12/abc123/cost`);
+
+    expect(await response.json()).toEqual({ pushUsd: 0.4, pullRequestUsd: 0.5 });
+  });
+
   it('otra ruta da 404', async () => {
     expect((await fetch(`${base}/jobs`)).status).toBe(404);
     expect((await fetch(`${base}/jobs/doce/abc`)).status).toBe(404);

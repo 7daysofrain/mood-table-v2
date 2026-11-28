@@ -3,7 +3,7 @@
  * sin saber quién se lo da. Los adaptadores de GitHub y Linear los implementan; los tests, con
  * falsos.
  */
-import type { FixJob, FixStatus } from './fix.ts';
+import type { FixCost, FixJob, FixStatus } from './fix.ts';
 import type { Notice } from './notice.ts';
 import type { Check, OpenPullRequest, Review, ReviewerThreads } from './pull-request.ts';
 import type {
@@ -89,6 +89,8 @@ export interface Fixer {
   status(pullRequestNumber: number, sha: string): Promise<FixStatus>;
   /** Lo que llevan gastado en dólares los arreglos de la PR, entre todos sus pushes (decisión 8). */
   spent(pullRequestNumber: number): Promise<number>;
+  /** Lo que ha costado el trabajo de ese push y lo que lleva gastado la PR (decisión 8). */
+  cost(pullRequestNumber: number, sha: string): Promise<FixCost>;
 }
 
 /** Las vueltas del arreglo en una PR (change pr-fixer, decisión 7). */

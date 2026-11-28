@@ -52,6 +52,8 @@ import * as z from 'zod';
 import { type Decision, decide, decisionSchema, isFixable } from './decision.ts';
 import {
   findingLabel,
+  fixCostSchema,
+  type FixCost,
   type FixReason,
   fixReasonSchema,
   type FixStatus,
@@ -216,6 +218,7 @@ const TrackingState = new StateSchema({
       requestedAt: z.number().optional(),
       status: fixStatusSchema.optional(),
       headChangedAt: z.number().optional(),
+      cost: fixCostSchema.optional(),
     })
     .optional(),
   /**
@@ -308,6 +311,9 @@ export const PR_ACTION_NODES = [REVIEW_REQUEST_NODE, RERUN_NODE, FIX_REQUEST_NOD
 
 /** Los estados de un trabajo del *fixer* que ya no cambian (`none`: el *fixer* no lo conoce). */
 const FIX_ENDED = new Set<FixStatus['state']>(['pushed', 'failed', 'obsolete', 'none']);
+
+/** Los estados de un trabajo que ha acabado después de gastar: los que llevan su coste a la traza. */
+const FIX_COSTED = new Set<FixStatus['state']>(['pushed', 'failed', 'interrupted', 'obsolete']);
 
 /**
  * Cuánto espera `esperarArreglo`, con otro SHA en la PR, a que el trabajo acabe: 3 min *(asumido)*,
@@ -875,7 +881,8 @@ export function createTrackingGraph(
     } catch (error) {
       log(`El fixer no dice en qué está el arreglo de la PR #${snapshot.number}: ${describeError(error)}`);
     }
-    const update = { snapshot, fix: { ...fix, status } };
+    const cost = fix.cost ?? (await fixCost(snapshot.number, push.sha, status));
+    const update = { snapshot, fix: { ...fix, status, ...(cost ? { cost } : {}) } };
     if (snapshot.headSha !== push.sha) {
       const changedAt = fix.headChangedAt ?? snapshot.observedAt;
       if (!FIX_ENDED.has(status.state) && snapshot.observedAt - changedAt < FIX_SETTLE_MS) {
@@ -900,6 +907,18 @@ export function createTrackingGraph(
     }
     return new Command({ update, goto: 'esperarArreglo' });
   };
+
+  // Lo que ha costado el trabajo, una vez acabado, para la traza (decisión 8, `MOO-199`). Si el *fixer*
+  // no lo da, el hilo sigue igual: el coste sigue en su log y en su base de datos.
+  async function fixCost(number: number, sha: string, status: FixStatus): Promise<FixCost | undefined> {
+    if (!fixer || !FIX_COSTED.has(status.state)) return undefined;
+    try {
+      return await fixer.cost(number, sha);
+    } catch (error) {
+      log(`El fixer no da el coste del arreglo de la PR #${number} (${sha}): ${describeError(error)}`);
+      return undefined;
+    }
+  }
 
   // Un push nuevo tras pedir el arreglo (decisión 10). Si es el del arreglo, avisa de lo que no se
   // ha arreglado, si queda algo; si es del mantenedor, nada: su push tendrá su aviso. Después sigue

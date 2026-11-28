@@ -74,6 +74,14 @@ export const fixStatusSchema = z.discriminatedUnion('state', [
 export type FixStatus = z.infer<typeof fixStatusSchema>;
 
 /**
+ * Lo que ha costado el trabajo de un push, entre todos sus intentos, y lo que llevan gastado los
+ * arreglos de la PR (decisión 8). Va al estado del arreglo, y con él a la traza (`MOO-199`).
+ */
+export const fixCostSchema = z.object({ pushUsd: z.number().min(0), pullRequestUsd: z.number().min(0) });
+
+export type FixCost = z.infer<typeof fixCostSchema>;
+
+/**
  * Lo que el arreglo añade a los motivos de «necesita intervención» del aviso final (decisión 10):
  * relanzables que la PR no causa, las vueltas agotadas (decisión 7), el tope agotado o un trabajo que
  * no ha subido nada, con lo que ha quedado sin arreglar.

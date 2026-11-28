@@ -91,6 +91,18 @@ describe('el cliente HTTP del fixer (design.md decisión 4)', () => {
     expect(await client.spent(12)).toBe(0.75);
   });
 
+  it('da el coste del trabajo de un push y lo gastado por la PR (MOO-199)', async () => {
+    routes['GET /jobs/12/abc123/cost'] = { status: 200, body: { pushUsd: 0.3, pullRequestUsd: 0.75 } };
+
+    expect(await client.cost(12, 'abc123')).toEqual({ pushUsd: 0.3, pullRequestUsd: 0.75 });
+  });
+
+  it('un coste que no se entiende lanza', async () => {
+    routes['GET /jobs/12/abc123/cost'] = { status: 200, body: { pushUsd: -1, pullRequestUsd: 0 } };
+
+    await expect(client.cost(12, 'abc123')).rejects.toThrow();
+  });
+
   it('si el fixer no contesta bien, lanza', async () => {
     await expect(client.spent(12)).rejects.toThrow(/404/);
   });

@@ -6,7 +6,7 @@
  */
 import * as z from 'zod';
 
-import { type FixJob, type FixStatus, fixStatusSchema } from '../core/fix.ts';
+import { type FixCost, fixCostSchema, type FixJob, type FixStatus, fixStatusSchema } from '../core/fix.ts';
 import type { Fixer } from '../core/ports.ts';
 
 const spentSchema = z.object({ usd: z.number().min(0) });
@@ -40,6 +40,9 @@ export function createFixerClient({ baseUrl, fetch = globalThis.fetch }: FixerCl
     },
     async spent(pullRequestNumber) {
       return spentSchema.parse(await get(`/pulls/${pullRequestNumber}/spent`)).usd;
+    },
+    async cost(pullRequestNumber, sha): Promise<FixCost> {
+      return fixCostSchema.parse(await get(`/jobs/${pullRequestNumber}/${encodeURIComponent(sha)}/cost`));
     },
   };
 }

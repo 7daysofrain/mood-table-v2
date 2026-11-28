@@ -4,6 +4,7 @@
  *
  * - `POST /jobs`: encola un trabajo (202) o, si ya hay uno de esa PR y ese SHA, no hace nada (200).
  * - `GET /jobs/:pr/:sha`: en qué está el trabajo de ese push.
+ * - `GET /jobs/:pr/:sha/cost`: lo que ha costado ese trabajo y lo gastado por la PR (`MOO-199`).
  * - `GET /pulls/:pr/spent`: lo gastado por los arreglos de la PR.
  */
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
@@ -13,6 +14,7 @@ import { fixJobSchema } from '../core/fix.ts';
 import type { JobStore } from './store.ts';
 
 const JOB = /^\/jobs\/(\d+)\/([^/]+)$/;
+const COST = /^\/jobs\/(\d+)\/([^/]+)\/cost$/;
 const SPENT = /^\/pulls\/(\d+)\/spent$/;
 
 function send(response: ServerResponse, status: number, body: unknown): void {
@@ -55,6 +57,15 @@ export function createFixerServer(store: JobStore, wake: () => void): Server {
     const job = request.method === 'GET' ? JOB.exec(path) : null;
     if (job) {
       send(response, 200, store.status(Number(job[1]), decodeURIComponent(job[2] ?? '')));
+      return;
+    }
+    const cost = request.method === 'GET' ? COST.exec(path) : null;
+    if (cost) {
+      const pullRequest = Number(cost[1]);
+      send(response, 200, {
+        pushUsd: store.cost(pullRequest, decodeURIComponent(cost[2] ?? '')),
+        pullRequestUsd: store.spent(pullRequest),
+      });
       return;
     }
     const spent = request.method === 'GET' ? SPENT.exec(path) : null;

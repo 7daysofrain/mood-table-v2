@@ -69,6 +69,18 @@ describe('la cola de trabajos (design.md decisión 4)', () => {
     expect(store.spent(99)).toBe(0);
   });
 
+  it('el coste de un trabajo suma sus query(), también entre intentos, sin los de otro push (MOO-199)', () => {
+    const store = new JobStore(':memory:');
+    store.addCost(12, 'a', 0.25);
+    store.addCost(12, 'a', 0.5);
+    store.addCost(12, 'b', 0.1);
+    store.addCost(13, 'a', 1);
+
+    expect(store.cost(12, 'a')).toBeCloseTo(0.75);
+    expect(store.cost(12, 'b')).toBeCloseTo(0.1);
+    expect(store.cost(12, 'c')).toBe(0);
+  });
+
   it('sobrevive a un reinicio: el estado está en el fichero', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'pr-fixer-store-'));
     try {
