@@ -178,6 +178,9 @@ relanzable que falla en su primer intento se relanza una vez*). Si al revisor le
 resolver, el motivo MUST decir que tiene hallazgos y si son de un push anterior. La PR MUST seguir
 abierta.
 
+Si el sistema va a arreglar hallazgos reales de ese push (capacidad `pr-fix`), MUST NOT avisar de su
+estado final: el siguiente aviso es el del push del arreglo o el de por qué no se ha arreglado.
+
 > Traza: `MOO-73`, esquema *el sistema deja de seguir la PR y avisa de su estado final*; BE9; D64 (el
 > sistema no integra). Si falla una comprobación: `MOO-81`, criterio *no pide la revisión si alguna
 > comprobación falla* (*sin esperar a la revisión*, asumido en la historia); solo el aviso final, sin
@@ -193,6 +196,10 @@ abierta.
 > `design.md` decisiones 1 y 2.
 >
 > La espera al relanzamiento: `MOO-155`, criterio *el relanzamiento pasa y la PR sigue su camino*.
+>
+> Sin aviso del push que se arregla: `MOO-77`, caso feliz; que no se avise *(asumido)*, para no dar un
+> «necesita intervención» de algo que el sistema ya está arreglando (change `pr-fixer`, `design.md`
+> decisión 10).
 
 #### Scenario: Todo pasa y el revisor no tiene hallazgos
 - **GIVEN** el sistema sigue una PR, todas sus comprobaciones pasan en el último push, el revisor lo revisa sin hallazgos y no le queda ningún hilo sin resolver
@@ -248,6 +255,12 @@ abierta.
 - **GIVEN** el sistema sigue una PR con un comentario sin resolver del revisor sobre un push anterior
 - **WHEN** terminan las comprobaciones de su último push y alguna que no se relanza ha fallado
 - **THEN** el mantenedor recibe un aviso, sin esperar a la revisión, con el estado «necesita intervención», qué comprobación falla y el motivo de que el revisor tiene hallazgos de un push anterior
+
+#### Scenario: El sistema arregla el push en vez de avisar (asumido)
+- **GIVEN** el sistema sigue una PR cuyo último push tiene una comprobación `lint` que falla, real
+- **WHEN** el triaje de ese push termina y el sistema sube el arreglo
+- **THEN** el mantenedor no recibe el aviso del estado final de ese push
+- **AND** el siguiente aviso que recibe es el del estado final del push del arreglo
 
 ### Requirement: Si algo no termina en 30 minutos, la PR necesita intervención
 Si una comprobación del último push no ha terminado 30 minutos después de que el sistema vea ese push,
@@ -535,23 +548,32 @@ sistema la escrita con su token.
 
 ### Requirement: El sistema solo escribe en GitHub sus peticiones de revisión y el resumen del triaje
 Lo único que el sistema SHALL escribir en GitHub son sus peticiones de revisión, el resumen del triaje
-de cada push y el relanzamiento de las comprobaciones relanzables: MUST NOT escribir otros comentarios,
-revisiones, commits ni merges. Su token de GitHub MUST NOT poder integrar una PR ni subir commits.
+de cada push, el relanzamiento de las comprobaciones relanzables y los commits de sus arreglos en la
+rama de la PR: MUST NOT escribir otros comentarios, revisiones, commits ni merges. Ninguna de sus
+identidades MUST poder integrar una PR ni actualizar `main`; solo la de los arreglos MUST poder subir
+commits.
 
 > Traza: BE2 y D64 (el sistema no integra); `MOO-81`, *Contexto técnico* (el PAT tiene escritura en
 > *Issues* y *Pull requests*, sin *Contents*); `MOO-75`, caso feliz (*la PR tiene un comentario resumen
 > del sistema*). Sustituye a «El sistema solo escribe en GitHub para pedir la revisión»: change
-> `pr-shadow-triage`. El relanzamiento y *Actions: write*: `MOO-155`, *Contexto técnico*.
+> `pr-shadow-triage`. El relanzamiento y *Actions: write*: `MOO-155`, *Contexto técnico*. Los commits
+> de los arreglos, con una identidad propia que no puede integrar: `MOO-77`, caso feliz; BQ7, resuelta
+> al explorar el change `pr-fixer` (27-nov), su `design.md` decisión 2.
 
 #### Scenario: Una PR seguida hasta su estado final
 - **GIVEN** el sistema ha seguido una PR hasta avisar de su estado final
 - **WHEN** el mantenedor revisa la PR en GitHub
-- **THEN** lo único hecho con el token del sistema son sus peticiones de revisión, sus resúmenes de triaje y sus relanzamientos, como mucho uno de cada por push
+- **THEN** lo único hecho con las identidades del sistema son sus peticiones de revisión, sus resúmenes de triaje, sus relanzamientos y los commits de sus arreglos, como mucho un push de arreglos por push
 
 #### Scenario: El token del sistema no puede integrar
 - **GIVEN** el token de GitHub del sistema
 - **WHEN** se intenta integrar una PR con él
 - **THEN** GitHub lo rechaza y la PR sigue abierta
+
+#### Scenario: El token del sistema no sube commits (asumido)
+- **GIVEN** el token de GitHub con el que el sistema pide la revisión
+- **WHEN** se intenta subir un commit con él
+- **THEN** GitHub lo rechaza
 
 ### Requirement: Una comprobación relanzable que falla en su primer intento se relanza una vez
 Si en el último push una relanzable (por defecto `test` y `e2e`; configurable) ha fallado en su
