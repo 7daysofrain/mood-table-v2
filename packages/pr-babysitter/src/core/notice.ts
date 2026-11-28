@@ -158,7 +158,7 @@ function reasonSummary(reason: InterventionReason): string {
     case 'fixBudgetSpent':
       return 'se ha agotado el tope de gasto del arreglo';
     case 'fixRoundsSpent':
-      return `he subido ${reason.rounds} arreglos seguidos y no arreglo más hasta un push tuyo`;
+      return `he subido ${reason.rounds} ${reason.rounds === 1 ? 'arreglo seguido' : 'arreglos seguidos'} y no arreglo más hasta un push tuyo`;
     case 'sameCheckTwice':
       return `${list(reason.checks)} ${reason.checks.length === 1 ? 'vuelve' : 'vuelven'} a fallar tras dos arreglos: no arreglo más hasta un push tuyo`;
     case 'fixFailed':
