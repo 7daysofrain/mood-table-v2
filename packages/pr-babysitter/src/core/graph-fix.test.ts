@@ -7,7 +7,7 @@
 import { Command, MemorySaver } from '@langchain/langgraph';
 import { describe, expect, it } from 'vitest';
 
-import type { FixJob, FixStatus } from './fix.ts';
+import type { FixCost, FixJob, FixStatus } from './fix.ts';
 import { createTrackingGraph, PR_ACTION_NODES, threadConfig } from './graph.ts';
 import { type Notice, noticeSummary } from './notice.ts';
 import type { DecisionModel, Findings, Fixer, FixRoundCount, FixRounds, Notifier } from './ports.ts';
@@ -83,6 +83,9 @@ function fakeFixer() {
     requestFails: false,
     statusFails: false,
     rounds: { pushes: 0, repeatedChecks: [] } as FixRoundCount,
+    cost: { pushUsd: 0.3, pullRequestUsd: 0.8 } as FixCost,
+    costFails: false,
+    costReads: 0,
   };
   const fixer: Fixer = {
     request(job) {
@@ -93,6 +96,10 @@ function fakeFixer() {
     status: () =>
       recorded.statusFails ? Promise.reject(new Error('el fixer no contesta')) : Promise.resolve(recorded.status),
     spent: () => Promise.resolve(recorded.spentUsd),
+    cost: () => {
+      recorded.costReads += 1;
+      return recorded.costFails ? Promise.reject(new Error('el fixer no contesta')) : Promise.resolve(recorded.cost);
+    },
   };
   const fixRounds: FixRounds = { read: () => Promise.resolve(recorded.rounds) };
   return { fixer, fixRounds, recorded };
@@ -109,7 +116,7 @@ function recordingNotifier() {
   return { notifier, notices };
 }
 
-function setup(found: Finding[], { enabled = true } = {}) {
+function setup(found: Finding[], { enabled = true, log = (_line: string) => undefined } = {}) {
   const { notifier, notices } = recordingNotifier();
   const { fixer, fixRounds, recorded } = fakeFixer();
   const summaries: string[] = [];
@@ -134,7 +141,7 @@ function setup(found: Finding[], { enabled = true } = {}) {
     {
       timeoutMs: 30 * MINUTE,
       notRunMarginMs: 2 * MINUTE,
-      log: () => undefined,
+      log,
       rerunChecks: ['test', 'e2e'],
       triage: {
         threshold: 0.8,
@@ -474,6 +481,56 @@ describe('pr-fix · El sistema deja de arreglar cuando las vueltas no acaban', (
     await run.resume(snapshot(5, { checks: LINT_FAILS }));
 
     expect(run.recorded.jobs).toHaveLength(1);
+  });
+});
+
+describe('pr-fix · El coste queda registrado (MOO-199)', () => {
+  it.each<[string, FixStatus]>([
+    ['subido', { state: 'pushed', sha: FIXED, unfixed: [] }],
+    ['fallido', { state: 'failed', reason: 'nothingFixed', unfixed: [] }],
+    ['interrumpido', { state: 'interrupted' }],
+    ['obsoleto', { state: 'obsolete' }],
+  ])('%s: el estado del arreglo da su coste y lo gastado por la PR', async (_, status) => {
+    const run = setup([checkFinding('lint')]);
+    await run.start(snapshot(0));
+    await run.resume(snapshot(5, { checks: LINT_FAILS }));
+    run.recorded.status = status;
+    await run.resume(snapshot(9, { checks: LINT_FAILS }));
+
+    expect((await run.state()).values).toMatchObject({ fix: { cost: { pushUsd: 0.3, pullRequestUsd: 0.8 } } });
+  });
+
+  it('en marcha no lo pide, y acabado lo pide una sola vez', async () => {
+    const run = setup([checkFinding('lint')]);
+    await run.start(snapshot(0));
+    await run.resume(snapshot(5, { checks: LINT_FAILS }));
+    run.recorded.status = { state: 'running' };
+    await run.resume(snapshot(6, { checks: LINT_FAILS }));
+
+    expect(run.recorded.costReads).toBe(0);
+
+    run.recorded.status = { state: 'pushed', sha: FIXED, unfixed: [] };
+    await run.resume(snapshot(7, { checks: LINT_FAILS }));
+    await run.resume(snapshot(8, { checks: LINT_FAILS }));
+    await run.resume(snapshot(9, { headSha: FIXED }));
+
+    expect(run.recorded.costReads).toBe(1);
+  });
+
+  it('si el fixer no da el coste, el hilo sigue igual y lo dice el log', async () => {
+    const lines: string[] = [];
+    const run = setup([checkFinding('lint')], { log: (line) => void lines.push(line) });
+    await run.start(snapshot(0));
+    await run.resume(snapshot(5, { checks: LINT_FAILS }));
+    run.recorded.costFails = true;
+    run.recorded.status = { state: 'pushed', sha: FIXED, unfixed: [] };
+    await run.resume(snapshot(8, { headSha: FIXED }));
+
+    expect(after(run.notices)).toEqual([]);
+    const state = await run.state();
+    expect(state.next).toEqual(['esperarComprobaciones']);
+    expect((state.values as { fix: { cost?: unknown } }).fix.cost).toBeUndefined();
+    expect(lines.some((line) => line.includes('coste del arreglo de la PR #74'))).toBe(true);
   });
 });
 
