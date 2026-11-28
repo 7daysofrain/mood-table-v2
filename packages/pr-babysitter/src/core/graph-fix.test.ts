@@ -286,6 +286,37 @@ describe('pr-fix · El sistema arregla los hallazgos reales y los sube a la PR',
   });
 });
 
+describe('pr-fix · Un arreglo interrumpido se reintenta una vez', () => {
+  it('interrumpido dos veces: avisa del estado final con el motivo', async () => {
+    const run = setup([checkFinding('lint')]);
+    await run.start(snapshot(0));
+    await run.resume(snapshot(5, { checks: LINT_FAILS }));
+    run.recorded.status = { state: 'interrupted' };
+    await run.resume(snapshot(9, { checks: LINT_FAILS }));
+
+    expect(after(run.notices)).toEqual([
+      {
+        status: 'needsIntervention',
+        reasons: [
+          { kind: 'checksFailed', checks: ['lint'] },
+          { kind: 'fixFailed', reason: 'interrupted', unfixed: [] },
+        ],
+      },
+    ]);
+  });
+
+  it('obsoleto sin que la foto vea todavía el push nuevo: sigue esperando, sin aviso', async () => {
+    const run = setup([checkFinding('lint')]);
+    await run.start(snapshot(0));
+    await run.resume(snapshot(5, { checks: LINT_FAILS }));
+    run.recorded.status = { state: 'obsolete' };
+    await run.resume(snapshot(9, { checks: LINT_FAILS }));
+
+    expect(after(run.notices)).toEqual([]);
+    expect((await run.state()).next).toEqual(['esperarArreglo']);
+  });
+});
+
 describe('pr-fix · Un arreglo que no pasa lint, typecheck y test no se sube', () => {
   it('uno de dos no pasa: tras subir el otro, avisa del que sigue sin arreglar, con el motivo', async () => {
     const run = setup([checkFinding('lint'), checkFinding('typecheck')]);

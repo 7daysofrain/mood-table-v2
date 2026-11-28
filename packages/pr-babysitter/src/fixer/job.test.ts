@@ -91,6 +91,7 @@ describe('un trabajo del fixer (design.md decisiones 5, 6 y 8)', () => {
   function deps(agent: FixAgent, overrides: Partial<JobDeps> = {}): JobDeps {
     return {
       branch: () => Promise.resolve('pr-branch'),
+      current: () => Promise.resolve(true),
       workspace: gitWorkspace({ cloneUrl: remote, root: workRoot, install: () => Promise.resolve() }),
       agent,
       gates: {
@@ -263,6 +264,28 @@ describe('un trabajo del fixer (design.md decisiones 5, 6 y 8)', () => {
 
     expect(status).toEqual({ state: 'obsolete' });
     expect(await git(remote, 'rev-parse', 'refs/heads/pr-branch')).toBe(maintainerSha);
+  });
+
+  it('antes del push, si la PR ya no está como el trabajo (cerrada, detenida u otra cabeza), no sube nada', async () => {
+    const before = await git(remote, 'rev-parse', 'refs/heads/pr-branch');
+    const asked: [number, string][] = [];
+    const { agent } = fakeAgent([{ write: { 'lint.txt': 'x' } }]);
+    const fixing = job([lint]);
+
+    const status = await runJob(
+      fixing,
+      deps(agent, {
+        current: (number, sha) => {
+          asked.push([number, sha]);
+          return Promise.resolve(false);
+        },
+      }),
+    );
+
+    expect(status).toEqual({ state: 'obsolete' });
+    expect(pushes).toBe(0);
+    expect(asked).toEqual([[fixing.number, fixing.sha]]);
+    expect(await git(remote, 'rev-parse', 'refs/heads/pr-branch')).toBe(before);
   });
 
   it('un arreglo que lleva un secreto del fixer no se sube', async () => {

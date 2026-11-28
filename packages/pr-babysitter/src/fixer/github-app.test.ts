@@ -2,7 +2,7 @@ import { createVerify, generateKeyPairSync } from 'node:crypto';
 
 import { describe, expect, it } from 'vitest';
 
-import { appJwt, installationToken, pullRequestBranch } from './github-app.ts';
+import { appJwt, installationToken, isCurrent, pullRequestBranch, pullRequestState } from './github-app.ts';
 
 const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
 const privateKeyPem = privateKey.export({ type: 'pkcs1', format: 'pem' }).toString();
@@ -155,3 +155,31 @@ describe('la rama de la PR', () => {
     await expect(attempt).rejects.not.toThrow(/ghs_token/);
   });
 });
+
+describe('el estado de la PR antes del push (design.md decisión 6)', () => {
+  const pull = (state: string, labels: string[], sha: string) => ({
+    'GET https://api.github.com/repos/7daysofrain/mood-table-v2/pulls/12': {
+      status: 200,
+      body: { state, head: { ref: 'rama', sha }, labels: labels.map((name) => ({ name })) },
+    },
+  });
+
+  it('lee si está abierta, si está detenida y su cabeza, con el token de instalación', async () => {
+    const { fetch, calls } = fakeFetch(pull('open', ['babysitter:stop'], 'abc123'));
+
+    const state = await pullRequestState(fetch, 'ghs_token', '7daysofrain/mood-table-v2', 12);
+
+    expect(state).toEqual({ open: true, stopped: true, headSha: 'abc123' });
+    expect(calls[0]?.headers.authorization).toBe('Bearer ghs_token');
+  });
+
+  it.each([
+    ['abierta, sin detener y en el SHA del trabajo', { open: true, stopped: false, headSha: 'abc123' }, true],
+    ['cerrada o integrada', { open: false, stopped: false, headSha: 'abc123' }, false],
+    ['detenida', { open: true, stopped: true, headSha: 'abc123' }, false],
+    ['con otra cabeza', { open: true, stopped: false, headSha: 'def456' }, false],
+  ])('%s', (_, state, expected) => {
+    expect(isCurrent(state, 'abc123')).toBe(expected);
+  });
+});
+
