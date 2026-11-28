@@ -4,9 +4,11 @@
 > - Tres tareas de Linear, cada una con su sección y su PR contra `main`, en este orden:
 >   - la 2 sube los arreglos con la identidad de la 1;
 >   - la 3 pone los límites al flujo de la 2.
+> - La sección 4 (`MOO-199`) salió al verificar el change, con las tres integradas: el coste del
+>   arreglo no llegaba a la traza del push.
 > - La sección 1 se implementa en la rama de la historia, que ya lleva este change. Las secciones 2 y 3
 >   van cada una en una rama propia que sale de `main` después de integrar la anterior.
-> - Cada paso es un commit con `Refs MOO-192`, `Refs MOO-193` o `Refs MOO-194`, y cada PR lleva
+> - Cada paso es un commit con `Refs MOO-192`, `Refs MOO-193`, `Refs MOO-194` o `Refs MOO-199`, y cada PR lleva
 >   `Fixes` con su tarea.
 > - Los pasos marcados **(test en rojo)** dejan a propósito tests que fallan, y el paso siguiente los
 >   pone en verde.
@@ -236,9 +238,31 @@
     La #221 lo simula con un commit con autor de la App y sus *trailers*. `decidir` publicó con
     `fixRoundsSpent` y el aviso dio el motivo, que decía «1 arreglos»: corregida la concordancia.
 
+## 4. MOO-199 · infra
+
+- [ ] 4.1 **(test en rojo)** El coste del arreglo en la traza (`design.md` decisión 8, escenario *El
+  coste queda registrado* de `pr-fix`):
+  - en `src/fixer/store.test.ts`, el coste de un trabajo es la suma de sus `query()`, también entre
+    sus dos intentos, sin contar los de otro push de la misma PR;
+  - en `src/fixer/server.test.ts`, `GET /jobs/:pr/:sha/cost` da el coste del trabajo y lo gastado por
+    la PR;
+  - en `adapters/fixer-client.test.ts`, `Fixer.cost` lee esa ruta y la valida;
+  - en `core/graph-fix.test.ts`, cuando el trabajo acaba (subido, fallido, interrumpido u obsoleto),
+    `esperarArreglo` deja en el estado del arreglo su coste y lo gastado por la PR, una sola vez; si el
+    *fixer* no lo da, el hilo sigue igual y lo dice el log.
+- [ ] 4.2 La ruta, el puerto `Fixer.cost` (`core/ports.ts`, `core/fix.ts`), su adaptador y
+  `esperarArreglo`.
+
+  Verificar: los tests de 4.1 en verde; `pnpm lint`, `pnpm typecheck` y `pnpm test` en verde.
+- [ ] 4.3 Documentación: `design.md` decisión 8 y el boceto del puerto (decisión 3), la fila *Fixer*
+  del README §2.2 y `prompts.md`.
+- [ ] 4.4 **Prueba a mano** (sin commit), con el sistema en marcha desde esta rama: una PR de prueba
+  con un hallazgo real. Verificar en LangSmith que la salida de `esperarArreglo` da el coste del
+  arreglo y lo gastado por la PR, y que coinciden con el log del *fixer*.
+
 ## Workflow follow-up
 
 - Con la última PR integrada: `/opsx:verify` y `/opsx:archive`, en una rama `…-archivar-change` que
   sale de `main`, con `Refs MOO-77`.
-- Antes de archivar, comprobar en Linear que `MOO-192`, `MOO-193` y `MOO-194` están en *Done*.
+- Antes de archivar, comprobar en Linear que `MOO-192`, `MOO-193`, `MOO-194` y `MOO-199` están en *Done*.
 - Reconstruir el contenedor desde `main` tras cada PR integrada (*dogfooding*).
