@@ -158,6 +158,17 @@ describe('un trabajo del fixer (design.md decisiones 5, 6 y 8)', () => {
     );
   });
 
+  it('cada commit dice en un trailer qué push arregla, para contar las vueltas (decisión 7)', async () => {
+    const { agent } = fakeAgent([{ write: { 'lint.txt': 'x' } }]);
+    const fixing = job([lint]);
+
+    await runJob(fixing, deps(agent));
+
+    expect(await git(remote, 'log', '-1', '--format=%(trailers:key=Babysitter-Push,valueonly)', 'refs/heads/pr-branch')).toBe(
+      fixing.sha,
+    );
+  });
+
   it('el agente trabaja en un clon de la rama en el SHA del trabajo, con el hallazgo y el alcance de la PR', async () => {
     const { agent, requests, heads } = fakeAgent([{ write: { 'lint.txt': 'x' } }]);
 
