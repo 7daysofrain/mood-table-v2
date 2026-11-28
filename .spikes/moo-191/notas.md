@@ -1,0 +1,66 @@
+# Notas del spike MOO-191 · PR de Dependabot
+
+Notas de trabajo: se borran al cerrar el spike y el veredicto queda en `docs/spikes/` (`/close-spike`).
+
+## P1 · ¿Qué hace Dependabot cuando otra cuenta sube un commit a su PR?
+
+**Lo que dice la documentación de GitHub** (consultada el 28-nov-2026):
+
+- [Managing pull requests for dependency updates](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/managing-pull-requests-for-dependency-updates),
+  sección *Allowing Dependabot to rebase and force push over extra commits*: por defecto, Dependabot
+  **deja de hacer rebase** de una PR en cuanto se le suben commits extra. Si el mensaje del commit lleva
+  `[dependabot skip]` (o `[skip dependabot]`, `[dependabot-skip]`, `[skip-dependabot]`), puede seguir
+  haciendo rebase y *force push* por encima de él, y el commit se pierde.
+- Misma página: si una PR lleva 30 días sin integrarse, Dependabot deja de hacer rebase.
+- [Comandos en las PR de Dependabot](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-pull-request-comment-commands):
+  `@dependabot rebase` hace rebase; `@dependabot recreate` rehace la PR **y borra los cambios** que se
+  le hayan hecho.
+- [`rebase-strategy`](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference):
+  solo admite `disabled` (no hacer rebase automático). El repo no lo usa (`.github/dependabot.yml`).
+
+**Lo que la documentación no aclara** (lo tiene que responder la prueba):
+
+- Si, tras un commit ajeno, Dependabot también deja de **actualizar** la PR a versiones nuevas o solo deja de
+  hacer rebase.
+- Si la sigue **cerrando** cuando queda obsoleta.
+- Si trata distinto un commit de una persona y el de una GitHub App (la del arreglador, D128).
+
+**Observado en el repo:** la PR del grupo `npm-minor-patch` se rehace cada semana y Dependabot cierra la
+anterior. #107 → #114 → #127 → #153 → #216 (la #153 la cerró el 28-nov con «Looks like these
+dependencies are updatable in another way, so this is no longer needed»). De 12 PR de Dependabot, se
+integraron 2 (#13 y #71). La #108 (`@linear/sdk` 99 → 100, *major*) lleva abierta desde el 3-nov.
+
+**Prueba pendiente:** en un repo público de prueba con Dependabot, subir un commit desde otra cuenta a su
+PR y observar si hace rebase, si la actualiza y si la cierra. Después, `@dependabot recreate`.
+
+## P2 · ¿Revisa Codex las PR de Dependabot?
+
+**No, en ninguna.** Revisiones, comentarios y reacciones de `chatgpt-codex-connector[bot]` en las 12 PR de
+Dependabot del repo (`gh api …/pulls/N/reviews`, `…/issues/N/comments`, `…/issues/N/reactions`, `…/pulls/N/comments`):
+
+| PR | Abierta | Estado | Revisión de Codex | Quién comenta |
+|---|---|---|---|---|
+| #216 | 28-nov | abierta | no | nadie |
+| #153 | 17-nov | cerrada | no | dependabot |
+| #127 | 10-nov | cerrada | no | dependabot, sonarqubecloud |
+| #114 | 04-nov | cerrada | no | dependabot, sonarqubecloud |
+| #108 | 03-nov | abierta | no | sonarqubecloud |
+| #107 | 03-nov | cerrada | no | dependabot, sonarqubecloud |
+| #71 | 26-oct | integrada | no | sonarqubecloud |
+| #41 | 19-oct | cerrada | no | dependabot, sonarqubecloud |
+| #23 | 14-oct | cerrada | no | dependabot, sonarqubecloud |
+| #17 | 06-oct | cerrada | no | dependabot, sonarqubecloud |
+| #13 | 06-oct | integrada | no | dependabot, sonarqubecloud |
+| #12 | 06-oct | cerrada | no | 7daysofrain, Copilot, dependabot, sonarqubecloud |
+
+Codex revisa PR del mantenedor desde el 22-oct (#62 es la primera con revisión suya). Las 7 de
+Dependabot abiertas desde entonces (#71 en adelante) no tienen ninguna, aunque la *Automatic review*
+está activada (`linear.md` §7, D62). Por ejemplo, #71 y #72 se abrieron el mismo día, y solo la #72 tiene
+revisión de Codex. Nadie ha pedido nunca `@codex review` en una PR de Dependabot.
+
+**BA2 no se cumple:** en las PR de Dependabot, los hallazgos solo vienen de la CI y de SonarQube.
+
+## P3 · ¿Las revisa Codex si se le pide `@codex review`?
+
+Pendiente. Hace falta un comentario `@codex review` del mantenedor en una PR de Dependabot (BA7: solo
+vale de una cuenta vinculada a Codex).
