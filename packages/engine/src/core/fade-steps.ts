@@ -3,7 +3,6 @@
  * cuadro a la vez y el orden de los cuadros importa.
  */
 export async function runFadeSteps(steps: (() => Promise<void>)[]): Promise<void> {
-  const total = steps.length;
   for (const step of steps) {
     await step();
   }
