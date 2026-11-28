@@ -10,21 +10,24 @@ export async function recoverJobs(
   current: (pullRequestNumber: number, sha: string) => Promise<boolean>,
   log: (line: string) => void = () => {},
 ): Promise<void> {
-  for (const { job, attempts } of store.running()) {
-    let stillCurrent: boolean;
-    try {
-      stillCurrent = await current(job.number, job.sha);
-    } catch (error) {
-      // Sin saber cómo está la PR, se queda en marcha: el babysitter avisará al pasar su tiempo máximo.
-      log(`No se ha podido leer la PR #${job.number} para retomar su arreglo (${job.sha}): ${String(error)}`);
-      continue;
-    }
-    if (!stillCurrent) {
-      store.finish(job.number, job.sha, { state: 'obsolete' });
-    } else if (attempts >= 2) {
-      store.finish(job.number, job.sha, { state: 'interrupted' });
-    } else {
-      store.requeue(job.number, job.sha);
-    }
-  }
+  // Cada trabajo es independiente: sus PR se leen a la vez.
+  await Promise.all(
+    store.running().map(async ({ job, attempts }) => {
+      let stillCurrent: boolean;
+      try {
+        stillCurrent = await current(job.number, job.sha);
+      } catch (error) {
+        // Sin saber cómo está la PR, se queda en marcha: el babysitter avisará al pasar su tiempo máximo.
+        log(`No se ha podido leer la PR #${job.number} para retomar su arreglo (${job.sha}): ${String(error)}`);
+        return;
+      }
+      if (!stillCurrent) {
+        store.finish(job.number, job.sha, { state: 'obsolete' });
+      } else if (attempts >= 2) {
+        store.finish(job.number, job.sha, { state: 'interrupted' });
+      } else {
+        store.requeue(job.number, job.sha);
+      }
+    }),
+  );
 }
