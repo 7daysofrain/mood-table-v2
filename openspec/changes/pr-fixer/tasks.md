@@ -214,7 +214,7 @@
   sin aviso hasta ver el push nuevo, y una PR cerrada o detenida la termina el *driver*, como siempre. Si
   al arrancar no se puede leer la PR, el trabajo se queda en marcha y lo dice el log; el babysitter avisa
   al pasar su tiempo máximo.
-- [ ] 3.5 Documentación: `docs/umbrales-para-specs.md` (N = 3, *asumido*), README §2.2 (los límites)
+- [x] 3.5 Documentación: `docs/umbrales-para-specs.md` (N = 3, *asumido*), README §2.2 (los límites)
   y `prompts.md`.
 - [ ] 3.6 **Prueba a mano** (sin commit), con el sistema en marcha:
   - con `FIX_MAX_ROUNDS=1`, una PR de prueba cuyo arreglo deja otro hallazgo real: tras el primer
