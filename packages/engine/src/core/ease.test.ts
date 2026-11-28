@@ -7,4 +7,8 @@ describe('la curva de entrada', () => {
     expect(easeIn(0)).toBe(0);
     expect(easeIn(1)).toBe(1);
   });
+
+  it('a mitad va por debajo de la recta', () => {
+    expect(easeIn(0.5)).toBeLessThan(0.5);
+  });
 });
