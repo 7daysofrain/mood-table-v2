@@ -62,5 +62,19 @@ revisión de Codex. Nadie ha pedido nunca `@codex review` en una PR de Dependabo
 
 ## P3 · ¿Las revisa Codex si se le pide `@codex review`?
 
-Pendiente. Hace falta un comentario `@codex review` del mantenedor en una PR de Dependabot (BA7: solo
-vale de una cuenta vinculada a Codex).
+**Sí.** El 28-nov a las 21:13:53 UTC, el mantenedor (`7daysofrain`, cuenta vinculada a Codex: BA7)
+comentó `@codex review` en la #216
+([comentario](https://github.com/7daysofrain/mood-table-v2/pull/216#issuecomment-7245866815)):
+
+| Hora (UTC) | Qué hizo Codex |
+|---|---|
+| 21:13:53 | Comentario `@codex review` del mantenedor |
+| ≤ 21:14:23 | Reacción 👀 al comentario |
+| 21:14:09 | Comentario con el bloque `codex-review-state:v1`, `code_review.status: "running"`, commit `5323d3a` |
+| 21:15:15 | «Codex Review: Didn't find any major issues» sobre `5323d3a861` |
+| 21:15:17 | Bloque `codex-review-state` en `status: "completed"`, `has_any_findings: false`; el resumen dice *Review trigger: Manual request* |
+
+Unos 85 s de principio a fin. El estado se lee por máquina igual que en las PR del mantenedor (BA1), así
+que el sistema puede pedir la revisión y esperarla en las PR de Dependabot como en las demás (BH5).
+El aviso de Codex lista lo que dispara la revisión: abrir una PR para revisar, pasar un borrador a lista
+o comentar `@codex review`. Una PR que abre Dependabot no lo dispara.
