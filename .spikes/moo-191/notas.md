@@ -52,9 +52,11 @@ Lo que sale:
   `main` y no hubo rebase.
 - Ninguna de las tres vías deja un arreglo en una PR de Dependabot y a Dependabot manteniéndola a la vez.
 
-**Pendiente antes de `/close-spike`:** el commit `103a17b` (`[dependabot skip]`) se queda en la #216 hasta
-que `main` avance. Entonces, `@dependabot rebase` en la #216 y comprobar que hace *force push* por encima
-y el commit desaparece. Si no lo hiciera, cerrar con `@dependabot recreate` para dejarla limpia.
+**No observado (se queda como límite):** el *force push* de un rebase por encima del commit con
+`[dependabot skip]`. Habría que esperar a que `main` avance, horas o días, y solo confirmaría lo que la
+documentación dice con esas palabras («rebase and force push over extra commits»). Además no cambia el
+veredicto: si pasa por encima, el arreglo se pierde; si no, la PR tampoco se pone al día. El 28-nov a las
+21:41:41 UTC se pidió `@dependabot recreate` y, hacia las 21:47, la #216 volvió a tener un solo commit de Dependabot (`7014067`), al día con `main`: sin commits del spike.
 
 **Sin comprobar:** si Dependabot cierra una PR con commits ajenos cuando sale la siguiente semanal (se vería
 hacia el 5-dic) y si trata distinto el commit de una GitHub App.
