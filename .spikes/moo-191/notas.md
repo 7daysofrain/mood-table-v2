@@ -30,8 +30,36 @@ anterior. #107 → #114 → #127 → #153 → #216 (la #153 la cerró el 28-nov 
 dependencies are updatable in another way, so this is no longer needed»). De 12 PR de Dependabot, se
 integraron 2 (#13 y #71). La #108 (`@linear/sdk` 99 → 100, *major*) lleva abierta desde el 3-nov.
 
-**Prueba pendiente:** en un repo público de prueba con Dependabot, subir un commit desde otra cuenta a su
-PR y observar si hace rebase, si la actualiza y si la cierra. Después, `@dependabot recreate`.
+**Prueba en la #216** (28-nov, UTC). Se hizo en este repo y no en uno de prueba: la #216 es la PR semanal
+del grupo, que Dependabot sustituye cada semana, y se deja limpia con `recreate` (non-goal cambiado en
+Linear). El commit ajeno lo sube el mantenedor (`7daysofrain`), no la App del arreglador (D128).
+
+| Hora | Paso | Qué hizo Dependabot |
+|---|---|---|
+| 21:20:51 | Commit **vacío** del mantenedor (`c3a6fea`) sobre el de Dependabot (`5323d3a`); la rama iba 3 commits por detrás de `main` | — |
+| 21:21:00 | `@dependabot rebase` | 👍 y, a los 4 s: «Looks like this PR has been edited by someone other than Dependabot. That means Dependabot can't rebase it - sorry!», y ofrece `@dependabot recreate`, «overwriting any edits» |
+| 21:21:43 | `@dependabot recreate` | 👍 y, en unos 6 min, *force push* de un commit nuevo suyo (`9456af7`) sobre `main`: la **misma PR #216**, un solo commit, al día con `main`. El commit vacío desaparece |
+| 21:28:13 | Commit vacío con **`[dependabot skip]`** en el mensaje (`103a17b`) | — |
+| 21:28:20 | `@dependabot rebase` | 👍 y, a los 4 s: «Looks like this PR is already up-to-date with main!», y ofrece `recreate`. **No** dice que la hayan editado: el marcador hace que ignore el commit |
+
+Lo que sale:
+
+- **Un commit ajeno basta para que Dependabot deje de hacer rebase**, aunque esté vacío: no mira el
+  contenido, solo el autor. Sin rebase, la PR se queda atrás de `main` y no se actualiza sola.
+- **`recreate` la recupera en la misma PR** (no abre otra) en unos minutos, pero **borra los arreglos**.
+- **`[dependabot skip]` evita que se niegue**, pero entonces el próximo rebase pasa por encima del commit
+  (documentación) y el arreglo se pierde igual. Pendiente de ver el *force push*: la rama estaba al día con
+  `main` y no hubo rebase.
+- Ninguna de las tres vías deja un arreglo en una PR de Dependabot y a Dependabot manteniéndola a la vez.
+
+**Sin comprobar:** si Dependabot cierra una PR con commits ajenos cuando sale la siguiente semanal (se vería
+hacia el 5-dic) y si trata distinto el commit de una GitHub App.
+
+**De paso, las PR de Dependabot sí tienen hallazgos que arreglar.** El commit original de la #216
+(`5323d3a`, run 46141413676) ya falla en `lint`, `typecheck` y `test`: la actualización cambia la API del
+cliente del modelo de decisión (`packages/pr-babysitter/src/adapters/decision-model.ts`, «'questions' does
+not exist in type 'TypeSafeClassifierFields'», «Property 'usage' does not exist»). Arreglarlo exige
+commits en la rama de la PR.
 
 ## P2 · ¿Revisa Codex las PR de Dependabot?
 
@@ -78,3 +106,7 @@ Unos 85 s de principio a fin. El estado se lee por máquina igual que en las PR 
 que el sistema puede pedir la revisión y esperarla en las PR de Dependabot como en las demás (BH5).
 El aviso de Codex lista lo que dispara la revisión: abrir una PR para revisar, pasar un borrador a lista
 o comentar `@codex review`. Una PR que abre Dependabot no lo dispara.
+
+**Tampoco revisa los push siguientes.** Tras la revisión pedida (`5323d3a`), la #216 recibió tres push más
+(`c3a6fea`, `9456af7` de `recreate`, `103a17b`) y Codex no revisó ninguno: su bloque de estado sigue en
+`5323d3a`. En las PR de Dependabot, el sistema tendría que pedir `@codex review` en cada push.
