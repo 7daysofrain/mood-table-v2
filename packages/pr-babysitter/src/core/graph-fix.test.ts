@@ -83,7 +83,7 @@ function fakeFixer() {
     requestFails: false,
     statusFails: false,
     rounds: { pushes: 0, repeatedChecks: [] } as FixRoundCount,
-    cost: { pushUsd: 0.3, pullRequestUsd: 0.8 } as FixCost,
+    cost: { pushUsd: 0.3, pullRequestUsd: 0.8 } satisfies FixCost,
     costFails: false,
     costReads: 0,
   };
@@ -116,7 +116,10 @@ function recordingNotifier() {
   return { notifier, notices };
 }
 
-function setup(found: Finding[], { enabled = true, log = (_line: string) => undefined } = {}) {
+function setup(
+  found: Finding[],
+  { enabled = true, log = () => undefined }: { enabled?: boolean; log?: (line: string) => void } = {},
+) {
   const { notifier, notices } = recordingNotifier();
   const { fixer, fixRounds, recorded } = fakeFixer();
   const summaries: string[] = [];

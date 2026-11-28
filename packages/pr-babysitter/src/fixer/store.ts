@@ -116,6 +116,14 @@ export class JobStore {
     this.#db.prepare('INSERT INTO costs (pr, sha, usd) VALUES (?, ?, ?)').run(pullRequestNumber, sha, usd);
   }
 
+  /** Lo que ha costado en dólares el trabajo de ese push, entre todos sus intentos (`MOO-199`). */
+  cost(pullRequestNumber: number, sha: string): number {
+    const row = this.#db
+      .prepare('SELECT COALESCE(SUM(usd), 0) AS usd FROM costs WHERE pr = ? AND sha = ?')
+      .get(pullRequestNumber, sha) as { usd: number };
+    return row.usd;
+  }
+
   /** Lo gastado en dólares por los arreglos de la PR, entre todos sus push. */
   spent(pullRequestNumber: number): number {
     const row = this.#db.prepare('SELECT COALESCE(SUM(usd), 0) AS usd FROM costs WHERE pr = ?').get(pullRequestNumber) as {
