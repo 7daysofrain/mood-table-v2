@@ -91,6 +91,22 @@ export interface Fixer {
   spent(pullRequestNumber: number): Promise<number>;
 }
 
+/** Las vueltas del arreglo en una PR (change pr-fixer, decisión 7). */
+export interface FixRoundCount {
+  /** Los push del sistema desde el último commit que no es suyo. */
+  pushes: number;
+  /** Las comprobaciones que arreglaron los dos últimos de esos push (sus *trailers* `check:`). */
+  repeatedChecks: string[];
+}
+
+/**
+ * Lee las vueltas del arreglo de los commits de la rama de la PR (change pr-fixer, decisión 7): sin
+ * estado propio, así que sobrevive a los reinicios. Lanza si GitHub no contesta.
+ */
+export interface FixRounds {
+  read(pullRequestNumber: number): Promise<FixRoundCount>;
+}
+
 /**
  * El resumen del triaje en la PR (change pr-shadow-triage, decisión 7), uno por push. El texto lo
  * arma el núcleo (`triage-summary.ts`) con una marca del SHA; el adaptador lo publica y la busca.

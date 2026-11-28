@@ -24,6 +24,7 @@ import {
   type GitHubReader,
 } from '../core/ports.ts';
 import type { Check, OpenPullRequest } from '../core/pull-request.ts';
+import type { PullRequestCommit } from './fix-rounds.ts';
 
 /** Un comentario de una PR: quién lo escribe y qué dice. */
 export interface PullRequestComment {
@@ -95,6 +96,13 @@ export interface GitHubReaderOptions {
   /** Para los tests; por defecto, el `fetch` de Node. */
   fetch?: typeof globalThis.fetch;
 }
+
+/** Lo que se lee de cada commit de `GET /repos/{owner}/{repo}/pulls/{n}/commits`. */
+const pullCommitSchema = z.object({
+  sha: z.string(),
+  author: z.object({ login: z.string() }).nullable(),
+  commit: z.object({ message: z.string() }),
+});
 
 /** Lo que se lee de cada PR de `GET /repos/{owner}/{repo}/pulls`. */
 const pullSchema = z.object({
@@ -265,6 +273,8 @@ export function createGitHubReader({
   rerunFailedJobs(runId: number): Promise<void>;
   /** El título y la descripción de una PR. Para el triaje. */
   getPullRequest(pullRequestNumber: number): Promise<{ title: string; body: string }>;
+  /** Los commits de una PR, del primero al último. Para contar las vueltas del arreglo. */
+  listPullRequestCommits(pullRequestNumber: number): Promise<PullRequestCommit[]>;
   /**
    * Los hilos de revisión de una PR, con el comentario que abre cada uno, por GraphQL. Para el
    * revisor y el triaje (change pr-unresolved-threads, decisión 1).
@@ -437,6 +447,21 @@ export function createGitHubReader({
       );
       const pull = pullTextSchema.parse(data);
       return { title: pull.title, body: pull.body ?? '' };
+    },
+
+    async listPullRequestCommits(pullRequestNumber: number) {
+      const data = await read(() =>
+        octokit.paginate(octokit.rest.pulls.listCommits, {
+          owner,
+          repo,
+          pull_number: pullRequestNumber,
+          per_page: 100,
+        }),
+      );
+      return z
+        .array(pullCommitSchema)
+        .parse(data)
+        .map(({ sha, author, commit }) => ({ sha, author: author?.login ?? null, message: commit.message }));
     },
 
     async listReviewThreads(pullRequestNumber: number): Promise<ReviewThread[]> {

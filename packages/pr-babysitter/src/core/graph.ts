@@ -68,6 +68,8 @@ import {
   DecisionModelError,
   type Findings,
   type Fixer,
+  type FixRoundCount,
+  type FixRounds,
   GitHubRequestRejectedError,
   type Notifier,
   type ReviewRequests,
@@ -240,6 +242,8 @@ export interface TrackingPorts {
   checkReruns: CheckReruns;
   /** El que arregla (change pr-fixer). Sin él, el sistema no arregla nada, como antes. */
   fixer?: Fixer;
+  /** Las vueltas del arreglo de cada PR (change pr-fixer, decisión 7). Sin él, no se cuentan. */
+  fixRounds?: FixRounds;
 }
 
 export interface TrackingOptions {
@@ -277,11 +281,11 @@ export interface TrackingOptions {
     sonarIssuesCheck: string;
   };
   /**
-   * El arreglo (change pr-fixer, decisiones 8 y 11): si está encendido (`FIX_ENABLED`, la vuelta
-   * atrás), el tope de gasto por PR y cuánto se espera a un trabajo desde que se pide. Sin él, no se
-   * arregla.
+   * El arreglo (change pr-fixer, decisiones 7, 8 y 11): si está encendido (`FIX_ENABLED`, la vuelta
+   * atrás), el tope de gasto por PR, cuánto se espera a un trabajo desde que se pide y cuántos push
+   * del sistema seguidos se permiten (`FIX_MAX_ROUNDS`). Sin él, no se arregla.
    */
-  fix?: { enabled: boolean; budgetUsd: number; timeoutMs: number };
+  fix?: { enabled: boolean; budgetUsd: number; timeoutMs: number; maxRounds: number };
 }
 
 /**
@@ -486,8 +490,17 @@ function notFixedOf(triaged: Triaged): NotFixedItem[] {
 }
 
 /** Lo que el arreglo añade a los motivos del aviso final cuando `decidir` no arregla. */
-function skippedFixReasons(decision: Decision, triaged: Triaged): FixReason[] {
+function skippedFixReasons(decision: Decision, triaged: Triaged, rounds: FixRoundCount): FixReason[] {
   if (decision.rule === 'fixBudgetSpent') return [{ kind: 'fixBudgetSpent' }];
+  if (decision.rule === 'fixRoundsSpent') return [{ kind: 'fixRoundsSpent', rounds: rounds.pushes }];
+  if (decision.rule === 'sameCheckTwice') {
+    const checks = triaged.flatMap(({ finding, verdict }) =>
+      finding.source === 'check' && isFixable({ finding, verdict }) && rounds.repeatedChecks.includes(finding.name)
+        ? [finding.name]
+        : [],
+    );
+    return [{ kind: 'sameCheckTwice', checks }];
+  }
   if (decision.rule !== 'notCausedByPr') return [];
   const checks = triaged.flatMap(({ finding, verdict }) =>
     finding.source === 'check' && verdict.class === 'valid' && !isFixable({ finding, verdict })
@@ -507,7 +520,7 @@ function failedFixReason(status: FixStatus): FixReason[] {
 }
 
 export function createTrackingGraph(
-  { notifier, reviewRequests, findings, decisionModel, summaries, checkReruns, fixer }: TrackingPorts,
+  { notifier, reviewRequests, findings, decisionModel, summaries, checkReruns, fixer, fixRounds }: TrackingPorts,
   checkpointer: BaseCheckpointSaver,
   { timeoutMs, rerunChecks, notRunMarginMs, log, triage, fix: fixOptions }: TrackingOptions,
 ) {
@@ -760,12 +773,19 @@ export function createTrackingGraph(
     const round = state.triageRound?.kind ?? 'final';
     const triaged = state.triage?.sha === snapshot.headSha ? state.triage.findings : [];
     const spent = await fixSpent(round, triaged, snapshot.number);
+    const rounds = await readRounds(round, triaged, snapshot.number);
     // Sin *fixer* configurado, la ronda final decide como antes del arreglo.
     const decision = decide(
       round,
       push.firstTriage,
       fixer && fixOptions
-        ? { findings: triaged, enabled: fixOptions.enabled, budgetLeft: spent < fixOptions.budgetUsd }
+        ? {
+            findings: triaged,
+            enabled: fixOptions.enabled,
+            budgetLeft: spent < fixOptions.budgetUsd,
+            roundsLeft: rounds.pushes < fixOptions.maxRounds,
+            repeatedChecks: rounds.repeatedChecks,
+          }
         : undefined,
     );
     if (decision.action === 'skipRerun') {
@@ -783,8 +803,25 @@ export function createTrackingGraph(
         },
       };
     }
-    return { decision, fixReasons: { sha: snapshot.headSha, reasons: skippedFixReasons(decision, triaged) } };
+    return {
+      decision,
+      fixReasons: { sha: snapshot.headSha, reasons: skippedFixReasons(decision, triaged, rounds) },
+    };
   };
+
+  // Las vueltas del arreglo de la PR (decisión 7), solo si hay algo real que arreglar en la ronda
+  // final. Si GitHub no contesta, se decide como si no hubiera vueltas: pedir el arreglo sigue
+  // acotado por el tope de gasto.
+  async function readRounds(round: string, triaged: Triaged, number: number): Promise<FixRoundCount> {
+    const none = { pushes: 0, repeatedChecks: [] };
+    if (!fixRounds || round !== 'final' || !triaged.some(isFixable)) return none;
+    try {
+      return await fixRounds.read(number);
+    } catch (error) {
+      log(`No se han podido contar las vueltas del arreglo de la PR #${number}: ${describeError(error)}`);
+      return none;
+    }
+  }
 
   // Lo gastado en arreglos de la PR, solo si hay algo real que arreglar en la ronda final.
   async function fixSpent(round: string, triaged: Triaged, number: number): Promise<number> {

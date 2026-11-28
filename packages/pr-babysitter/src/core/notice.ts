@@ -157,6 +157,10 @@ function reasonSummary(reason: InterventionReason): string {
       return `no arreglo ${list(reason.checks)}, que no causa la PR`;
     case 'fixBudgetSpent':
       return 'se ha agotado el tope de gasto del arreglo';
+    case 'fixRoundsSpent':
+      return `he subido ${reason.rounds} ${reason.rounds === 1 ? 'arreglo seguido' : 'arreglos seguidos'} y no arreglo más hasta un push tuyo`;
+    case 'sameCheckTwice':
+      return `${list(reason.checks)} ${reason.checks.length === 1 ? 'vuelve' : 'vuelven'} a fallar tras dos arreglos: no arreglo más hasta un push tuyo`;
     case 'fixFailed':
       return reason.unfixed.length === 0
         ? FIX_FAILURES[reason.reason]

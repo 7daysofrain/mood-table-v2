@@ -219,3 +219,35 @@ describe('el aviso del estado final con las que no van a ejecutarse (change pr-c
     );
   });
 });
+
+describe('el aviso del estado final cuando las vueltas del arreglo no acaban (change pr-fixer, decisión 7)', () => {
+  it.each([
+    [1, 'he subido 1 arreglo seguido'],
+    [3, 'he subido 3 arreglos seguidos'],
+  ])('con %i vueltas, concuerda en número', (rounds, text) => {
+    const notice = finalNotice(pullRequest, {
+      status: 'needsIntervention',
+      reasons: [{ kind: 'checksFailed', checks: ['lint'] }, { kind: 'fixRoundsSpent', rounds }],
+    });
+
+    expect(noticeSummary(notice)).toBe(
+      `Necesita intervención: falla lint; ${text} y no arreglo más hasta un push tuyo. Dejo de seguirla.`,
+    );
+  });
+
+  it('la misma comprobación tras dos arreglos dice cuál', () => {
+    const notice = finalNotice(pullRequest, {
+      status: 'needsIntervention',
+      reasons: [
+        { kind: 'checksFailed', checks: ['typecheck'] },
+        { kind: 'sameCheckTwice', checks: ['typecheck'] },
+      ],
+    });
+
+    expect(noticeSummary(notice)).toBe(
+      'Necesita intervención: falla typecheck; typecheck vuelve a fallar tras dos arreglos: no arreglo más ' +
+        'hasta un push tuyo. Dejo de seguirla.',
+    );
+  });
+});
+

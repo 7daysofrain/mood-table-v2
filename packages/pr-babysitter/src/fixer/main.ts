@@ -12,9 +12,10 @@ import { claudeFixAgent } from './agent.ts';
 import { loadFixerConfig } from './config.ts';
 import { execRunner, pnpmGates, withoutSecrets } from './gates.ts';
 import { gitWorkspace } from './git.ts';
-import { installationToken, pullRequestBranch } from './github-app.ts';
+import { installationToken, isCurrent, pullRequestBranch, pullRequestState } from './github-app.ts';
 import { runJob } from './job.ts';
 import { authenticatedRemote, pushBranch } from './push.ts';
+import { recoverJobs } from './recovery.ts';
 import { createFixerServer } from './server.ts';
 import { JobStore } from './store.ts';
 import { createWorker } from './worker.ts';
@@ -62,6 +63,7 @@ const worker = createWorker(
       agent,
       gates,
       push: (dir, branch) => pushBranch(dir, authenticatedRemote(config.repository, token), branch),
+      current: async (number, sha) => isCurrent(await pullRequestState(fetch, token, config.repository, number), sha),
       recordCost: (number, sha, usd) => {
         store.addCost(number, sha, usd);
       },
@@ -80,5 +82,10 @@ createFixerServer(store, () => {
 }).listen(config.port, '0.0.0.0', () => {
   log(`Escuchando en el puerto ${config.port}, para ${config.repository}, con ${config.model}`);
 });
-// Los trabajos que quedaron en cola antes de un reinicio.
+// Los que estaban en marcha al caerse se retoman una vez (decisión 9); luego, los que quedaron en cola.
+async function currentNow(number: number, sha: string): Promise<boolean> {
+  const { token } = await installationToken(fetch, app, config.repository, new Date());
+  return isCurrent(await pullRequestState(fetch, token, config.repository, number), sha);
+}
+await recoverJobs(store, currentNow, log);
 worker.wake();

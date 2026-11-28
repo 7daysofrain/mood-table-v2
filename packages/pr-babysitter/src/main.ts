@@ -17,6 +17,7 @@ import {
 import { loadConfig } from './adapters/config.ts';
 import { createDecisionModel } from './adapters/decision-model.ts';
 import { createFindings } from './adapters/findings.ts';
+import { createFixRounds } from './adapters/fix-rounds.ts';
 import { createFixerClient } from './adapters/fixer-client.ts';
 import { createGitHubReader } from './adapters/github.ts';
 import { createLinearNotifier } from './adapters/linear.ts';
@@ -94,7 +95,16 @@ const driver = createDriver({
   // Sin FIXER_URL, el sistema no arregla y avisa como antes (change pr-fixer, decisión 3).
   ...(config.fix && {
     fixer: createFixerClient({ baseUrl: config.fix.url }),
-    fix: { enabled: config.fix.enabled, budgetUsd: config.fix.budgetUsd, timeoutMs: config.fix.timeoutMs },
+    fixRounds: createFixRounds({
+      appLogin: config.fix.appLogin,
+      listCommits: (pullRequestNumber) => github.listPullRequestCommits(pullRequestNumber),
+    }),
+    fix: {
+      enabled: config.fix.enabled,
+      budgetUsd: config.fix.budgetUsd,
+      timeoutMs: config.fix.timeoutMs,
+      maxRounds: config.fix.maxRounds,
+    },
   }),
   log,
 });

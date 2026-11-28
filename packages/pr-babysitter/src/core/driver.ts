@@ -37,6 +37,7 @@ import {
   type DecisionModel,
   type Findings,
   type Fixer,
+  type FixRounds,
   GitHubUnauthorizedError,
   type GitHubReader,
   type Notifier,
@@ -81,8 +82,9 @@ export interface DriverOptions {
   notRunMarginMs: number;
   /** Una línea por fallo, para el log de errores. */
   log: (line: string) => void;
-  /** El que arregla y sus opciones (change pr-fixer). Sin ellos, el sistema no arregla. */
+  /** El que arregla, las vueltas y sus opciones (change pr-fixer). Sin ellos, el sistema no arregla. */
   fixer?: Fixer;
+  fixRounds?: FixRounds;
   fix?: NonNullable<TrackingOptions['fix']>;
 }
 
@@ -120,10 +122,11 @@ export function createDriver({
   notRunMarginMs,
   log,
   fixer,
+  fixRounds,
   fix,
 }: DriverOptions): Driver {
   const graph = createTrackingGraph(
-    { notifier, reviewRequests, findings, decisionModel, summaries, checkReruns, fixer },
+    { notifier, reviewRequests, findings, decisionModel, summaries, checkReruns, fixer, fixRounds },
     checkpointer,
     { timeoutMs, rerunChecks, notRunMarginMs, log, triage, fix },
   );

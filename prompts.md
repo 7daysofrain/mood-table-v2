@@ -2897,6 +2897,34 @@ Instrucciones de `poke-holes` antes y después ([commit `4f7738f`](https://githu
 - *Los datos de prueba se tiparon por su origen (`CheckFinding`…): con el tipo unión, un* spread *no compilaba.*
 - *El SDK trae el binario de Claude Code de su plataforma: no hace falta instalarlo aparte en la imagen, y eso cierra una pregunta abierta del design.*
 
+**Prompt 3** (en la prueba a mano, cuando el agente arregló también un fallo que exigía criterio, dentro del commit del `lint`):
+
+> Sí, refuérzalo y repite la prueba 2
+
+*La IA añadió al mensaje del agente una regla, con su test antes: cambiar solo lo que pide su hallazgo, ni siquiera un fallo obvio de al lado. La prueba repetida (#213) solo tocó el `lint`. La prueba a mano sacó otros dos fallos: el lint del contenedor se quedaba sin memoria, y un hallazgo ya arreglado por otro commit se avisaba como no arreglado (capturado). Al marcar la #209 como lista, el propio PR Babysitter la trió y subió dos arreglos de SonarQube.*
+
+**Prompt 4** (con dos comentarios de Codex en la #209 que el triaje dejó en «exige criterio»):
+
+> Se que no es un tema del Fixer, pero necesito saber la causa, haz un analisis de las dos incidencias reportadas por Codex para determinar si son reales
+
+*La IA siguió el código y vio que las dos eran condiciones de carrera reales en lo que añadía la PR: el aviso de lo no arreglado se podía perder, y un trabajo encolado podía pasar del tope. Las arregló con un test en rojo cada una antes de integrar.*
+
+**Prompt 5** (tras pedir capturar un segundo modelo de razonamiento para los casos dudosos, al ver que otras ocho incidencias de SonarQube también quedaban en «exige criterio»):
+
+> Es que son muchos, si al final acabamos pasando todo al modelo de razonamiento como que pierde sentido tener un modelo de decisión. ¿Esto no se podría mejorar dandole un mejor contexto a Clef?
+
+*La IA le dio la razón y miró qué recibe Clef: 40 líneas de código alrededor de la incidencia. En `worker.ts`, la cabecera que dice «un trabajo a la vez» se quedaba fuera por una línea. Propuso más contexto, medido contra el conjunto etiquetado y no a ojo, antes que el segundo modelo. Se capturó así, con los ocho casos como prueba realista y bloqueando al segundo modelo. Las tres incidencias que tenían sentido se arreglaron; las cinco falsas, la IA las marcó en SonarQube Cloud desde el navegador de la app, con la sesión del mantenedor.*
+
+---
+
+#### 6.107 Parar el arreglo cuando las vueltas no acaban o la PR cambia (`MOO-194`)
+
+**Prompt 1** (con la #209 integrada, siguiendo `/opsx:apply pr-fixer`):
+
+> Sí, empieza
+
+*Claude Code (`claude-opus-5-5`, 28-nov). La IA reconstruyó el contenedor de casa desde `main`, abrió la rama de `MOO-194` y siguió la sección 3 con TDD. Las vueltas se cuentan desde los commits de la PR, sin estado propio. Al escribirlo vio un hueco que el design no resolvía: de los commits no se sabe qué push trajo cada uno, y dos push del sistema pueden ir seguidos. Lo resolvió con un* trailer *más en cada commit del* fixer *(`Babysitter-Push`) y lo dejó apuntado en las tasks. El* fixer *mira la PR justo antes del push y retoma una vez los trabajos que se quedaron a medias al reiniciarse.*
+
 ---
 
 ### 7. Pull Requests

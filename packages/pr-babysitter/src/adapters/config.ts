@@ -65,6 +65,10 @@ const envSchema = z.object({
     .transform((value) => value === 'true'),
   FIX_BUDGET_USD: positiveNumber.default(2),
   FIX_TIMEOUT_MINUTES: positiveInteger.default(60),
+  // Push del sistema seguidos que se permiten en una PR (decisión 7): 3, asumido.
+  FIX_MAX_ROUNDS: positiveInteger.default(3),
+  // El login de la App que sube los arreglos: sus commits son las vueltas (decisión 7).
+  FIX_APP_LOGIN: z.string().min(1).default('mood-table-pr-babysitter[bot]'),
 });
 
 export interface Config {
@@ -133,7 +137,14 @@ export interface Config {
    * de gasto de cada PR en dólares y cuánto se espera un trabajo desde que se pide. `null` sin
    * `FIXER_URL`: el sistema no arregla.
    */
-  fix: { url: string; enabled: boolean; budgetUsd: number; timeoutMs: number } | null;
+  fix: {
+    url: string;
+    enabled: boolean;
+    budgetUsd: number;
+    timeoutMs: number;
+    maxRounds: number;
+    appLogin: string;
+  } | null;
 }
 
 export type ConfigResult = { ok: true; config: Config } | { ok: false; error: string };
@@ -183,6 +194,8 @@ export function loadConfig(env: Record<string, string | undefined>): ConfigResul
               enabled: vars.FIX_ENABLED,
               budgetUsd: vars.FIX_BUDGET_USD,
               timeoutMs: vars.FIX_TIMEOUT_MINUTES * 60_000,
+              maxRounds: vars.FIX_MAX_ROUNDS,
+              appLogin: vars.FIX_APP_LOGIN,
             },
     },
   };
