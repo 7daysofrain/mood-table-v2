@@ -256,9 +256,14 @@
   Verificar: los tests de 4.1 en verde; `pnpm lint`, `pnpm typecheck` y `pnpm test` en verde.
 - [x] 4.3 Documentación: `design.md` decisión 8 y el boceto del puerto (decisión 3), la fila *Fixer*
   del README §2.2 y `prompts.md`.
-- [ ] 4.4 **Prueba a mano** (sin commit), con el sistema en marcha desde esta rama: una PR de prueba
+- [x] 4.4 **Prueba a mano** (sin commit), con el sistema en marcha desde esta rama: una PR de prueba
   con un hallazgo real. Verificar en LangSmith que la salida de `esperarArreglo` da el coste del
   arreglo y lo gastado por la PR, y que coinciden con el log del *fixer*.
+
+  Al implementar (28-nov, PR #223, cerrada sin integrar): pasa. Con el trabajo en marcha, `fix.cost`
+  no está; en la vuelta en que `esperarArreglo` lo ve subido, la traza da `pushUsd` y
+  `pullRequestUsd` de 0,1123 $, lo mismo que el log del *fixer* (0,0767 $ del `lint` y 0,0355 $ de la
+  incidencia S1854, que ya arreglaba el commit del `lint`).
 
 ## Workflow follow-up
 
