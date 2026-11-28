@@ -179,17 +179,24 @@
 
 ## 3. MOO-194 · infra
 
-- [ ] 3.1 **(test en rojo)** Las vueltas (`design.md` decisión 7):
+- [x] 3.1 **(test en rojo)** Las vueltas (`design.md` decisión 7):
   - **`core/decision.test.ts`:** `publish` con N push de la App desde el último commit ajeno, y con la
     misma comprobación en los *trailers* de los dos últimos push de la App y fallando otra vez; `fix`
     tras un push del mantenedor;
   - **`adapters/fix-rounds.test.ts`:** de una lista de commits (fixture), cuántos push de la App hay
     desde el último commit ajeno y qué comprobaciones arreglaron los dos últimos.
-- [ ] 3.2 El puerto `FixRounds` (`core/ports.ts`), su adaptador con el PAT (`adapters/fix-rounds.ts`),
+- [x] 3.2 El puerto `FixRounds` (`core/ports.ts`), su adaptador con el PAT (`adapters/fix-rounds.ts`),
   las reglas en `decide()` y `FIX_MAX_ROUNDS` en la configuración.
 
   Verificar: los tests de 3.1 en verde; `pnpm lint`, `pnpm typecheck` y `pnpm test` en verde.
-- [ ] 3.3 **(test en rojo)** La PR que cambia y el reinicio (`src/fixer/*.test.ts`, decisiones 6 y 9):
+
+  Al implementar: de los commits no se sabe qué push trajo cada uno, y dos push del sistema pueden ir
+  seguidos. Cada commit del *fixer* lleva otro *trailer*, `Babysitter-Push: <SHA del trabajo>`, y el
+  adaptador agrupa por él. Un commit del sistema sin ese *trailer* (anterior a este cambio) cuenta como
+  un push. Las reglas nuevas son `fixRoundsSpent` y `sameCheckTwice`, con su motivo en el aviso final.
+  Si GitHub no da los commits, se decide como si no hubiera vueltas: el tope de gasto sigue acotando.
+  El login de la App es configurable (`FIX_APP_LOGIN`).
+- [x] 3.3 **(test en rojo)** La PR que cambia y el reinicio (`src/fixer/*.test.ts`, decisiones 6 y 9):
   - antes del push, con la PR cerrada, con la etiqueta `babysitter:stop` o con la cabeza en otro SHA,
     no se sube nada y el trabajo acaba como obsoleto;
   - al arrancar, un trabajo `running` en su primer intento se vuelve a empezar, y en el segundo queda
@@ -197,12 +204,19 @@
   - con la cabeza cambiada, queda obsoleto sin reintentar;
   - en `core/graph.test.ts`: `interrupted` da el aviso del estado final con el motivo, y obsoleto
     termina sin aviso.
-- [ ] 3.4 La comprobación antes del push y el arranque del *fixer* (`src/fixer/`).
+- [x] 3.4 La comprobación antes del push y el arranque del *fixer* (`src/fixer/`).
 
   Verificar: los tests de 3.3 en verde; `pnpm lint`, `pnpm typecheck` y `pnpm test` en verde.
-- [ ] 3.5 Documentación: `docs/umbrales-para-specs.md` (N = 3, *asumido*), README §2.2 (los límites)
+
+  Al implementar: los tests del grafo van en `core/graph-fix.test.ts`, con los demás del arreglo, y
+  pasaban ya: `interrupted` iba al aviso final desde la sección 2. Un trabajo obsoleto con la misma
+  cabeza en la foto no termina el hilo: la foto puede ir por detrás de GitHub, así que sigue esperando
+  sin aviso hasta ver el push nuevo, y una PR cerrada o detenida la termina el *driver*, como siempre. Si
+  al arrancar no se puede leer la PR, el trabajo se queda en marcha y lo dice el log; el babysitter avisa
+  al pasar su tiempo máximo.
+- [x] 3.5 Documentación: `docs/umbrales-para-specs.md` (N = 3, *asumido*), README §2.2 (los límites)
   y `prompts.md`.
-- [ ] 3.6 **Prueba a mano** (sin commit), con el sistema en marcha:
+- [x] 3.6 **Prueba a mano** (sin commit), con el sistema en marcha:
   - con `FIX_MAX_ROUNDS=1`, una PR de prueba cuyo arreglo deja otro hallazgo real: tras el primer
     arreglo, aviso con el motivo de las vueltas;
   - un push del mantenedor mientras el *fixer* arregla: no se sube nada, y el push se sigue;
@@ -211,6 +225,16 @@
 
   Verificar: los cuatro puntos y, en LangSmith, el camino de nodos y la decisión con su regla de cada
   hilo. Los enlaces, en la descripción de la PR de la tarea.
+
+  Al implementar (28-nov, PR #218 a #221, cerradas sin integrar): pasan los cuatro.
+  - **Push del mantenedor** (#218): el trabajo acabó obsoleto antes del push y el push nuevo se trió y
+    se arregló.
+  - **Reinicio a mitad** (#218): el trabajo se retomó con el tope rebajado por lo gastado, se subió y no
+    hubo aviso del reinicio.
+  - **`babysitter:stop`** (#219): obsoleto, sin push, con el aviso de que se detiene.
+  - **Las vueltas** (#221): un arreglo que deja otro hallazgo real no salió de forma natural en la #220.
+    La #221 lo simula con un commit con autor de la App y sus *trailers*. `decidir` publicó con
+    `fixRoundsSpent` y el aviso dio el motivo, que decía «1 arreglos»: corregida la concordancia.
 
 ## Workflow follow-up
 

@@ -258,6 +258,12 @@ Sin estado propio: antes de pedir un arreglo, el sistema lee los commits de la r
   `check:<nombre>` y esa comprobación vuelve a fallar en el último push, no se arregla. Fallar al
   relanzarla no cuenta: una relanzable que falla dos veces no se arregla nunca (decisión 11).
 
+*Implementado así en `MOO-194` (28-nov):* de los commits no se sabe qué push trajo cada uno, y dos push
+del sistema pueden ir seguidos. Cada commit del *fixer* lleva otro *trailer*, `Babysitter-Push: <SHA del
+trabajo>`, y `FixRounds` agrupa por él; un commit de la App sin ese *trailer* cuenta como un push. El
+login de la App se configura (`FIX_APP_LOGIN`). Si GitHub no da los commits, se decide como si no hubiera
+vueltas: el tope de gasto sigue acotando.
+
 Sobrevive a los reinicios (BE7) sin persistir nada. N = 3 lo fijó el usuario al explorar, como valor
 de partida que se mide en la prueba a mano (`docs/umbrales-para-specs.md`).
 

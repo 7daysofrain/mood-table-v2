@@ -89,6 +89,8 @@ const final = (findings: [Finding, Verdict][], overrides: Partial<FixContext> = 
   findings: findings.map(([finding, verdict]) => ({ finding, verdict })),
   enabled: true,
   budgetLeft: true,
+  roundsLeft: true,
+  repeatedChecks: [],
   ...overrides,
 });
 
@@ -146,6 +148,36 @@ describe('decide() elige arreglar (change pr-fixer, decisión 11)', () => {
     expect(decide('firstFailure', [], final([[lint, RULE]]))).toEqual({
       action: 'rerun',
       rule: 'firstFailure',
+    });
+  });
+});
+
+describe('decide() deja de arreglar cuando las vueltas no acaban (change pr-fixer, decisión 7)', () => {
+  it('con N push del sistema desde el último commit ajeno, no arregla, con la regla que lo dice', () => {
+    expect(decide('final', [], final([[lint, RULE]], { roundsLeft: false }))).toEqual({
+      action: 'publish',
+      rule: 'fixRoundsSpent',
+    });
+  });
+
+  it('si la comprobación que arreglaron los dos últimos push del sistema vuelve a fallar, no arregla', () => {
+    expect(decide('final', [], final([[lint, RULE], [codex, REAL]], { repeatedChecks: ['lint'] }))).toEqual({
+      action: 'publish',
+      rule: 'sameCheckTwice',
+    });
+  });
+
+  it('si la que se repite en los trailers no falla en este push, arregla', () => {
+    expect(decide('final', [], final([[lint, RULE]], { repeatedChecks: ['typecheck'] }))).toEqual({
+      action: 'fix',
+      rule: 'fixable',
+    });
+  });
+
+  it('tras un push del mantenedor, con la cuenta a cero, vuelve a arreglar', () => {
+    expect(decide('final', [], final([[lint, RULE]], { roundsLeft: true, repeatedChecks: [] }))).toEqual({
+      action: 'fix',
+      rule: 'fixable',
     });
   });
 });

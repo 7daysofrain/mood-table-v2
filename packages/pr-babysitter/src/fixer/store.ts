@@ -83,6 +83,20 @@ export class JobStore {
     return { ...job, budgetUsd: Math.max(0, job.budgetUsd - spentSince) };
   }
 
+  /** Los trabajos que estaban en marcha, con sus intentos: al arrancar, los de antes de caerse (decisión 9). */
+  running(): { job: FixJob; attempts: number }[] {
+    const rows = this.#db.prepare("SELECT job, attempts FROM jobs WHERE state = 'running' ORDER BY seq").all() as (Pick<
+      JobRow,
+      'job'
+    > & { attempts: number })[];
+    return rows.map(({ job, attempts }) => ({ job: fixJobSchema.parse(JSON.parse(job)), attempts }));
+  }
+
+  /** Lo vuelve a poner en cola para empezarlo desde cero, sin olvidar sus intentos (decisión 9). */
+  requeue(pullRequestNumber: number, sha: string): void {
+    this.#db.prepare("UPDATE jobs SET state = 'queued' WHERE pr = ? AND sha = ?").run(pullRequestNumber, sha);
+  }
+
   /** Lo pone en marcha y cuenta el intento (decisión 9). */
   start(pullRequestNumber: number, sha: string): void {
     this.#db

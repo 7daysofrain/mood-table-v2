@@ -75,12 +75,14 @@ export type FixStatus = z.infer<typeof fixStatusSchema>;
 
 /**
  * Lo que el arreglo añade a los motivos de «necesita intervención» del aviso final (decisión 10):
- * relanzables que la PR no causa, el tope agotado o un trabajo que no ha subido nada, con lo que ha
- * quedado sin arreglar.
+ * relanzables que la PR no causa, las vueltas agotadas (decisión 7), el tope agotado o un trabajo que
+ * no ha subido nada, con lo que ha quedado sin arreglar.
  */
 export const fixReasonSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('notCausedByPr'), checks: z.array(z.string()) }),
   z.object({ kind: z.literal('fixBudgetSpent') }),
+  z.object({ kind: z.literal('fixRoundsSpent'), rounds: z.number() }),
+  z.object({ kind: z.literal('sameCheckTwice'), checks: z.array(z.string()) }),
   z.object({
     kind: z.literal('fixFailed'),
     reason: fixFailureReasonSchema,
