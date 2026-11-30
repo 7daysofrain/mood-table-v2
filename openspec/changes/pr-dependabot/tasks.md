@@ -1,11 +1,14 @@
 # Tasks
 
 > **Organización:**
-> - Dos tareas de Linear, cada una con su sección y su PR contra `main`, en este orden: la 2 quita el
->   guarda que deja la 1 (`design.md` decisión 7).
-> - La sección 1 se implementa en la rama de la historia, que ya lleva este change. La sección 2 va en
->   una rama propia que sale de `main` después de integrar la 1.
-> - Cada paso es un commit con `Refs MOO-202` o `Refs MOO-203`, y cada PR lleva `Fixes` con su tarea.
+> - Tres tareas de Linear, cada una con su sección y su PR contra `main`, en este orden: la 2 quita el
+>   guarda que deja la 1 (`design.md` decisión 7), y la 3 sale de la prueba a mano de la 2 (`design.md`
+>   decisión 9).
+> - La sección 1 se implementa en la rama de la historia, que ya lleva este change. Las secciones 2 y 3
+>   van cada una en una rama propia que sale de `main` después de integrar la anterior; la 3 empieza con
+>   el commit de esta revisión del change.
+> - Cada paso es un commit con `Refs` y su tarea (`MOO-202`, `MOO-203` o `MOO-204`), y cada PR lleva
+>   `Fixes` con su tarea.
 > - Los pasos marcados **(test en rojo)** dejan a propósito tests que fallan, y el paso siguiente los
 >   pone en verde.
 > - Antes de dar una sección por terminada: `pnpm lint`, `pnpm typecheck`, `pnpm test` y
@@ -130,3 +133,45 @@
   trabajo: su primer triaje dio p = 0,73, se relanzó y, al fallar dos veces, no se arregla (`pr-fixer`,
   decisión 11). El aviso «necesita intervención» lo dice. No se cumple el primer punto: sin push, no
   hay comentario de Dependabot ni CI nueva. El hueco va a una tarea nueva de la historia.
+
+## 3. MOO-204 · infra
+
+- [ ] 3.1 La decisión: D135 en `docs/idea-mood-table.md` §10 (`design.md` decisión 9), que matiza las
+  decisiones 6 y 11 del change `pr-fixer`.
+
+  Verificar: los enlaces llevan a su sitio; `pnpm lint` en verde.
+- [ ] 3.2 **(test en rojo)** Qué comprobaciones se arreglan en un push (`core/decision.test.ts` y
+  `core/graph-fix.test.ts`):
+  - `typecheck` real y `test` que ha fallado dos veces: las dos son arreglables;
+  - `test` que ha fallado dos veces, sola: no se arregla (`notCausedByPr`), como hoy;
+  - `typecheck` real y `e2e` que ha fallado dos veces: solo `typecheck`;
+  - en el grafo, el trabajo del arreglo lleva `typecheck` y `test`, y el aviso no dice que `test` no
+    la causa la PR.
+- [ ] 3.3 Qué es arreglable, por push y no por hallazgo, en `core/decision.ts`, con las relanzables que
+  el *fixer* pasa antes del commit (`test`); y su uso en `core/graph.ts`.
+
+  Verificar: los tests de 3.2 en verde; `pnpm lint`, `pnpm typecheck` y `pnpm test` en verde.
+- [ ] 3.4 **(test en rojo)** Las comprobaciones juntas en el *fixer* (`fixer/job.test.ts` y
+  `fixer/prompt.test.ts`):
+  - con `lint`, `typecheck` y `test` y una incidencia de SonarQube: dos llamadas al agente y dos
+    commits, el primero con un *trailer* `Babysitter-Fix: check:<nombre>` por comprobación;
+  - si las puertas no pasan tras el arreglo de las comprobaciones, las tres quedan sin arreglar con su
+    motivo, y la incidencia se arregla igual;
+  - el prompt con varias comprobaciones las lista todas y dice que pueden tener una causa común.
+- [ ] 3.5 Las comprobaciones en un trabajo del agente y un commit (`fixer/job.ts` y `fixer/prompt.ts`).
+
+  Verificar: los tests de 3.4 y los que ya había en verde; `pnpm lint`, `pnpm typecheck` y `pnpm test`
+  en verde.
+- [ ] 3.6 Documentación: README §2.2 y el README del paquete, donde digan «un commit por hallazgo»; y
+  `prompts.md`.
+- [ ] 3.7 **Prueba a mano** (sin commit), con el contenedor reconstruido desde la rama de la tarea y
+  una PR en rojo por una causa que rompe varias comprobaciones (la #216 si sigue abierta y en rojo):
+  - la rama de la PR tiene un push del sistema, de la App, con un commit que cita cada comprobación y
+    el código del repo adaptado;
+  - en la #216, Dependabot comenta que ya no puede hacerle rebase, y el estado final no cambia por ello;
+  - la CI y la revisión de Codex del push nuevo, y el aviso del estado final;
+  - en LangSmith, la traza del hilo: el camino de nodos, el trabajo del arreglo con su coste y la foto
+    que decidió el estado final; en el log del *fixer*, una sola llamada al agente para las
+    comprobaciones.
+
+  Verificar: los puntos, con los enlaces en la descripción de la PR de la tarea.
