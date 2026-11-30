@@ -8,6 +8,13 @@ import * as z from 'zod';
 import { type Finding, findingSchema } from './triage.ts';
 
 /**
+ * Las comprobaciones que el *fixer* pasa antes de cada commit (change pr-fixer, decisión 5; D131), con
+ * los scripts del repo del mismo nombre. Una relanzable de esta lista que ha fallado dos veces se
+ * arregla junto a otra comprobación real (change pr-dependabot, decisión 9; D135).
+ */
+export const GATE_CHECKS: readonly string[] = ['lint', 'typecheck', 'test'];
+
+/**
  * Lo que se pide arreglar de un push: los hallazgos reales arreglables, el alcance de la PR y lo que
  * queda del tope. Se valida también al llegar al *fixer*, que lo recibe por HTTP (decisión 4).
  */

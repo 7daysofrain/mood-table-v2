@@ -10,6 +10,7 @@
  */
 import * as z from 'zod';
 
+import { GATE_CHECKS } from './fix.ts';
 import type { Finding, FirstTriage, TriageRoundKind, Verdict } from './triage.ts';
 
 /**
@@ -67,11 +68,34 @@ export function isFixable({ verdict }: TriagedFinding): boolean {
   return verdict.class === 'valid' && verdict.reason !== 'failedTwice';
 }
 
+/**
+ * Una relanzable que ha fallado dos veces y que el *fixer* pasa antes del commit: se arregla junto a
+ * otra comprobación real del push (change pr-dependabot, decisión 9; D135).
+ */
+function joinsOtherChecks({ finding, verdict }: TriagedFinding): boolean {
+  return (
+    finding.source === 'check' &&
+    verdict.class === 'valid' &&
+    verdict.reason === 'failedTwice' &&
+    GATE_CHECKS.includes(finding.name)
+  );
+}
+
+/**
+ * Lo que se arregla del triaje de un push: los arreglables y, si hay alguna comprobación arreglable,
+ * las relanzables que fallan con ella por la misma causa (D135). Las comprobaciones van juntas en un
+ * commit, así que una que falla a la vez que otra que la PR rompe la causa también la PR.
+ */
+export function fixableFindings(findings: TriagedFinding[]): TriagedFinding[] {
+  const someCheck = findings.some((triaged) => triaged.finding.source === 'check' && isFixable(triaged));
+  return findings.filter((triaged) => isFixable(triaged) || (someCheck && joinsOtherChecks(triaged)));
+}
+
 function decideFinal(fix: FixContext | undefined): Decision {
   const real = fix?.findings.filter(({ verdict }) => verdict.class === 'valid') ?? [];
   if (!fix || real.length === 0) return { action: 'publish', rule: 'finalState' };
   if (!fix.enabled) return { action: 'publish', rule: 'fixDisabled' };
-  const fixable = fix.findings.filter(isFixable);
+  const fixable = fixableFindings(fix.findings);
   if (fixable.length === 0) return { action: 'publish', rule: 'notCausedByPr' };
   if (!fix.roundsLeft) return { action: 'publish', rule: 'fixRoundsSpent' };
   if (fixable.some(({ finding }) => finding.source === 'check' && fix.repeatedChecks.includes(finding.name))) {

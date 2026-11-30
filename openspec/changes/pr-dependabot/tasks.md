@@ -147,7 +147,7 @@
   - `typecheck` real y `e2e` que ha fallado dos veces: solo `typecheck`;
   - en el grafo, el trabajo del arreglo lleva `typecheck` y `test`, y el aviso no dice que `test` no
     la causa la PR.
-- [ ] 3.3 Qué es arreglable, por push y no por hallazgo, en `core/decision.ts`, con las relanzables que
+- [x] 3.3 Qué es arreglable, por push y no por hallazgo, en `core/decision.ts`, con las relanzables que
   el *fixer* pasa antes del commit (`test`); y su uso en `core/graph.ts`.
 
   Verificar: los tests de 3.2 en verde; `pnpm lint`, `pnpm typecheck` y `pnpm test` en verde.
