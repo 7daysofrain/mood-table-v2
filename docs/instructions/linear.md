@@ -91,7 +91,7 @@ descripción, protocolo, DoD por tipo) vive en la skill; aquí solo el **qué**.
 
 | Paso | Skill | Aporta a la historia | Estado al terminar |
 |---|---|---|---|
-| Crear | `/create-story <épica>` | Como/quiero/para, épica y E#, talla (IA), non-goals, etiquetas, prioridad | Backlog |
+| Crear | `/create-story <épica \| captura>` | Como/quiero/para, épica y E#, talla (IA), non-goals, etiquetas, prioridad; de una captura, su descripción anterior como contexto | Backlog |
 | Refinar | `/refine-story <historia>` | Criterios GIVEN/WHEN/THEN (caso feliz del humano + poke-holes), DoD por tipo, contexto técnico, INVEST y tareas | Backlog |
 | Estimar | `/estimate-story <historia>` | Estimación Fibonacci por planning poker | **Todo** |
 
@@ -114,8 +114,8 @@ evidencia, la issue de origen como *related* y un tipo y una épica **sugeridos*
 **Clasificar capturas** se hace a mano, en la bandeja *Triage* de Linear, cuando se elige qué trabajar:
 aceptarla (con su etiqueta de tipo y su épica, pasa a `Backlog`), marcarla como duplicada o
 descartarla. La captura se convierte en la issue: conserva su ID, su historial y sus enlaces. Un
-*spike* sigue desde ella con `/create-spike <id>`; para una historia, `/create-story` todavía no
-parte de una captura (se adaptará con la primera que lo necesite). En español se dice «clasificar capturas», no «triaje»,
+*spike* sigue desde ella con `/create-spike <id>`, y una historia (`Feature`, `Bug` o `Refactor`),
+con `/create-story <id>`, que la completa en vez de crear otra issue. En español se dice «clasificar capturas», no «triaje»,
 que en el glosario de PB es otra cosa.
 
 ## 6. Tareas (sub-issues)
