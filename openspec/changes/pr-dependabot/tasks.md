@@ -73,7 +73,7 @@
 
   Al implementar: §1.5 y el README del paquete hablan de «cada PR» sin decir de quién, y se quedan
   así. Cambian §2.2 (qué hace hoy y el *driver*) y §2.5 (qué sale hacia el proveedor del modelo).
-- [ ] 1.9 **Prueba a mano** (sin commit), con el contenedor reconstruido desde la rama de la tarea:
+- [x] 1.9 **Prueba a mano** (sin commit), con el contenedor reconstruido desde la rama de la tarea:
   - el issue buzón tiene un aviso de que el sistema sigue cada PR de Dependabot abierta;
   - en una en rojo (la #216, si sigue así): el resumen del triaje, sin commits del sistema, y el aviso
     del estado final «necesita intervención» con los hallazgos reales sin arreglar;
@@ -83,6 +83,12 @@
     de decisión (el texto fijo, no la descripción) y la foto que decidió el estado final.
 
   Verificar: los puntos, con los enlaces en la descripción de la PR de la tarea.
+
+  Hecha el 30-nov con el contenedor en `bcf03e1`: la #108 (en verde) llegó a «lista para integrar»
+  tras la petición del sistema y la revisión de Codex, sin hallazgos; la #216 (en rojo) acabó en
+  «necesita intervención» con la regla `dependabotPr`, sin commits del sistema. El modelo de decisión
+  solo recibió el alcance fijo: la descripción no aparece en ninguna traza. Por su primer triaje
+  (p = 0,73), el sistema relanzó `test`, que volvió a fallar, como en cualquier PR.
 
 ## 2. MOO-203 · infra
 
