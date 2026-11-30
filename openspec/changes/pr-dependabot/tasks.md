@@ -15,7 +15,7 @@
 
 ## 1. MOO-202 · infra
 
-- [ ] 1.1 Las decisiones y el documento de la épica:
+- [x] 1.1 Las decisiones y el documento de la épica:
   - **`docs/idea-mood-table.md` §10:** D133 y D134 (`design.md` decisiones 1 y 3); una nota en D132 de
     que D133 la matiza. D132 no se borra ni
     se renumera.
