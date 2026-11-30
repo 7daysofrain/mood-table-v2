@@ -7,6 +7,8 @@
  */
 import { execFile } from 'node:child_process';
 
+import { GATE_CHECKS } from '../core/fix.ts';
+
 /** Ejecuta un comando y dice si ha acabado bien. */
 export type CommandRunner = (
   command: string,
@@ -20,7 +22,6 @@ export interface Gates {
   run(cwd: string): Promise<GateResult>;
 }
 
-const SCRIPTS = ['lint', 'typecheck', 'test'];
 
 /** Los secretos del *fixer*: la clave de Anthropic y todo lo suyo (la App, el repo). */
 const SECRET = /^(ANTHROPIC_API_KEY|FIXER_.*)$/;
@@ -33,7 +34,7 @@ export function withoutSecrets(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
 export function pnpmGates(runner: CommandRunner, env: NodeJS.ProcessEnv): Gates {
   return {
     async run(cwd) {
-      for (const script of SCRIPTS) {
+      for (const script of GATE_CHECKS) {
         if (!(await runner('pnpm', [script], { cwd, env }))) return { passed: false, failed: script };
       }
       return { passed: true };

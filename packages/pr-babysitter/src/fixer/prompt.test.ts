@@ -77,3 +77,16 @@ describe('el prompt de una PR de Dependabot (change pr-dependabot, decisión 3)'
     expect(prompt).not.toContain(releaseNotes);
   });
 });
+
+describe('el prompt con varias comprobaciones (change pr-dependabot, decisión 9; D135)', () => {
+  const typecheck = { ...lint, name: 'typecheck' };
+  const test = { ...lint, name: 'test' };
+
+  it('las lista todas, dice que pueden tener una causa común y que se arreglan juntas', () => {
+    const prompt = fixPrompt(pr, [lint, typecheck, test]);
+
+    for (const name of ['`lint`', '`typecheck`', '`test`']) expect(prompt).toContain(name);
+    expect(prompt).toMatch(/common cause/i);
+    expect(prompt).toMatch(/do not fix anything else/i);
+  });
+});

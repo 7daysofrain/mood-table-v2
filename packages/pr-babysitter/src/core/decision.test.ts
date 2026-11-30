@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { decide, type FixContext, isFixable } from './decision.ts';
+import { decide, type FixContext, fixableFindings, isFixable, type TriagedFinding } from './decision.ts';
+import { GATE_CHECKS } from './fix.ts';
 import type { Finding, FirstTriage, Verdict } from './triage.ts';
 
 /** El primer triaje de un push: cada relanzable con su veredicto. */
@@ -191,5 +192,38 @@ describe('qué hallazgo es arreglable', () => {
     ['uno que no aplica', codex, NOT_APPLICABLE, false],
   ])('%s', (_, finding, verdict, expected) => {
     expect(isFixable({ finding, verdict })).toBe(expected);
+  });
+});
+
+describe('qué comprobaciones se arreglan juntas en un push (change pr-dependabot, decisión 9; D135)', () => {
+  const typecheck: Finding = { ...lint, name: 'typecheck' };
+  const testTwice: Finding = { ...lint, name: 'test', attempt: 2 };
+  const fixable = (...entries: [Finding, Verdict][]): Finding[] =>
+    fixableFindings(entries.map(([finding, verdict]): TriagedFinding => ({ finding, verdict }))).map(
+      ({ finding }) => finding,
+    );
+
+  it('las comprobaciones que el fixer pasa antes de cada commit son lint, typecheck y test', () => {
+    expect(GATE_CHECKS).toEqual(['lint', 'typecheck', 'test']);
+  });
+
+  it('test que ha fallado dos veces junto a un typecheck real: se arreglan las dos', () => {
+    expect(fixable([typecheck, RULE], [testTwice, FAILED_TWICE])).toEqual([typecheck, testTwice]);
+  });
+
+  it('test que ha fallado dos veces, sola: no se arregla, como hasta ahora', () => {
+    expect(fixable([testTwice, FAILED_TWICE])).toEqual([]);
+    expect(decide('final', [], final([[testTwice, FAILED_TWICE]]))).toEqual({
+      action: 'publish',
+      rule: 'notCausedByPr',
+    });
+  });
+
+  it('e2e que ha fallado dos veces junto a un typecheck real: solo typecheck, el fixer no pasa e2e', () => {
+    expect(fixable([typecheck, RULE], [e2e, FAILED_TWICE])).toEqual([typecheck]);
+  });
+
+  it('junto a un comentario real del revisor y ninguna comprobación real, test no entra', () => {
+    expect(fixable([codex, REAL], [testTwice, FAILED_TWICE])).toEqual([codex]);
   });
 });

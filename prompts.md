@@ -2957,7 +2957,7 @@ Instrucciones de `poke-holes` antes y después ([commit `4f7738f`](https://githu
 - *La IA empezó a investigar y a escribir en Linear antes de plantear el* spike *con `/create-spike`, y escribió con el conector de Linear de claude.ai, fuera de la lista* deny *y del hook de `.claude/settings.json`. Paró al leer `workflow.md` §7, lo dijo, y el humano autenticó el MCP del proyecto antes de seguir.*
 - *Al pedir la revisión de Codex en la #216 salió un hallazgo que nadie buscaba: Codex tampoco revisa solos los push siguientes de una PR de Dependabot. Pasó al veredicto: el sistema la pide en cada push.*
 
-#### 6.109 Crear, refinar y especificar la historia de las PR de Dependabot (`MOO-200`, `MOO-202`, `MOO-203`)
+#### 6.109 Crear, refinar y especificar la historia de las PR de Dependabot (`MOO-200`, `MOO-202`, `MOO-203`, `MOO-204`)
 
 **Prompt 1** (al pasar la captura `MOO-200` por `/create-story`, con dos historias propuestas):
 
@@ -2976,6 +2976,12 @@ Instrucciones de `poke-holes` antes y después ([commit `4f7738f`](https://githu
 > explicame mejor el 1
 
 *La IA explicó D134: en una PR de Dependabot, el modelo de decisión y el agente reciben un alcance fijo escrito por el sistema en vez de la descripción, porque dejarla vacía haría que todo hallazgo de Codex exigiera criterio; el título se conserva porque lo escribe la plantilla de Dependabot. El humano la aceptó tal cual. El change sale con D133 y D134, BQ10 y un guarda temporal para que `MOO-202` siga y tríe sin arreglar hasta `MOO-203`.*
+
+**Prompt 4** (tras la prueba a mano de `MOO-203`: el sistema pidió el arreglo de la #216 y el *fixer* no subió nada, y la IA proponía cerrar la tarea y capturar el hueco aparte):
+
+> No podemos meter esto dentro del scope de esta US?
+
+*La IA cambió de recomendación: el* Why *del change ponía la #216 como el caso real de la historia, así que sin esto la historia seguía la PR pero no la arreglaba. Antes, a la pregunta «¿cuál es el hueco exactamente?», lo había concretado en una contradicción del* fixer*: las puertas exigen en verde lo que el agente no puede tocar. Montó la #216 en local para comprobarlo: los tres fallos venían de un solo sitio, `decision-model.ts`. El humano eligió «un trabajo por causa» entre tres opciones; quedó como D135, con una tarea nueva (`MOO-204`) y el change revisado con `/opsx:update`.*
 
 *Ajustes:*
 - *Con la historia ya refinada, el humano quitó en la estimación dos de los cinco escenarios del poke-holes; la línea de la estimación dice cuáles y por qué.*

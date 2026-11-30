@@ -49,7 +49,7 @@ import {
 } from '@langchain/langgraph';
 import * as z from 'zod';
 
-import { type Decision, decide, decisionSchema, isFixable } from './decision.ts';
+import { type Decision, decide, decisionSchema, fixableFindings } from './decision.ts';
 import {
   findingLabel,
   fixCostSchema,
@@ -487,9 +487,11 @@ function describeError(error: unknown): string {
  * criterio y las relanzables reales que la PR no causa.
  */
 function notFixedOf(triaged: Triaged): NotFixedItem[] {
-  return triaged.flatMap(({ finding, verdict }): NotFixedItem[] => {
+  const fixable = fixableFindings(triaged);
+  return triaged.flatMap((entry): NotFixedItem[] => {
+    const { finding, verdict } = entry;
     if (verdict.class === 'needsJudgment') return [{ label: findingLabel(finding), reason: 'needsJudgment' }];
-    if (verdict.class === 'valid' && !isFixable({ finding, verdict })) {
+    if (verdict.class === 'valid' && !fixable.includes(entry)) {
       return [{ label: findingLabel(finding), reason: 'notCausedByPr' }];
     }
     return [];
@@ -500,18 +502,17 @@ function notFixedOf(triaged: Triaged): NotFixedItem[] {
 function skippedFixReasons(decision: Decision, triaged: Triaged, rounds: FixRoundCount): FixReason[] {
   if (decision.rule === 'fixBudgetSpent') return [{ kind: 'fixBudgetSpent' }];
   if (decision.rule === 'fixRoundsSpent') return [{ kind: 'fixRoundsSpent', rounds: rounds.pushes }];
+  const fixable = fixableFindings(triaged);
   if (decision.rule === 'sameCheckTwice') {
-    const checks = triaged.flatMap(({ finding, verdict }) =>
-      finding.source === 'check' && isFixable({ finding, verdict }) && rounds.repeatedChecks.includes(finding.name)
-        ? [finding.name]
-        : [],
+    const checks = fixable.flatMap(({ finding }) =>
+      finding.source === 'check' && rounds.repeatedChecks.includes(finding.name) ? [finding.name] : [],
     );
     return [{ kind: 'sameCheckTwice', checks }];
   }
   if (decision.rule !== 'notCausedByPr') return [];
-  const checks = triaged.flatMap(({ finding, verdict }) =>
-    finding.source === 'check' && verdict.class === 'valid' && !isFixable({ finding, verdict })
-      ? [finding.name]
+  const checks = triaged.flatMap((entry) =>
+    entry.finding.source === 'check' && entry.verdict.class === 'valid' && !fixable.includes(entry)
+      ? [entry.finding.name]
       : [],
   );
   return [{ kind: 'notCausedByPr', checks }];
@@ -807,7 +808,7 @@ export function createTrackingGraph(
         decision,
         fix: {
           sha: snapshot.headSha,
-          findings: triaged.filter(isFixable).map(({ finding }) => finding),
+          findings: fixableFindings(triaged).map(({ finding }) => finding),
           budgetUsd: (fixOptions?.budgetUsd ?? 0) - spent,
           notFixed: notFixedOf(triaged),
         },
@@ -824,7 +825,7 @@ export function createTrackingGraph(
   // acotado por el tope de gasto.
   async function readRounds(round: string, triaged: Triaged, number: number): Promise<FixRoundCount> {
     const none = { pushes: 0, repeatedChecks: [] };
-    if (!fixRounds || round !== 'final' || !triaged.some(isFixable)) return none;
+    if (!fixRounds || round !== 'final' || fixableFindings(triaged).length === 0) return none;
     try {
       return await fixRounds.read(number);
     } catch (error) {
@@ -835,7 +836,7 @@ export function createTrackingGraph(
 
   // Lo gastado en arreglos de la PR, solo si hay algo real que arreglar en la ronda final.
   async function fixSpent(round: string, triaged: Triaged, number: number): Promise<number> {
-    if (!fixer || round !== 'final' || !triaged.some(isFixable)) return 0;
+    if (!fixer || round !== 'final' || fixableFindings(triaged).length === 0) return 0;
     try {
       return await fixer.spent(number);
     } catch (error) {

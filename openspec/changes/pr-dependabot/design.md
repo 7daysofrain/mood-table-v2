@@ -3,6 +3,8 @@
 > La decisión 1 la tomó el usuario al crear la historia (30-nov, opción A). Las demás se toman al
 > escribir el change y se revisan con él: la 3 (el alcance fijo y el título) la aceptó al revisar
 > el change (30-nov), como D134. Las decisiones 2 a 6 son de `MOO-202`; la 7, de `MOO-202` y `MOO-203`.
+> La 9 es de `MOO-204`: sale de la prueba a mano de `MOO-203` y la aceptó el usuario el 30-nov, como
+> D135.
 
 ## Context
 
@@ -25,6 +27,12 @@
   sigue, y no las sigue (`pr-fix`).
 - **PR de Dependabot abiertas hoy:** la #216 (grupo semanal, rompe `lint`, `typecheck` y `test`) y la
   #108 (`@linear/sdk` 99 → 100, en verde).
+- **Lo que enseñó la prueba a mano de `MOO-203` con la #216:** `@langchain/typesafe` 0.1.0 cambia la
+  API del clasificador, y eso rompe `lint`, `typecheck` y `test` en `decision-model.ts` (25 tests,
+  todos de su adaptador). El *fixer* arregla hallazgo a hallazgo y exige las tres en verde antes de
+  cada commit, así que ningún commit pasa mientras quede otra rota. Además, `test` no entra en el
+  trabajo: su primer triaje dio p = 0,73, se relanzó y, al fallar dos veces, no se arregla (`pr-fixer`,
+  decisión 11). El sistema pidió el arreglo, gastó 0,29 $ y no subió nada.
 
 ## Goals / Non-Goals
 
@@ -33,6 +41,7 @@
 - Que una PR de Dependabot recorra el mismo grafo que una del mantenedor, sin ramas propias en él.
 - Que ningún texto de terceros de la PR llegue al modelo de decisión ni al agente que arregla.
 - Que entre `MOO-202` y `MOO-203` el sistema desplegado desde `main` no arregle todavía estas PR.
+- Que una causa que rompe varias comprobaciones se arregle en un solo commit.
 
 **Non-Goals:**
 
@@ -153,10 +162,41 @@ como D132. `MOO-203` quita la regla.
 | Pregunta | Respuesta en este change |
 |---|---|
 | Qué se reparte entre agentes y qué no | No cambia: el único agente es el que arregla. Reconocer a Dependabot, el alcance fijo y el guarda temporal son código determinista |
-| Qué contexto recibe cada uno | Cambia en las PR de Dependabot: el modelo de decisión y el agente reciben el título y el alcance del sistema, no la descripción. Si el alcance se queda corto (una actualización que obliga a rediseñar), el agente no arregla y lo dice, y el sistema avisa (PB §4.1) |
+| Qué contexto recibe cada uno | Cambia en las PR de Dependabot: el modelo de decisión y el agente reciben el título y el alcance del sistema, no la descripción. Si el alcance se queda corto (una actualización que obliga a rediseñar), el agente no arregla y lo dice, y el sistema avisa (PB §4.1). Y en todas las PR, el agente recibe juntas las comprobaciones del push (decisión 9) |
 | Dónde vive el estado y qué pasa si algo falla a mitad | No cambia. Que la PR es de Dependabot se lee en cada foto, sin estado propio |
-| Qué decisiones no necesitan un LLM | Qué PR se sigue, qué alcance tiene y si se arregla (el guarda temporal) |
+| Qué decisiones no necesitan un LLM | Qué PR se sigue, qué alcance tiene, si se arregla (el guarda temporal) y qué comprobaciones van juntas |
 | Cuándo vuelve el control a una persona | Como en las del mantenedor, más los conflictos con `main` tras el arreglo y el `recreate`, que solo puede pedir el mantenedor. Y siempre en el merge (BE2) |
+
+### 9. Las comprobaciones de un push se arreglan juntas, en un trabajo del agente y un commit (D135, matiza `pr-fixer` decisiones 6 y 11)
+
+El *fixer* da al agente, en una sola `query()`, todas las comprobaciones arreglables del push, y hace
+un solo commit con ellas. Las incidencias de SonarQube y los hilos del revisor siguen yendo de uno en
+uno, después, como hoy.
+
+- **Qué comprobaciones entran:**
+  - las reales arreglables, como hoy;
+  - una relanzable que ha fallado dos veces, si en el mismo push hay otra comprobación real
+    arreglable y el *fixer* la pasa antes del commit (hoy, solo `test`). Sola, o si es `e2e`, sigue sin
+    arreglarse (`notCausedByPr`).
+- **El commit** lleva un *trailer* `Babysitter-Fix: check:<nombre>` por comprobación. `fix-rounds` ya
+  lee varios por commit, así que las vueltas (`sameCheckTwice`) se cuentan igual.
+- **Las puertas no cambian:** `lint`, `typecheck` y `test` en verde antes del commit. Si no pasan,
+  ninguna comprobación del grupo se sube, cada una con su motivo.
+- **El prompt** lista las comprobaciones y dice que pueden tener una causa común. La regla de no tocar
+  nada más se mantiene.
+- **Por qué juntas:** las comprobaciones miden el mismo código, y una sola causa (una API que cambia, un
+  tipo mal puesto) rompe varias a la vez: la #216 rompe las tres en `decision-model.ts`. Por separado,
+  ningún commit pasa las puertas mientras quede otra rota. Los hilos y las incidencias señalan un sitio
+  concreto, y siguen yendo de uno en uno.
+- **Por qué entra la relanzable que ha fallado dos veces junto a otra real:** fallar a la vez que una
+  comprobación que la PR sí rompe es la señal de que también la causa la PR. Sin esa señal, sigue la
+  decisión 11 de `pr-fixer`. Solo las que el *fixer* pasa antes del commit, para que la puerta
+  compruebe el arreglo: `e2e` no entra nunca.
+- **Descartado:**
+  - puertas que no empeoren (un commit pasa si no rompe lo que pasaba): el agente de `lint` no puede
+    arreglarlo sin tocar los tipos, que son otro hallazgo, y `test` seguiría fuera del trabajo;
+  - reclasificar la relanzable sin agrupar: las puertas seguirían bloqueando cada commit.
+- **D# nueva:** D135, aceptada por el usuario (30-nov).
 
 ## Risks / Trade-offs
 
@@ -177,6 +217,12 @@ como D132. `MOO-203` quita la regla.
   las del mantenedor: `lint`, `typecheck` y `test` antes del push, la CI, Codex, las vueltas, el tope y
   el merge.
 
+- **[Un arreglo conjunto falla entero.]** → Si no pasa las puertas, no se sube ninguna comprobación
+  del grupo, como hoy no se sube la que falla. Las incidencias y los hilos siguen aparte, y el tope de
+  2 $ por PR no cambia.
+- **[Una relanzable inestable entra en el arreglo.]** → Solo con otra comprobación real en el mismo push
+  y si el *fixer* la pasa antes del commit: un `test` inestable lo para la puerta, y `e2e` no entra.
+
 ## Migration Plan
 
 1. **`MOO-202`:** al reconstruir el contenedor desde `main`, el sistema sigue la #216 y la #108 (si
@@ -184,6 +230,9 @@ como D132. `MOO-203` quita la regla.
    verde, las tría y avisa del estado final. No las arregla (decisión 7).
 2. **`MOO-203`:** al reconstruirlo otra vez, empieza a arreglar los hallazgos reales en su rama. Si la
    #216 sigue abierta y en rojo, es la prueba de punta a punta.
+
+3. **`MOO-204`:** al reconstruirlo, el *fixer* arregla juntas las comprobaciones del push. Si la #216
+   sigue abierta y en rojo, es otra vez la prueba de punta a punta.
 
 **Vuelta atrás:** revertir la PR de la tarea y reconstruir el contenedor. Para dejar de arreglar en
 todas las PR sin desplegar, `FIX_ENABLED=false`.

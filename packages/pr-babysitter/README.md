@@ -18,8 +18,9 @@ enseña cómo encajan las piezas.
 - **Grafo de LangGraph:** un hilo por PR, con estado entre pushes y pausas con `interrupt()`.
 - **Triador:** clasifica cada hallazgo con un modelo de decisión (Clef) y reglas en código.
 - **Arreglador (*fixer*):** otro servicio del mismo compose, al que el grafo pide el arreglo por HTTP
-  interno y no espera bloqueado. Arregla cada hallazgo real con un agente del Claude Agent SDK y lo
-  sube a la rama de la PR con su propia GitHub App, que no puede integrar.
+  interno y no espera bloqueado. Arregla los hallazgos reales con un agente del Claude Agent SDK (las
+  comprobaciones que fallan, juntas) y los sube a la rama de la PR con su propia GitHub App, que no
+  puede integrar.
 - **Linear:** avisa al mantenedor y recoge su respuesta cuando escala.
 
 En el código, `src/core` tiene el grafo, el driver y el triaje sin E/S; `src/adapters`, las

@@ -297,6 +297,45 @@ describe('un trabajo del fixer (design.md decisiones 5, 6 y 8)', () => {
     expect(status).toMatchObject({ state: 'failed', unfixed: [{ finding: lint, reason: 'agentFailed' }] });
   });
 
+  describe('las comprobaciones van juntas (change pr-dependabot, decisión 9; D135)', () => {
+    const typecheck: Finding = { ...lint, name: 'typecheck' };
+    const test: Finding = { ...lint, name: 'test', attempt: 2 };
+
+    it('una llamada al agente para las comprobaciones, con un commit que cita cada una, y otra para la incidencia', async () => {
+      const { agent, requests } = fakeAgent([{ write: { 'checks.txt': 'x' } }, { write: { 'sonar.txt': 'x' } }]);
+
+      const status = await runJob(job([sonar, test, lint, typecheck]), deps(agent));
+
+      expect(requests).toHaveLength(2);
+      for (const name of ['`lint`', '`typecheck`', '`test`']) expect(requests[0]?.prompt).toContain(name);
+      expect(requests[0]?.prompt).not.toContain('typescript:S3358');
+      expect(await branchCommits()).toEqual([
+        'fix: arreglar `lint`, `typecheck` y `test`',
+        'fix: arreglar la incidencia typescript:S3358 en `src/b.ts:12`',
+      ]);
+      expect(
+        await git(remote, 'log', '-1', '--format=%(trailers:key=Babysitter-Fix,valueonly)', 'refs/heads/pr-branch~1'),
+      ).toBe('check:lint\ncheck:typecheck\ncheck:test');
+      expect(status).toMatchObject({ state: 'pushed', unfixed: [] });
+    });
+
+    it('si no pasan las puertas, las tres quedan sin arreglar con su motivo y la incidencia se arregla igual', async () => {
+      const { agent } = fakeAgent([{ write: { 'broken.txt': 'x' } }, { write: { 'sonar.txt': 'x' } }]);
+
+      const status = await runJob(job([lint, typecheck, test, sonar]), deps(agent));
+
+      expect(await branchCommits()).toEqual(['fix: arreglar la incidencia typescript:S3358 en `src/b.ts:12`']);
+      expect(status).toMatchObject({
+        state: 'pushed',
+        unfixed: [
+          { finding: lint, reason: 'checksFailed' },
+          { finding: typecheck, reason: 'checksFailed' },
+          { finding: test, reason: 'checksFailed' },
+        ],
+      });
+    });
+  });
+
   it('borra el clon al acabar, también si falla', async () => {
     await runJob(job([lint]), deps(fakeAgent([{ write: { 'lint.txt': 'x' } }]).agent));
     const offline = deps(fakeAgent([{ write: { 'lint.txt': 'y' } }]).agent, {
