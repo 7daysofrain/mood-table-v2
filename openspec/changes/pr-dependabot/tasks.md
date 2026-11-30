@@ -166,8 +166,12 @@
 
   Verificar: los tests de 3.4 y los que ya había en verde; `pnpm lint`, `pnpm typecheck` y `pnpm test`
   en verde.
-- [ ] 3.6 Documentación: README §2.2 y el README del paquete, donde digan «un commit por hallazgo»; y
+- [x] 3.6 Documentación: README §2.2 y el README del paquete, donde digan «un commit por hallazgo»; y
   `prompts.md`.
+
+  Al implementar: ninguno lo dice con esas palabras. Cambia lo que dicen del arreglo hallazgo a
+  hallazgo y de la relanzable que ha fallado dos veces. En `prompts.md`, la entrada de la historia
+  (6.109) en vez de una nueva.
 - [ ] 3.7 **Prueba a mano** (sin commit), con el contenedor reconstruido desde la rama de la tarea y
   una PR en rojo por una causa que rompe varias comprobaciones (la #216 si sigue abierta y en rojo):
   - la rama de la PR tiene un push del sistema, de la App, con un commit que cita cada comprobación y
