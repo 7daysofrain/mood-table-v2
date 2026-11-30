@@ -93,17 +93,32 @@ export const pullRequestSnapshotSchema = openPullRequestSchema.extend({
 
 export type PullRequestSnapshot = z.infer<typeof pullRequestSnapshotSchema>;
 
-/** Qué PR se siguen: las del mantenedor contra una rama (`specs/pr-tracking`). */
+/** Qué PR se siguen: las del mantenedor y las de Dependabot contra una rama (`specs/pr-tracking`). */
 export interface TrackingPolicy {
   /** Login de GitHub del mantenedor. */
   maintainer: string;
   baseBranch: string;
 }
 
-/** Si el sistema sigue la PR: del mantenedor, contra la rama base y lista para revisar. */
+/**
+ * El login de Dependabot en GitHub (change pr-dependabot, decisión 2). Lo pone GitHub como autor de
+ * sus PR y no se falsifica desde la PR, al contrario que el prefijo `dependabot/` de su rama. Fijo:
+ * es el único bot cuyas PR se siguen.
+ */
+export const DEPENDABOT = 'dependabot[bot]';
+
+/** Si la PR la ha abierto Dependabot. */
+export function isDependabot(pullRequest: Pick<OpenPullRequest, 'author'>): boolean {
+  return pullRequest.author === DEPENDABOT;
+}
+
+/**
+ * Si el sistema sigue la PR: del mantenedor o de Dependabot (D133), contra la rama base y lista
+ * para revisar.
+ */
 export function isTracked(pullRequest: OpenPullRequest, policy: TrackingPolicy): boolean {
   return (
-    pullRequest.author === policy.maintainer &&
+    (pullRequest.author === policy.maintainer || isDependabot(pullRequest)) &&
     pullRequest.baseBranch === policy.baseBranch &&
     !pullRequest.draft
   );

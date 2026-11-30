@@ -19,7 +19,8 @@ import type { Finding, FirstTriage, TriageRoundKind, Verdict } from './triage.ts
  * con la regla de por qué no se arregla: no hay nada real (`finalState`), el arreglo está apagado
  * (`fixDisabled`), los reales son relanzables que la PR no causa (`notCausedByPr`), se han agotado las
  * vueltas (`fixRoundsSpent`), la comprobación que arreglaron los dos últimos push del sistema vuelve a
- * fallar (`sameCheckTwice`) o no queda tope (`fixBudgetSpent`).
+ * fallar (`sameCheckTwice`), no queda tope (`fixBudgetSpent`) o la PR es de Dependabot, que todavía
+ * no se arregla (`dependabotPr`; change pr-dependabot, decisión 7: se quita en `MOO-203`).
  */
 export const decisionSchema = z.object({
   action: z.enum(['rerun', 'skipRerun', 'fix', 'publish']),
@@ -33,6 +34,7 @@ export const decisionSchema = z.object({
     'fixRoundsSpent',
     'sameCheckTwice',
     'fixBudgetSpent',
+    'dependabotPr',
   ]),
 });
 
@@ -56,6 +58,8 @@ export interface FixContext {
   roundsLeft: boolean;
   /** Las comprobaciones que arreglaron los dos últimos push del sistema (decisión 7). */
   repeatedChecks: string[];
+  /** Si la PR es de Dependabot, que todavía no se arregla (change pr-dependabot, decisión 7). */
+  dependabot: boolean;
 }
 
 /**
@@ -71,6 +75,8 @@ function decideFinal(fix: FixContext | undefined): Decision {
   const real = fix?.findings.filter(({ verdict }) => verdict.class === 'valid') ?? [];
   if (!fix || real.length === 0) return { action: 'publish', rule: 'finalState' };
   if (!fix.enabled) return { action: 'publish', rule: 'fixDisabled' };
+  // Temporal: entre MOO-202 (seguirlas) y MOO-203 (arreglarlas), como D132.
+  if (fix.dependabot) return { action: 'publish', rule: 'dependabotPr' };
   const fixable = fix.findings.filter(isFixable);
   if (fixable.length === 0) return { action: 'publish', rule: 'notCausedByPr' };
   if (!fix.roundsLeft) return { action: 'publish', rule: 'fixRoundsSpent' };

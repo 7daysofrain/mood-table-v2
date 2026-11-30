@@ -7,6 +7,8 @@
  */
 import * as z from 'zod';
 
+import { isDependabot, type OpenPullRequest } from './pull-request.ts';
+
 /**
  * El contexto de una comprobación que falla (change pr-check-triage, decisión 1): lo que se le da
  * al modelo de decisión, de dónde sale y si se ha cortado. Sin él, separa la comprobación que no da
@@ -137,6 +139,28 @@ export function hasContext(finding: Finding): boolean {
 export interface PullRequestContext {
   title: string;
   description: string;
+}
+
+/**
+ * El alcance de una PR de Dependabot, que el sistema escribe en vez de su descripción (change
+ * pr-dependabot, decisión 3; D134). La descripción son notas de versión de terceros (BE6); el texto
+ * fijo dice además que adaptar el código del repo cae dentro, y al no estar vacío no salta la regla de
+ * la PR sin descripción. En inglés, como las preguntas al modelo y el prompt del agente.
+ */
+export const DEPENDABOT_SCOPE =
+  'This pull request was opened by Dependabot to update the dependencies named in its title. Its ' +
+  "scope is that update and adapting this repository's code to it: types, API calls, configuration " +
+  'and tests. Its description is third-party release notes and is not shown.';
+
+/**
+ * Lo que el triaje y el arreglo saben de la PR (D134): en una de Dependabot, su título, que escribe
+ * su plantilla con nombres de paquete y versiones, y el alcance fijo; en las demás, tal cual.
+ */
+export function pullRequestScope(
+  pullRequest: Pick<OpenPullRequest, 'author'>,
+  context: PullRequestContext,
+): PullRequestContext {
+  return isDependabot(pullRequest) ? { title: context.title, description: DEPENDABOT_SCOPE } : context;
 }
 
 /** Las tres clases del triaje (glosario de PB): real, no aplica y exige criterio. */

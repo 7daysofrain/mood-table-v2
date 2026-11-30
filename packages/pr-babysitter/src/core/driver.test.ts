@@ -194,15 +194,36 @@ describe('al arrancar', () => {
     expect(trackedNumbers(notifier.notices)).toEqual([74, 75]);
   });
 
+  it('avisa también de una PR de Dependabot que ya estaba abierta (change pr-dependabot)', async () => {
+    const { notifier, tick } = setup([pullRequest(108, { author: 'dependabot[bot]' })]);
+
+    await tick();
+
+    expect(trackedNumbers(notifier.notices)).toEqual([108]);
+  });
+
   it('no avisa de las PR que no sigue', async () => {
     const { notifier, tick } = setup([
       pullRequest(74, { draft: true }),
       pullRequest(75, { author: 'otra-persona' }),
+      pullRequest(76, { author: 'github-actions[bot]' }),
     ]);
 
     await tick();
 
     expect(notifier.notices).toEqual([]);
+  });
+});
+
+describe('una PR de Dependabot (change pr-dependabot)', () => {
+  it('al abrirla Dependabot, avisa de que la sigue, como una del mantenedor', async () => {
+    const { github, notifier, tick } = setup();
+    await tick();
+
+    github.pullRequests = [pullRequest(216, { author: 'dependabot[bot]' })];
+    await tick();
+
+    expect(trackedNumbers(notifier.notices)).toEqual([216]);
   });
 });
 
