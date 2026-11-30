@@ -158,7 +158,11 @@
   - si las puertas no pasan tras el arreglo de las comprobaciones, las tres quedan sin arreglar con su
     motivo, y la incidencia se arregla igual;
   - el prompt con varias comprobaciones las lista todas y dice que pueden tener una causa común.
-- [ ] 3.5 Las comprobaciones en un trabajo del agente y un commit (`fixer/job.ts` y `fixer/prompt.ts`).
+- [x] 3.5 Las comprobaciones en un trabajo del agente y un commit (`fixer/job.ts` y `fixer/prompt.ts`).
+
+  Al implementar: dentro del commit, las comprobaciones van en el orden de las puertas (`lint`,
+  `typecheck`, `test`), para que el mensaje no dependa del orden del triaje; y las puertas del *fixer*
+  leen esa lista del núcleo (`GATE_CHECKS`), la misma que decide qué relanzable entra.
 
   Verificar: los tests de 3.4 y los que ya había en verde; `pnpm lint`, `pnpm typecheck` y `pnpm test`
   en verde.
