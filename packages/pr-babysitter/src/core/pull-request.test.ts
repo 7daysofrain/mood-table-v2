@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  DEPENDABOT,
+  isDependabot,
   isStopped,
   isTracked,
   type OpenPullRequest,
@@ -34,11 +36,37 @@ describe('qué PR sigue el PR Babysitter', () => {
   });
 
   it('no sigue una PR de otra persona', () => {
-    expect(isTracked(pullRequest({ author: 'dependabot[bot]' }), policy)).toBe(false);
+    expect(isTracked(pullRequest({ author: 'otra-persona' }), policy)).toBe(false);
+  });
+
+  it('sigue una PR de Dependabot contra main lista para revisar (change pr-dependabot)', () => {
+    expect(isTracked(pullRequest({ author: 'dependabot[bot]' }), policy)).toBe(true);
+  });
+
+  it('no sigue una PR de otro bot', () => {
+    expect(isTracked(pullRequest({ author: 'github-actions[bot]' }), policy)).toBe(false);
+  });
+
+  it('no sigue una PR de Dependabot contra otra rama', () => {
+    expect(
+      isTracked(pullRequest({ author: 'dependabot[bot]', baseBranch: 'feature/entrega-2-JA' }), policy),
+    ).toBe(false);
   });
 
   it('no sigue una PR contra otra rama', () => {
     expect(isTracked(pullRequest({ baseBranch: 'feature/entrega-2-JA' }), policy)).toBe(false);
+  });
+});
+
+describe('qué PR son de Dependabot (change pr-dependabot, decisión 2)', () => {
+  it('su autor es dependabot[bot], el login que pone GitHub', () => {
+    expect(DEPENDABOT).toBe('dependabot[bot]');
+    expect(isDependabot(pullRequest({ author: 'dependabot[bot]' }))).toBe(true);
+  });
+
+  it('la del mantenedor y la de otro bot no lo son', () => {
+    expect(isDependabot(pullRequest())).toBe(false);
+    expect(isDependabot(pullRequest({ author: 'github-actions[bot]' }))).toBe(false);
   });
 });
 

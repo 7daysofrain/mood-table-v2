@@ -3,12 +3,14 @@ import { describe, expect, it } from 'vitest';
 import {
   type CheckFinding,
   classify,
+  DEPENDABOT_SCOPE,
   evidentCase,
   type Finding,
   findingKeys,
   type FirstTriage,
   hasContext,
   latestRound,
+  pullRequestScope,
   questionFor,
   type RoundAnswer,
   spend,
@@ -1049,5 +1051,28 @@ describe('el caso evidente del error del último intento (change pr-check-rerun,
 
   it('sin contexto y sin timed_out, no hay caso evidente', () => {
     expect(evidentCase({ ...failing(''), context: { state: 'notProvided' } })).toBeNull();
+  });
+});
+
+describe('el alcance de la PR (change pr-dependabot, decisión 3)', () => {
+  const context = { title: 'build(deps): bump zod from 4.1.0 to 4.2.0', description: 'Release notes…' };
+
+  it('en una PR de Dependabot, el título y el alcance fijo del sistema en vez de la descripción', () => {
+    expect(pullRequestScope({ author: 'dependabot[bot]' }, context)).toEqual({
+      title: context.title,
+      description: DEPENDABOT_SCOPE,
+    });
+  });
+
+  it('en una PR del mantenedor, su título y su descripción, tal cual', () => {
+    expect(pullRequestScope({ author: '7daysofrain' }, context)).toBe(context);
+  });
+
+  it('el alcance fijo dice que adaptar el código del repo cae dentro y que la descripción no se muestra', () => {
+    expect(DEPENDABOT_SCOPE).toBe(
+      'This pull request was opened by Dependabot to update the dependencies named in its title. Its ' +
+        "scope is that update and adapting this repository's code to it: types, API calls, configuration " +
+        'and tests. Its description is third-party release notes and is not shown.',
+    );
   });
 });

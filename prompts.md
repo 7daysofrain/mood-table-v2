@@ -2957,6 +2957,30 @@ Instrucciones de `poke-holes` antes y después ([commit `4f7738f`](https://githu
 - *La IA empezó a investigar y a escribir en Linear antes de plantear el* spike *con `/create-spike`, y escribió con el conector de Linear de claude.ai, fuera de la lista* deny *y del hook de `.claude/settings.json`. Paró al leer `workflow.md` §7, lo dijo, y el humano autenticó el MCP del proyecto antes de seguir.*
 - *Al pedir la revisión de Codex en la #216 salió un hallazgo que nadie buscaba: Codex tampoco revisa solos los push siguientes de una PR de Dependabot. Pasó al veredicto: el sistema la pide en cada push.*
 
+#### 6.109 Crear, refinar y especificar la historia de las PR de Dependabot (`MOO-200`, `MOO-202`)
+
+**Prompt 1** (al pasar la captura `MOO-200` por `/create-story`, con dos historias propuestas):
+
+> Una cosa, si seguimos las PR con babysitter la segunda no viene en el pack? quiero decir, en cuanto le hagamos que siga la PR de manera automatica el grafo le llevaría al fix
+
+*Claude Code (`claude-opus-5-5`, 30-nov). Antes, el humano había pedido capturar que `/create-story` no aceptaba una captura (`MOO-201`, hecha en otra sesión), y le había dejado a la IA clasificar `MOO-200`. La IA proponía dos historias: seguir y triar, y arreglar más tarde. Comprobó en el código y en la spec `pr-fix` que el único guarda contra arreglarlas era no seguirlas, le dio la razón y quedó una sola historia que arregla en la rama de Dependabot, asumiendo que deja de hacerle rebase.*
+
+**Prompt 2** (en `/estimate-story`, humano 3 frente a IA 5):
+
+> Quiero ver esos 3 puntos: ¿porque queda fuera el texto de terceros? Yo creo que arreglar el mergeable es un non-goal, si tiene conflictos de mergeo se tienen que arreglar por separado. Cuando se va a rehacer la rama? En la investigacion vimos que en el momento que habia otro commit, dependabot dejaba de manetenerla, no veo que tenga sentido ese aviso porque no va a ocurrir
+
+*La IA le dio la razón en dos: los conflictos con `main` pasaron a non-goal, como en las PR del mantenedor, y el aviso de rama rehecha se cayó, porque el* spike *`MOO-191` mostró que Dependabot deja de mantenerla tras un commit ajeno. Defendió el escenario del texto de terceros: la descripción de la PR llega hoy al prompt del agente que arregla, y en Dependabot son notas de versión que escribe cualquiera (BE6). El humano lo mantuvo y se guardó con un 3.*
+
+**Prompt 3** (al revisar el change `pr-dependabot`, sobre la decisión del alcance):
+
+> explicame mejor el 1
+
+*La IA explicó D134: en una PR de Dependabot, el modelo de decisión y el agente reciben un alcance fijo escrito por el sistema en vez de la descripción, porque dejarla vacía haría que todo hallazgo de Codex exigiera criterio; el título se conserva porque lo escribe la plantilla de Dependabot. El humano la aceptó tal cual. El change sale con D133 y D134, BQ10 y un guarda temporal para que `MOO-202` siga y tríe sin arreglar hasta `MOO-203`.*
+
+*Ajustes:*
+- *Con la historia ya refinada, el humano quitó en la estimación dos de los cinco escenarios del poke-holes; la línea de la estimación dice cuáles y por qué.*
+- *Un test con los comentarios reales de la #216 comprueba que los «can't rebase» de Dependabot no cambian el estado final.*
+
 ---
 
 ### 7. Pull Requests

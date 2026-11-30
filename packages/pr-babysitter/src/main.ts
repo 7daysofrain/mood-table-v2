@@ -117,7 +117,7 @@ const running = runDriver(driver, {
 const fixOff = config.fix?.enabled ? '' : ' (apagado)';
 const fixNote = config.fix ? `Arregla con el fixer de ${config.fix.url}${fixOff}.` : 'No arregla.';
 console.log(
-  `PR Babysitter en marcha: sigue las PR de ${config.githubMaintainer} contra ${BASE_BRANCH} en ` +
+  `PR Babysitter en marcha: sigue las PR de ${config.githubMaintainer} y de Dependabot contra ${BASE_BRANCH} en ` +
     `${OWNER}/${REPO}, cada ${config.pollIntervalMs / 1000} s. ${fixNote}`,
 );
 
