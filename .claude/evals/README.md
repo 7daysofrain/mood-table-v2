@@ -92,6 +92,7 @@ input every time, and the real issues keep changing.
 | `MOO-120.json` | Spike under PB in Backlog, half shaped before the spike lane (snapshot of 2026-11-12) | create-spike |
 | `MOO-907.json` | **Synthetic**: a capture accepted as Spike under PB, in Backlog with its «Clasificación sugerida» | create-spike, create-story |
 | `MOO-908.json` | **Synthetic**: a capture accepted as Feature under PB (BH5), in Backlog with its «Clasificación sugerida» | create-story |
+| `MOO-909.json` | **Synthetic**: MOO-908 once `/create-story` completed it: a PB story in Backlog, not refined, with the capture in its Contexto | refine-story |
 
 IDs from `MOO-900` up are synthetic: no real issue has them, so a fixture can never be mistaken for a
 snapshot.

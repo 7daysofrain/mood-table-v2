@@ -1,9 +1,6 @@
 annotations:
   issueSuppressions:
     - analyzer: reference-broken
-      note: 'Es docs/instructions/: la ruta completa se escribe cuando la skill cambie con sus evals (AGENTS.md)'
-      value: .claude/skills/refine-story/workflow.md
-    - analyzer: reference-broken
       note: Nombra un fichero de un OpenSpec change (openspec/changes/<id>/), no de esta carpeta
       value: .claude/skills/refine-story/tasks.md
 identity:

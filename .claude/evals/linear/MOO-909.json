@@ -1,0 +1,58 @@
+{
+  "id": "MOO-909",
+  "uuid": "00000000-0000-4000-8000-000000000909",
+  "title": "Pedir la revisión en cada push de las PR de Dependabot",
+  "description": "## Historia\n\nComo mantenedor, quiero que el sistema pida la revisión del revisor en cada push de una PR de Dependabot cuando sus comprobaciones estén en verde, igual que en las mías, para que esas PR no se queden sin hallazgos que triar.\n**Épica:** PB (BH5) · **Expectativas:** BE12, BE4\n**Talla (IA):** S · reutiliza la petición de revisión de BH5; solo cambia a qué PR se aplica\n\n## Criterios de aceptación\n\n*Pendiente de refinar (/refine-story).*\n\n## Non-goals\n\n* No arregla las PR de Dependabot: un commit ajeno hace que Dependabot deje de mantenerlas (D132, BQ3).\n* No integra PR (BE2, PB §5.3).\n* Sin PR de otras personas ni de forks (PB §5.3).\n\n## Contexto\n\n### Qué\n\n> en las pr de dependabot codex no revisa solo y el babysitter tampoco le pide la revisión, así que se quedan sin hallazgos que triar. quiero que el sistema pida @codex review en cada push de una pr de dependabot, igual que en las mías\n\n### Evidencia\n\n- Spike MOO-191 (D132 en `docs/idea-mood-table.md`): Codex no revisó solo ninguna de las 12 PR de Dependabot del repo; con un `@codex review` del mantenedor revisó en unos 85 s, pero los push siguientes quedaron sin revisar.\n- `docs/pr-babysitter.md` BQ3: por ahora el sistema no arregla las PR de Dependabot; pide `@codex review` en cada push y avisa.\n- **De dónde sale:** MOO-191.",
+  "priority": {
+    "value": 4,
+    "name": "Low"
+  },
+  "url": "https://linear.app/7daysofrain/issue/MOO-909/pedir-la-revision-en-cada-push-de-las-pr-de-dependabot",
+  "gitBranchName": "7daysofrain/moo-909-pedir-la-revision-en-cada-push-de-las-pr-de",
+  "createdAt": "2026-11-28T18:00:00.000Z",
+  "updatedAt": "2026-11-29T11:00:00.000Z",
+  "archivedAt": null,
+  "completedAt": null,
+  "startedAt": null,
+  "canceledAt": null,
+  "dueDate": null,
+  "slaStartedAt": null,
+  "slaMediumRiskAt": null,
+  "slaHighRiskAt": null,
+  "slaBreachesAt": null,
+  "status": "Backlog",
+  "statusType": "backlog",
+  "labels": [
+    "infra",
+    "Feature"
+  ],
+  "attachments": [],
+  "documents": [],
+  "stateHistory": [
+    {
+      "state": {
+        "id": "triage",
+        "name": "Triage",
+        "type": "triage"
+      },
+      "startedAt": "2026-11-28T18:00:00.000Z",
+      "endedAt": "2026-11-29T10:00:00.000Z"
+    },
+    {
+      "state": {
+        "id": "9809259a-a9a7-4739-a87f-ec69c63ff4a6",
+        "name": "Backlog",
+        "type": "backlog"
+      },
+      "startedAt": "2026-11-29T10:00:00.000Z",
+      "endedAt": null
+    }
+  ],
+  "createdBy": "Joseba Alonso",
+  "createdById": "0ad1b9d4-4a1a-4356-bf51-d3d0eace0f2e",
+  "project": "Mood Table",
+  "projectId": "4fa84241-2001-4d40-8462-36742c278d7f",
+  "parentId": "MOO-67",
+  "team": "Mood Table",
+  "teamId": "cfd6638e-31d2-4ccc-beab-d661aec4d4fa"
+}
