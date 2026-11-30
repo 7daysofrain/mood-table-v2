@@ -48,7 +48,7 @@
     por la regla de la PR sin descripción;
   - en una PR del mantenedor, el modelo sigue recibiendo su descripción;
   - `triageRound.pr` lleva el alcance fijo, que es lo que recibirá el *fixer*.
-- [ ] 1.5 El contexto de la PR en el núcleo (`design.md` decisión 3): una función pura que da el título
+- [x] 1.5 El contexto de la PR en el núcleo (`design.md` decisión 3): una función pura que da el título
   y el alcance (la descripción o el texto fijo), aplicada en `triar` y `triarPrimerFallo`
   (`core/graph.ts`). El texto fijo, en una constante con su test.
 

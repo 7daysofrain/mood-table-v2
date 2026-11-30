@@ -99,6 +99,7 @@ import {
   firstTriageSchema,
   latestRound,
   type PullRequestContext,
+  pullRequestScope,
   type Question,
   questionFor,
   type RoundAnswer,
@@ -634,16 +635,18 @@ export function createTrackingGraph(
         ? final.reasons.flatMap((reason) => (reason.kind === 'checksFailed' ? reason.checks : []))
         : [];
     const read = await findings.read(snapshot.number, snapshot.headSha, failedChecks);
+    // En una PR de Dependabot, el alcance lo pone el sistema (change pr-dependabot, decisión 3).
+    const pr = pullRequestScope(snapshot, read.context);
     const found = withReruns(read.findings, snapshot, push, rerunChecks);
     const round = (state.triageRound?.number ?? 0) + 1;
     const decided = withoutModel(found, {
       ruleChecks: triage.ruleChecks,
       sonarIssuesCheck: triage.sonarIssuesCheck,
       rerunChecks,
-      description: read.context.description,
+      description: pr.description,
       spentUsd: state.spentUsd ?? 0,
       budget: triage.budget,
-      estimate: (finding) => decisionModel.estimate(read.context, finding, questionFor(finding)),
+      estimate: (finding) => decisionModel.estimate(pr, finding, questionFor(finding)),
       // Las que no se relanzaron porque la PR causa el fallo salen con su primer triaje (decisión 4).
       firstTriage: push.rerunSkipped ? (push.firstTriage ?? []) : [],
     }).flatMap((answer, index): RoundAnswer[] =>
@@ -653,7 +656,7 @@ export function createTrackingGraph(
       triageRound: {
         number: round,
         kind: 'final',
-        pr: read.context,
+        pr,
         findings: found,
         sonarIssues: read.sonarIssues,
       },
@@ -673,16 +676,17 @@ export function createTrackingGraph(
       names.length === 0
         ? { context: { title: snapshot.title, description: '' }, findings: [] }
         : await findings.readChecks(snapshot.number, snapshot.headSha, names);
+    const pr = pullRequestScope(snapshot, read.context);
     const found = withReruns(read.findings, snapshot, push, rerunChecks);
     const round = (state.triageRound?.number ?? 0) + 1;
     const decided = withoutModel(found, {
       ruleChecks: triage.ruleChecks,
       sonarIssuesCheck: triage.sonarIssuesCheck,
       rerunChecks,
-      description: read.context.description,
+      description: pr.description,
       spentUsd: state.spentUsd ?? 0,
       budget: triage.budget,
-      estimate: (finding) => decisionModel.estimate(read.context, finding, questionFor(finding)),
+      estimate: (finding) => decisionModel.estimate(pr, finding, questionFor(finding)),
       round: 'firstFailure',
     }).flatMap((answer, index): RoundAnswer[] =>
       answer ? [{ round, index, answer, inputTokens: 0 }] : [],
@@ -691,7 +695,7 @@ export function createTrackingGraph(
       triageRound: {
         number: round,
         kind: 'firstFailure' as const,
-        pr: read.context,
+        pr,
         findings: found,
         sonarIssues: null,
       },
