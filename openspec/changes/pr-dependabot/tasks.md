@@ -34,7 +34,7 @@
   - el *driver* sigue una PR de Dependabot y avisa de que la sigue, también al arrancar con ella ya
     abierta;
   - un comentario de Dependabot no cambia el estado final (`core/tracking.test.ts`).
-- [ ] 1.3 La política con Dependabot (`design.md` decisión 2): el autor fijo, `isTracked` e
+- [x] 1.3 La política con Dependabot (`design.md` decisión 2): el autor fijo, `isTracked` e
   `isDependabot` en `core/pull-request.ts`, y el mensaje de arranque de `main.ts` («sigue las PR de
   <mantenedor> y de Dependabot…»).
 
