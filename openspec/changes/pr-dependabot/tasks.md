@@ -92,7 +92,7 @@
 
 ## 2. MOO-203 · infra
 
-- [ ] 2.1 **(test en rojo)** Arreglar las PR de Dependabot:
+- [x] 2.1 **(test en rojo)** Arreglar las PR de Dependabot:
   - `decide()` da `fix` en una PR de Dependabot con un hallazgo real arreglable
     (`core/decision.test.ts`);
   - en el grafo, una PR de Dependabot con `typecheck` real pide el arreglo, y el trabajo lleva el

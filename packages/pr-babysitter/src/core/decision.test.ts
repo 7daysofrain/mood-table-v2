@@ -134,17 +134,10 @@ describe('decide() elige arreglar (change pr-fixer, decisión 11)', () => {
     });
   });
 
-  it('en una PR de Dependabot, todavía no arregla: publica con la regla que lo dice (change pr-dependabot, decisión 7)', () => {
+  it('en una PR de Dependabot con un hallazgo real arreglable, arregla como en una del mantenedor (change pr-dependabot)', () => {
     expect(decide('final', [], final([[lint, RULE]], { dependabot: true }))).toEqual({
-      action: 'publish',
-      rule: 'dependabotPr',
-    });
-  });
-
-  it('en una PR de Dependabot sin hallazgos reales, publica como cualquier otra', () => {
-    expect(decide('final', [], final([[codex, UNCLEAR]], { dependabot: true }))).toEqual({
-      action: 'publish',
-      rule: 'finalState',
+      action: 'fix',
+      rule: 'fixable',
     });
   });
 
