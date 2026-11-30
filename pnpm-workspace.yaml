@@ -24,7 +24,7 @@ catalog:
   '@langchain/langgraph': 1.7.5
   '@langchain/langgraph-cli': 1.8.1
   '@langchain/typesafe': 0.1.0
-  '@linear/sdk': 99.0.0
+  '@linear/sdk': 104.0.0
   '@mantine/core': 9.8.2
   '@mantine/hooks': 9.8.2
   '@playwright/test': 1.65.1
