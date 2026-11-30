@@ -140,7 +140,7 @@
   decisiones 6 y 11 del change `pr-fixer`.
 
   Verificar: los enlaces llevan a su sitio; `pnpm lint` en verde.
-- [ ] 3.2 **(test en rojo)** Qué comprobaciones se arreglan en un push (`core/decision.test.ts` y
+- [x] 3.2 **(test en rojo)** Qué comprobaciones se arreglan en un push (`core/decision.test.ts` y
   `core/graph-fix.test.ts`):
   - `typecheck` real y `test` que ha fallado dos veces: las dos son arreglables;
   - `test` que ha fallado dos veces, sola: no se arregla (`notCausedByPr`), como hoy;

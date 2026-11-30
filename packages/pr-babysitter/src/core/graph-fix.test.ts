@@ -429,6 +429,19 @@ describe('pr-fix · Una comprobación que la PR no causa no se arregla en la PR'
       { type: 'notFixed', items: [{ label: '`e2e`', reason: 'notCausedByPr' }] },
     ]);
   });
+
+  it('test ha fallado dos veces junto a un typecheck real: el arreglo lleva las dos y no avisa de test (D135)', async () => {
+    const testTwice = { ...checkFinding('test'), attempt: 2 };
+    const run = setup([checkFinding('typecheck'), testTwice]);
+    await run.start(snapshot(0));
+    await run.resume(snapshot(5, { checks: [failed('typecheck'), failed('test', 2)] }));
+
+    expect(run.recorded.jobs.map((job) => job.findings)).toEqual([[checkFinding('typecheck'), testTwice]]);
+    run.recorded.status = { state: 'pushed', sha: FIXED, unfixed: [] };
+    await run.resume(snapshot(8, { headSha: FIXED }));
+
+    expect(run.notices.filter((notice) => notice.type === 'notFixed')).toEqual([]);
+  });
 });
 
 describe('pr-fix · Los hallazgos reales se arreglan aunque haya otros que exigen criterio', () => {
