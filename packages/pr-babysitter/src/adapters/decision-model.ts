@@ -96,18 +96,32 @@ export function createDecisionModel({
     async ask(pr, finding, question) {
       const { state, questions, answer } = request(pr, finding, question);
       let inputTokens = 0;
+      // El cliente rechaza una respuesta incompleta sin devolverla: los tokens ya cobrados se leen
+      // de la respuesta HTTP antes de que llegue a él.
+      const send = fetch ?? globalThis.fetch;
+      const counting: typeof globalThis.fetch = async (input, init) => {
+        const response = await send(input, init);
+        if (response.ok) {
+          const body: unknown = await response
+            .clone()
+            .json()
+            .catch(() => null);
+          const used = (body as { usage?: { input_tokens?: unknown } } | null)?.usage?.input_tokens;
+          if (typeof used === 'number') inputTokens = used;
+        }
+        return response;
+      };
       try {
         const classifier = new TypeSafeClassifier({
           model,
           apiKey,
           baseUrl,
           maxRetries,
-          ...(fetch ? { fetch } : {}),
-          questions,
+          fetch: counting,
         });
-        const result = await classifier.invoke(state);
-        // Sin `usage`, el coste se estima: mejor de más que de menos (BE8).
-        inputTokens = result.usage?.inputTokens ?? estimatedTokens({ state, questions });
+        const result = await classifier.invoke({ state, questions });
+        // Sin `usage_metadata`, el coste se estima: mejor de más que de menos (BE8).
+        inputTokens = result.usage_metadata?.input_tokens ?? estimatedTokens({ state, questions });
         return { answer: answer(result.answers), inputTokens };
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
