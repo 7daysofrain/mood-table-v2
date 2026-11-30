@@ -172,7 +172,7 @@
   Al implementar: ninguno lo dice con esas palabras. Cambia lo que dicen del arreglo hallazgo a
   hallazgo y de la relanzable que ha fallado dos veces. En `prompts.md`, la entrada de la historia
   (6.109) en vez de una nueva.
-- [ ] 3.7 **Prueba a mano** (sin commit), con el contenedor reconstruido desde la rama de la tarea y
+- [x] 3.7 **Prueba a mano** (sin commit), con el contenedor reconstruido desde la rama de la tarea y
   una PR en rojo por una causa que rompe varias comprobaciones (la #216 si sigue abierta y en rojo):
   - la rama de la PR tiene un push del sistema, de la App, con un commit que cita cada comprobación y
     el código del repo adaptado;
@@ -183,3 +183,13 @@
     comprobaciones.
 
   Verificar: los puntos, con los enlaces en la descripción de la PR de la tarea.
+
+  Hecha el 30-nov con el contenedor en `43c211e` y la #216 en `7014067`. Antes se borró del *fixer*
+  el trabajo fallido de ese push (no repite un trabajo del mismo SHA), sin tocar sus costes. `decidir`
+  eligió arreglar y el trabajo llevó `lint`, `typecheck` y `test` (los tres en su segundo intento), con
+  el alcance fijo: la descripción no aparece en ninguna traza. El *fixer* hizo una sola llamada al
+  agente (0,26 $; la PR lleva 0,55 $) y subió `8f20a05`, de la App, con un commit «arreglar `lint`,
+  `typecheck` y `test`» y un *trailer* por comprobación. Adapta `decision-model.ts` a la API nueva de
+  `@langchain/typesafe`, sin tocar los tests. Las comprobaciones pasaron, el sistema pidió
+  `@codex review`, Codex no encontró nada y la #216 llegó a «lista para integrar» en el issue buzón.
+  Dependabot no ha comentado que no puede hacerle rebase: solo lo dice cuando lo intenta.
