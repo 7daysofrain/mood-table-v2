@@ -67,9 +67,12 @@
 
   Verificar: los tests de 1.6 y los que ya había en verde; `pnpm lint`, `pnpm typecheck` y `pnpm test`
   en verde.
-- [ ] 1.8 Documentación:
+- [x] 1.8 Documentación:
   - README §1.5 y §2.2 (*PR Babysitter*), y el README del paquete, donde digan qué PR sigue;
   - `prompts.md`: la entrada de la historia (creación desde la captura, refinamiento y change).
+
+  Al implementar: §1.5 y el README del paquete hablan de «cada PR» sin decir de quién, y se quedan
+  así. Cambian §2.2 (qué hace hoy y el *driver*) y §2.5 (qué sale hacia el proveedor del modelo).
 - [ ] 1.9 **Prueba a mano** (sin commit), con el contenedor reconstruido desde la rama de la tarea:
   - el issue buzón tiene un aviso de que el sistema sigue cada PR de Dependabot abierta;
   - en una en rojo (la #216, si sigue así): el resumen del triaje, sin commits del sistema, y el aviso
