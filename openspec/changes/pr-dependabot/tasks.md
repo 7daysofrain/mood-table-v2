@@ -99,7 +99,11 @@
     título y el alcance fijo, no la descripción (`core/graph-fix.test.ts`);
   - el prompt del agente con ese contexto no trae la descripción de la PR y sí el alcance fijo
     (`fixer/prompt.test.ts`).
-- [ ] 2.2 Quitar la regla `dependabotPr` (`core/decision.ts`) y lo que solo usaba ella.
+- [x] 2.2 Quitar la regla `dependabotPr` (`core/decision.ts`) y lo que solo usaba ella.
+
+  Al implementar: con la regla se va el campo `dependabot` del contexto del arreglo, y `decide()` ya
+  no sabe quién abrió la PR. El test de 2.1 en `core/decision.test.ts` se quita con él: repetía el de
+  una PR del mantenedor, y lo cubre el del grafo (`core/graph-fix.test.ts`).
 
   Verificar: los tests de 2.1 en verde; `pnpm lint`, `pnpm typecheck` y `pnpm test` en verde.
 - [ ] 2.3 Documentación: el README del paquete, si dice que no arregla las PR de Dependabot, y
