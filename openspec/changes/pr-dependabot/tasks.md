@@ -106,8 +106,11 @@
   una PR del mantenedor, y lo cubre el del grafo (`core/graph-fix.test.ts`).
 
   Verificar: los tests de 2.1 en verde; `pnpm lint`, `pnpm typecheck` y `pnpm test` en verde.
-- [ ] 2.3 Documentación: el README del paquete, si dice que no arregla las PR de Dependabot, y
+- [x] 2.3 Documentación: el README del paquete, si dice que no arregla las PR de Dependabot, y
   `prompts.md`.
+
+  Al implementar: el README del paquete no lo dice; sí README §2.2, que se corrige. En `prompts.md`,
+  la entrada de la historia (6.109) en vez de una nueva.
 - [ ] 2.4 **Prueba a mano** (sin commit), con el contenedor reconstruido desde la rama de la tarea y
   una PR de Dependabot en rojo (la #216 si sigue abierta; si no, la semanal siguiente):
   - la rama de la PR tiene un push del sistema, de la App, con un commit por hallazgo real, y el código
