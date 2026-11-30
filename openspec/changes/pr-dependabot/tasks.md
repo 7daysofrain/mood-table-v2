@@ -111,7 +111,7 @@
 
   Al implementar: el README del paquete no lo dice; sí README §2.2, que se corrige. En `prompts.md`,
   la entrada de la historia (6.109) en vez de una nueva.
-- [ ] 2.4 **Prueba a mano** (sin commit), con el contenedor reconstruido desde la rama de la tarea y
+- [x] 2.4 **Prueba a mano** (sin commit), con el contenedor reconstruido desde la rama de la tarea y
   una PR de Dependabot en rojo (la #216 si sigue abierta; si no, la semanal siguiente):
   - la rama de la PR tiene un push del sistema, de la App, con un commit por hallazgo real, y el código
     del repo adaptado a la dependencia;
@@ -121,3 +121,12 @@
     que decidió el estado final; en el log del *fixer*, que el prompt no traía la descripción.
 
   Verificar: los puntos, con los enlaces en la descripción de la PR de la tarea.
+
+  Hecha el 30-nov con el contenedor en `f33dcfb` y la #216 (`lint`, `typecheck` y `test` en rojo):
+  `decidir` eligió arreglar (`fixable`) y el trabajo llevó `lint` y `typecheck` con el título y el
+  alcance fijo. La descripción no aparece en ninguna traza. El *fixer* gastó 0,29 $ y no subió nada:
+  sus puertas exigen `lint`, `typecheck` y `test` en verde antes de cada commit, y los tres fallan por
+  la misma causa (la API nueva de `langchain-typesafe` en `decision-model.ts`). `test` no entró en el
+  trabajo: su primer triaje dio p = 0,73, se relanzó y, al fallar dos veces, no se arregla (`pr-fixer`,
+  decisión 11). El aviso «necesita intervención» lo dice. No se cumple el primer punto: sin push, no
+  hay comentario de Dependabot ni CI nueva. El hueco va a una tarea nueva de la historia.
