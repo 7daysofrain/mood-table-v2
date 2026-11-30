@@ -12,7 +12,7 @@ import { createTrackingGraph, PR_ACTION_NODES, threadConfig } from './graph.ts';
 import { type Notice, noticeSummary } from './notice.ts';
 import type { DecisionModel, Findings, Fixer, FixRoundCount, FixRounds, Notifier } from './ports.ts';
 import type { Check, PullRequestSnapshot } from './pull-request.ts';
-import type { CheckFinding, Finding, PullRequestContext } from './triage.ts';
+import { type CheckFinding, DEPENDABOT_SCOPE, type Finding, type PullRequestContext } from './triage.ts';
 
 const MINUTE = 60_000;
 const HEAD = 'a1b2c3d';
@@ -296,22 +296,30 @@ describe('pr-fix · El sistema arregla los hallazgos reales y los sube a la PR',
   });
 });
 
-describe('pr-fix · Las PR de Dependabot todavía no se arreglan (change pr-dependabot, decisión 7)', () => {
+describe('pr-fix · Las PR de Dependabot se arreglan en su rama (change pr-dependabot)', () => {
   const fromDependabot = (minute: number, overrides: Partial<PullRequestSnapshot> = {}) =>
     snapshot(minute, { author: 'dependabot[bot]', ...overrides });
+  const TYPECHECK_FAILS = [failed('typecheck'), passed('build')];
 
-  it('con un hallazgo real, no pide el arreglo, el resumen dice que no arregla y avisa con lo que falla', async () => {
-    const run = setup([checkFinding('lint')]);
+  it('con typecheck real, pide el arreglo con el título y el alcance fijo, no la descripción', async () => {
+    const run = setup([checkFinding('typecheck')]);
     await run.start(fromDependabot(0));
-    await run.resume(fromDependabot(5, { checks: LINT_FAILS }));
+    await run.resume(fromDependabot(5, { checks: TYPECHECK_FAILS }));
 
-    expect(run.recorded.jobs).toEqual([]);
+    expect(run.recorded.jobs).toEqual([
+      {
+        number: 74,
+        sha: HEAD,
+        pr: { title: CONTEXT.title, description: DEPENDABOT_SCOPE },
+        findings: [checkFinding('typecheck')],
+        budgetUsd: 2,
+      },
+    ]);
     expect(run.summaries.map((text) => text.split('\n')[0])).toEqual([
-      `**Triaje del PR Babysitter** (no arregla este push) · push \`${HEAD.slice(0, 7)}\``,
+      `**Triaje del PR Babysitter** (pide el arreglo de los hallazgos reales) · push \`${HEAD.slice(0, 7)}\``,
     ]);
-    expect(after(run.notices)).toEqual([
-      { status: 'needsIntervention', reasons: [{ kind: 'checksFailed', checks: ['lint'] }] },
-    ]);
+    expect(after(run.notices)).toEqual([]);
+    expect((await run.state()).next).toEqual(['esperarArreglo']);
   });
 });
 

@@ -77,7 +77,7 @@ import {
   type ReviewRequests,
   type TriageSummaries,
 } from './ports.ts';
-import { isDependabot, type PullRequestSnapshot, pullRequestSnapshotSchema } from './pull-request.ts';
+import { type PullRequestSnapshot, pullRequestSnapshotSchema } from './pull-request.ts';
 import {
   afterChecksWait,
   afterReviewWait,
@@ -795,7 +795,6 @@ export function createTrackingGraph(
             budgetLeft: spent < fixOptions.budgetUsd,
             roundsLeft: rounds.pushes < fixOptions.maxRounds,
             repeatedChecks: rounds.repeatedChecks,
-            dependabot: isDependabot(snapshot),
           }
         : undefined,
     );
