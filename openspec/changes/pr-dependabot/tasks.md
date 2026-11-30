@@ -27,7 +27,7 @@
     - §5.1: en las PR de Dependabot, el alcance lo pone el sistema y su descripción no cuenta (BE6).
 
   Verificar: los enlaces llevan a su sitio; `pnpm lint` en verde.
-- [ ] 1.2 **(test en rojo)** Qué PR se sigue (`core/pull-request.test.ts` y `core/driver.test.ts`):
+- [x] 1.2 **(test en rojo)** Qué PR se sigue (`core/pull-request.test.ts` y `core/driver.test.ts`):
   - `isTracked` acepta una PR de `dependabot[bot]` contra `main`, lista para revisar;
   - rechaza una de otro bot (`github-actions[bot]`) y una de Dependabot contra otra rama;
   - `isDependabot` distingue las de Dependabot de las del mantenedor;

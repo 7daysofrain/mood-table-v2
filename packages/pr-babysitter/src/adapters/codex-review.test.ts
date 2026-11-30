@@ -298,6 +298,43 @@ describe('solo el revisor decide el estado final', () => {
   });
 });
 
+describe('los comentarios de Dependabot no cambian el estado final (change pr-dependabot, decisión 5)', () => {
+  /** El push de la #216 que revisó Codex, el de Dependabot (`5323d3a`). */
+  const HEAD_216 = '5323d3a86153752659f033049e9b71914a7a53d5';
+
+  // #216 (grabado el 30-nov) lleva, además de la revisión de Codex, los de Dependabot que dicen que
+  // ya no puede hacerle rebase y que ya está al día, y las órdenes del mantenedor.
+  it('es el mismo con o sin ellos (#216)', async () => {
+    const recorded = await comments(216);
+    const withoutDependabot = recorded.filter((comment) => comment.user.login !== 'dependabot[bot]');
+    const pullRequest = {
+      number: 216,
+      title: 'build(deps): bump the npm-minor-patch group across 1 directory with 21 updates',
+      url: 'https://github.com/7daysofrain/mood-table-v2/pull/216',
+      author: 'dependabot[bot]',
+      baseBranch: 'main',
+      draft: false,
+      headSha: HEAD_216,
+      labels: [],
+      checks: [{ name: 'lint', status: 'passed' as const, conclusion: 'success' }],
+      reviewerThreads: { lastPush: 0, earlierPushes: 0 },
+      reviewRequested: true,
+      observedAt: 0,
+    };
+    const push = { sha: HEAD_216, seenAt: 0, reviewSince: 0 };
+
+    const withDependabot = finalState({ ...pullRequest, review: (await reviewOf(216)).review }, push);
+    const without = finalState(
+      { ...pullRequest, review: (await reviewOf(216, withoutDependabot)).review },
+      push,
+    );
+
+    expect(recorded.some((comment) => comment.body.includes("can't rebase"))).toBe(true);
+    expect(withDependabot).toEqual(without);
+    expect(withDependabot).toEqual({ status: 'readyToMerge' });
+  });
+});
+
 describe('la petición de revisión', () => {
   /** El último push de la #77, y el SHA de la marca del mantenedor derivada a mano. */
   const HEAD_77 = 'c71a45080d5fea0ce2479b0e5b525f9e1cb85361';
