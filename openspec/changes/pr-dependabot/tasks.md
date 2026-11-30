@@ -136,7 +136,7 @@
 
 ## 3. MOO-204 · infra
 
-- [ ] 3.1 La decisión: D135 en `docs/idea-mood-table.md` §10 (`design.md` decisión 9), que matiza las
+- [x] 3.1 La decisión: D135 en `docs/idea-mood-table.md` §10 (`design.md` decisión 9), que matiza las
   decisiones 6 y 11 del change `pr-fixer`.
 
   Verificar: los enlaces llevan a su sitio; `pnpm lint` en verde.
