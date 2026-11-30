@@ -91,6 +91,7 @@ const final = (findings: [Finding, Verdict][], overrides: Partial<FixContext> = 
   budgetLeft: true,
   roundsLeft: true,
   repeatedChecks: [],
+  dependabot: false,
   ...overrides,
 });
 
@@ -130,6 +131,20 @@ describe('decide() elige arreglar (change pr-fixer, decisión 11)', () => {
     expect(decide('final', [], final([[lint, RULE]], { enabled: false }))).toEqual({
       action: 'publish',
       rule: 'fixDisabled',
+    });
+  });
+
+  it('en una PR de Dependabot, todavía no arregla: publica con la regla que lo dice (change pr-dependabot, decisión 7)', () => {
+    expect(decide('final', [], final([[lint, RULE]], { dependabot: true }))).toEqual({
+      action: 'publish',
+      rule: 'dependabotPr',
+    });
+  });
+
+  it('en una PR de Dependabot sin hallazgos reales, publica como cualquier otra', () => {
+    expect(decide('final', [], final([[codex, UNCLEAR]], { dependabot: true }))).toEqual({
+      action: 'publish',
+      rule: 'finalState',
     });
   });
 

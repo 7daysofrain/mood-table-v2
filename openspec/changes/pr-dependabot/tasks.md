@@ -53,7 +53,7 @@
   (`core/graph.ts`). El texto fijo, en una constante con su test.
 
   Verificar: los tests de 1.4 en verde; `pnpm lint`, `pnpm typecheck` y `pnpm test` en verde.
-- [ ] 1.6 **(test en rojo)** El guarda temporal (`design.md` decisión 7):
+- [x] 1.6 **(test en rojo)** El guarda temporal (`design.md` decisión 7):
   - `decide()` da `publish` con la regla `dependabotPr` en una PR de Dependabot con un hallazgo real
     arreglable, y `fix` en la misma PR del mantenedor (`core/decision.test.ts`);
   - en el grafo, una PR de Dependabot con un hallazgo real no pide arreglo y avisa del estado final

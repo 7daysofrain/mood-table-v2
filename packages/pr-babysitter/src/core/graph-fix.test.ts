@@ -296,6 +296,25 @@ describe('pr-fix · El sistema arregla los hallazgos reales y los sube a la PR',
   });
 });
 
+describe('pr-fix · Las PR de Dependabot todavía no se arreglan (change pr-dependabot, decisión 7)', () => {
+  const fromDependabot = (minute: number, overrides: Partial<PullRequestSnapshot> = {}) =>
+    snapshot(minute, { author: 'dependabot[bot]', ...overrides });
+
+  it('con un hallazgo real, no pide el arreglo, el resumen dice que no arregla y avisa con lo que falla', async () => {
+    const run = setup([checkFinding('lint')]);
+    await run.start(fromDependabot(0));
+    await run.resume(fromDependabot(5, { checks: LINT_FAILS }));
+
+    expect(run.recorded.jobs).toEqual([]);
+    expect(run.summaries.map((text) => text.split('\n')[0])).toEqual([
+      `**Triaje del PR Babysitter** (no arregla este push) · push \`${HEAD.slice(0, 7)}\``,
+    ]);
+    expect(after(run.notices)).toEqual([
+      { status: 'needsIntervention', reasons: [{ kind: 'checksFailed', checks: ['lint'] }] },
+    ]);
+  });
+});
+
 describe('pr-fix · Un arreglo interrumpido se reintenta una vez', () => {
   it('interrumpido dos veces: avisa del estado final con el motivo', async () => {
     const run = setup([checkFinding('lint')]);
