@@ -58,8 +58,12 @@
     arreglable, y `fix` en la misma PR del mantenedor (`core/decision.test.ts`);
   - en el grafo, una PR de Dependabot con un hallazgo real no pide arreglo y avisa del estado final
     «necesita intervención» con el hallazgo sin arreglar (`core/graph-fix.test.ts`).
-- [ ] 1.7 La regla `dependabotPr` en `core/decision.ts`, con lo que necesita en el contexto del
+- [x] 1.7 La regla `dependabotPr` en `core/decision.ts`, con lo que necesita en el contexto del
   arreglo, y su motivo en el aviso (`core/fix.ts`, `core/notice.ts`) si hace falta uno nuevo.
+
+  Al implementar: no hace falta motivo nuevo. Como con `FIX_ENABLED=false`, el resumen dice «no
+  arregla este push» y el aviso final lleva lo que falla; un motivo solo para `MOO-202` se quitaría en
+  `MOO-203`.
 
   Verificar: los tests de 1.6 y los que ya había en verde; `pnpm lint`, `pnpm typecheck` y `pnpm test`
   en verde.
