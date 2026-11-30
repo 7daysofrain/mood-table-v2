@@ -151,7 +151,7 @@
   el *fixer* pasa antes del commit (`test`); y su uso en `core/graph.ts`.
 
   Verificar: los tests de 3.2 en verde; `pnpm lint`, `pnpm typecheck` y `pnpm test` en verde.
-- [ ] 3.4 **(test en rojo)** Las comprobaciones juntas en el *fixer* (`fixer/job.test.ts` y
+- [x] 3.4 **(test en rojo)** Las comprobaciones juntas en el *fixer* (`fixer/job.test.ts` y
   `fixer/prompt.test.ts`):
   - con `lint`, `typecheck` y `test` y una incidencia de SonarQube: dos llamadas al agente y dos
     commits, el primero con un *trailer* `Babysitter-Fix: check:<nombre>` por comprobación;
