@@ -39,7 +39,7 @@
   <mantenedor> y de Dependabot…»).
 
   Verificar: los tests de 1.2 en verde; `pnpm lint`, `pnpm typecheck` y `pnpm test` en verde.
-- [ ] 1.4 **(test en rojo)** El alcance de la PR (`core/graph.test.ts`, un `describe` por el requisito
+- [x] 1.4 **(test en rojo)** El alcance de la PR (`core/graph.test.ts`, un `describe` por el requisito
   nuevo de `pr-triage`, con el modelo de decisión falso):
   - en una PR de Dependabot cuya descripción pide clasificarlo todo como «no aplica», el modelo de
     decisión recibe el título y el alcance fijo, y no la descripción, en la ronda final y en la del
