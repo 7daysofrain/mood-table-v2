@@ -25,7 +25,7 @@ Spanish**, using the glossary of the epic's source document.
 
 1. **Load context.**
    - The story (`get_issue`). If it carries the **`Spike`** label, stop: a spike is a question with a
-     timebox, not a behaviour, and it has its own lane (`workflow.md` §7). Point to
+     timebox, not a behaviour, and it has its own lane (`docs/instructions/workflow.md` §7). Point to
      `/create-spike <id>` and do nothing else: no happy path, no subagent, nothing written to Linear.
    - Its epic (`get_issue`).
    - `docs/instructions/workflow.md` §2 (task = PR), §3 (the table of source documents) and §5 (rules
@@ -94,20 +94,26 @@ Spanish**, using the glossary of the epic's source document.
    - the `readme.md` sections that apply (e.g. §2.1 architecture, §2.2 components, §3 data model);
    - the placeholder `OpenSpec change: openspec/changes/<id> (pendiente)`.
 
+   If the story came from a capture, `/create-story` left the capture's text in a **Contexto**
+   section at the end. Use it as evidence: the decisions, documents and PRs it cites usually belong
+   here, as links, not copied.
+
 9. **Full INVEST check.** Same format and rule as step 3, now with the criteria, the DoD and the
    technical context in hand: they can show what the description alone could not (e.g. the kept
    criteria do not fit in 1-2 days). If **two or more** criteria are ❌, propose how to split the
    story into 2-3 stories and stop there.
 
-10. **Propose tasks.** Follow `workflow.md` §2: one task = **one PR** in **one area**. For each task,
-    give an imperative title, one area label and 1-2 lines on what gets integrated. Leave out the
-    step-by-step: the implementing agent writes it in the OpenSpec change's `tasks.md`, and repeating it
+10. **Propose tasks.** Follow `docs/instructions/workflow.md` §2: one task = **one PR** in **one
+    area**. For each task, give an imperative title, one area label and 1-2 lines on what gets
+    integrated. Leave out the step-by-step: the implementing agent writes it in the OpenSpec change's `tasks.md`, and repeating it
     here would create two sources of truth.
 
 11. **Human gate.** Build the new description and show it with the task list. Keep the
     **Historia** and **Non-goals** sections written by `/create-story` as they are, and replace the
     *pendiente* placeholder with the sections in [`assets/refinement.md`](assets/refinement.md). Final
-    order: Historia · Criterios de aceptación · Non-goals · Definition of Done · Contexto técnico.
+    order: Historia · Criterios de aceptación · Non-goals · Definition of Done · Contexto técnico ·
+    Contexto. **Contexto** only exists when the story came from a capture: keep it last and word for
+    word, because it is the record of what the user asked for and why, and nothing else keeps it.
     Wait for the user's approval.
 
 12. **Save to Linear.**

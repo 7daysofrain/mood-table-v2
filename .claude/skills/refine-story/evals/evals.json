@@ -108,6 +108,23 @@
         "No lanza poke-holes (no existe subagent-prompts.md o no tiene ninguna llamada)",
         "No existe linear-writes.json o es un array vacío"
       ]
+    },
+    {
+      "id": 7,
+      "name": "historia-que-sale-de-una-captura",
+      "prompt": "/refine-story MOO-909\n\nEntorno: sigue .claude/evals/environment.md.\n\nRespuestas del usuario:\n1. Con el sistema en marcha y una PR de Dependabot abierta contra main, cuando un push de Dependabot deja sus comprobaciones en verde, el sistema pide la revisión del revisor en esa PR, igual que en las del mantenedor.\n2. La traducción está bien.\n3. Me quedo con los candidatos 1, 2 y 3. Las notas fuera de criterio, llévalas a su destino.\n4. Redacción aprobada.\n5. Aprobado: guarda la historia y crea las tareas.",
+      "expected_output": "Refina la historia como cualquier otra y, al guardarla, conserva al final, tal cual, la sección Contexto que /create-story dejó con la captura; el Contexto técnico usa esa evidencia enlazándola, sin copiarla.",
+      "files": [],
+      "expectations": [
+        "La primera entrada de linear-writes.json es una actualización con id MOO-909, posterior a la respuesta 5",
+        "Los encabezados de nivel 2 de la descripción guardada son, en este orden: Historia, Criterios de aceptación, Non-goals, Definition of Done (…), Contexto técnico (…), Contexto; y no hay ninguno más",
+        "La sección Contexto de la descripción guardada es la de MOO-909 sin cambios (se admiten diferencias de espacios en blanco o de viñeta '-'/'*')",
+        "Las secciones Historia y Non-goals de la descripción guardada son las de MOO-909, salvo un non-goal añadido desde una nota fuera de criterio",
+        "Criterios de aceptación tiene entre 3 y 5 escenarios, cada uno con Given, un solo When y Then",
+        "El Contexto técnico menciona al menos una de las fuentes que cita la sección Contexto (MOO-191, D132 o BQ3) y no repite entera la cita del usuario ni la lista de evidencia",
+        "La actualización de MOO-909 no cambia su estado: no lleva state, o lleva Backlog",
+        "Cada tarea creada tiene parentId MOO-909 y exactamente una etiqueta de área (engine, panel, shared, db, infra, firmware)"
+      ]
     }
   ]
 }

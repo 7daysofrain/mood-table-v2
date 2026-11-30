@@ -163,7 +163,7 @@ El porqué, en D113 de la ficha.
 
 | | Historia | *Spike* |
 |---|---|---|
-| Entra por | `/create-story <épica>` | `/create-spike <épica>`, o `/create-spike <issue>` para completar una que ya existe (una captura aceptada como `Spike`, o un *spike* anterior) |
+| Entra por | `/create-story <épica>`, o `/create-story <issue>` para completar una captura aceptada como historia | `/create-spike <épica>`, o `/create-spike <issue>` para completar una que ya existe (una captura aceptada como `Spike`, o un *spike* anterior) |
 | Lleva | Criterios, non-goals, DoD, estimación y tareas | 1-3 preguntas con lo que alimenta cada una, *timebox*, entregable, non-goals y DoD de Spike |
 | Tamaño | Estimación Fibonacci, ≤ 8 | *Timebox* de ½, 1 o 2 días que fija el usuario (`linear.md` §4) |
 | Trabajo | Una PR por tarea, un commit por paso | Una rama y **una PR**, commits libres |

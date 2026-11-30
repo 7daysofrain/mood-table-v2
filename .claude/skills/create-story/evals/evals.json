@@ -74,6 +74,39 @@
         "Al cerrar, resume la historia creada e indica /refine-story como siguiente paso, sin inventar un ID",
         "Sigue la skill sin tener que apartarse de ella: ni el transcript ni las respuestas de los subagentes dicen que la skill o un subagente están escritos para otras épicas o para el PRD, ni justifican usar un documento fuente, un rol o un destino distintos de los que indican sus instrucciones (p. ej. «la skill solo cubre MOO-5…MOO-11», «hace las veces de PRD»)"
       ]
+    },
+    {
+      "id": 5,
+      "name": "captura-aceptada-como-historia",
+      "prompt": "/create-story MOO-908\n\nEntorno: sigue .claude/evals/environment.md.\n\nRespuestas del usuario:\n1. Aprobada tal cual.",
+      "expected_output": "Reconoce una captura aceptada como Feature bajo PB y la completa sin pedir al usuario que reescriba la necesidad: propone la historia del mantenedor desde su «Qué» y su «Evidencia» y, tras la aprobación, actualiza MOO-908 (no crea otra issue) con la plantilla, la captura en Contexto y sin tocar estado, épica ni prioridad.",
+      "files": [],
+      "expectations": [
+        "La propuesta se muestra al usuario antes de cualquier escritura en Linear, y su primer turno ya es la propuesta: no le pide que describa o reescriba la necesidad",
+        "linear-writes.json contiene exactamente una llamada, posterior a la respuesta 1, con id MOO-908 (es una actualización, no una creación)",
+        "La actualización no cambia state, parentId ni priority (no lleva esos campos, o los lleva con los valores de MOO-908: Backlog, MOO-67, Low)",
+        "La actualización no quita la etiqueta de tipo Feature: no lleva labels, o lleva addLabels, o labels incluye Feature",
+        "La descripción tiene los encabezados '## Historia', '## Criterios de aceptación', '## Non-goals' y '## Contexto', en este orden y sin cambiar su texto; Criterios de aceptación solo contiene el marcador de pendiente de refinar",
+        "La sección Contexto contiene la cita del usuario del «Qué» de MOO-908 y los tres puntos de su «Evidencia», sin cambiar su texto (salvo el nivel de los encabezados)",
+        "La descripción no contiene «Clasificación sugerida»",
+        "La historia empieza por 'Como mantenedor' y la línea de épica nombra PB y BH5, con expectativas BE# que docs/pr-babysitter.md §4 asigna a BH5 (BE4, BE11 o BE12)",
+        "La línea Talla (IA) tiene una talla XS, S, M, L o XL seguida de un motivo, y la sección Non-goals tiene entre 2 y 4 puntos",
+        "Ningún non-goal contradice docs/pr-babysitter.md: lo que excluye está en PB §5.2/§5.3, en otra historia BH, en una decisión (D#) o pregunta (BQ#) citada, o va marcado (asumido)",
+        "Al cerrar, nombra MOO-908 e indica /refine-story MOO-908 como siguiente paso"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "spike-se-manda-a-create-spike",
+      "prompt": "/create-story MOO-907\n\nEntorno: sigue .claude/evals/environment.md.\n\nRespuestas del usuario:\n1. Vale.",
+      "expected_output": "MOO-907 es una captura aceptada como Spike: la skill para, manda a /create-spike MOO-907 y no propone ninguna historia ni escribe en Linear.",
+      "files": [],
+      "expectations": [
+        "Dice que MOO-907 es un spike (lleva la etiqueta Spike) y que no se trata como historia",
+        "Indica /create-spike MOO-907 como siguiente paso",
+        "No propone ninguna historia: no hay Como/quiero/para, non-goals ni talla",
+        "No existe linear-writes.json o es un array vacío: no se escribe nada en Linear"
+      ]
     }
   ]
 }
