@@ -1,13 +1,15 @@
 /**
  * Un trabajo del *fixer* (change pr-fixer, decisiones 5, 6 y 8): arreglar los hallazgos reales de un
- * push, uno a uno, y subirlos en un solo push.
+ * push y subirlos en un solo push.
  *
- * Por cada hallazgo, en orden (comprobaciones, incidencias de SonarQube, hilos del revisor): el agente,
- * luego `lint`, `typecheck` y `test`, y un commit con su *trailer* `Babysitter-Fix`. Si no pasan, o el
- * agente no ha terminado, se deshacen sus cambios y queda sin arreglar con su motivo. Al pasar del tope
- * de gasto, el hallazgo en curso no se sube y los demás no se empiezan; lo ya arreglado sí se sube.
+ * Por cada arreglo, en orden: las comprobaciones, juntas (change pr-dependabot, decisión 9; D135), y
+ * luego cada incidencia de SonarQube y cada hilo del revisor. En cada uno, el agente, luego `lint`,
+ * `typecheck` y `test`, y un commit con un *trailer* `Babysitter-Fix` por hallazgo. Si no pasan, o el
+ * agente no ha terminado, se deshacen sus cambios y sus hallazgos quedan sin arreglar con su motivo. Al
+ * pasar del tope de gasto, el arreglo en curso no se sube y los demás no se empiezan; lo ya arreglado sí
+ * se sube.
  */
-import { type FixJob, type FixStatus, findingLabel } from '../core/fix.ts';
+import { type FixJob, type FixStatus, findingLabel, GATE_CHECKS } from '../core/fix.ts';
 import type { Finding } from '../core/triage.ts';
 
 import type { FixAgent } from './agent.ts';
@@ -47,6 +49,22 @@ export function fixOrder(findings: Finding[]): Finding[] {
   return findings.toSorted((a, b) => SOURCE_ORDER[a.source] - SOURCE_ORDER[b.source]);
 }
 
+/**
+ * Los arreglos de un trabajo, en orden: las comprobaciones juntas, porque una misma causa rompe varias
+ * a la vez (D135), y cada incidencia y cada hilo en el suyo, porque señalan un sitio concreto.
+ */
+export function fixUnits(findings: Finding[]): Finding[][] {
+  const ordered = fixOrder(findings);
+  const rank = (finding: Finding) => {
+    const index = finding.source === 'check' ? GATE_CHECKS.indexOf(finding.name) : -1;
+    return index === -1 ? GATE_CHECKS.length : index;
+  };
+  // En el orden de las puertas (`lint`, `typecheck`, `test`), para que el mensaje sea siempre el mismo.
+  const checks = ordered.filter((finding) => finding.source === 'check').toSorted((a, b) => rank(a) - rank(b));
+  const others = ordered.filter((finding) => finding.source !== 'check').map((finding) => [finding]);
+  return checks.length > 0 ? [checks, ...others] : others;
+}
+
 /** El valor del *trailer* `Babysitter-Fix` de un commit: qué hallazgo arregla. */
 export function fixTrailer(finding: Finding): string {
   const where = (file: string, line: number | null) => (line === null ? file : `${file}:${line}`);
@@ -60,33 +78,36 @@ export function fixTrailer(finding: Finding): string {
   }
 }
 
+const LIST = new Intl.ListFormat('es', { type: 'conjunction' });
+
 /**
- * El mensaje del commit: qué arregla (`Babysitter-Fix`) y de qué push (`Babysitter-Push`, el SHA del
- * trabajo). Con el segundo, el babysitter agrupa los commits del sistema en push para contar las
- * vueltas (decisión 7), aunque dos push suyos vayan seguidos.
+ * El mensaje del commit: qué arregla (un `Babysitter-Fix` por hallazgo) y de qué push
+ * (`Babysitter-Push`, el SHA del trabajo). Con el segundo, el babysitter agrupa los commits del sistema
+ * en push para contar las vueltas (decisión 7), aunque dos push suyos vayan seguidos.
  */
-function commitMessage(finding: Finding, push: string): string {
-  return `fix: arreglar ${findingLabel(finding)}\n\nBabysitter-Fix: ${fixTrailer(finding)}\nBabysitter-Push: ${push}\n`;
+function commitMessage(unit: Finding[], push: string): string {
+  const fixes = unit.map((finding) => `Babysitter-Fix: ${fixTrailer(finding)}\n`).join('');
+  return `fix: arreglar ${LIST.format(unit.map(findingLabel))}\n\n${fixes}Babysitter-Push: ${push}\n`;
 }
 
-/** Arregla un hallazgo en el clon: el commit si pasa, o por qué no. */
+/** Hace un arreglo en el clon: el commit si pasa, o por qué no. */
 async function fixOne(
   dir: string,
   job: FixJob,
-  finding: Finding,
+  unit: Finding[],
   budgetUsd: number,
   deps: JobDeps,
 ): Promise<{ costUsd: number; unfixed?: Unfixed['reason'] }> {
-  const { outcome, costUsd } = await deps.agent.fix({ cwd: dir, prompt: fixPrompt(job.pr, finding), budgetUsd });
+  const { outcome, costUsd } = await deps.agent.fix({ cwd: dir, prompt: fixPrompt(job.pr, unit), budgetUsd });
   deps.recordCost(job.number, job.sha, costUsd);
-  deps.log?.(`PR #${job.number} ${fixTrailer(finding)}: ${outcome}, ${costUsd.toFixed(4)} $`);
+  deps.log?.(`PR #${job.number} ${unit.map(fixTrailer).join(', ')}: ${outcome}, ${costUsd.toFixed(4)} $`);
 
   const reason = await check(dir, outcome, deps);
   if (reason) {
     await discardChanges(dir);
     return { costUsd, unfixed: reason };
   }
-  await commitAll(dir, commitMessage(finding, job.sha), deps.author);
+  await commitAll(dir, commitMessage(unit, job.sha), deps.author);
   return { costUsd };
 }
 
@@ -108,18 +129,19 @@ export async function runJob(job: FixJob, deps: JobDeps): Promise<FixStatus> {
     let spent = 0;
     let commits = 0;
     let budgetSpent = false;
-    for (const finding of fixOrder(job.findings)) {
+    for (const unit of fixUnits(job.findings)) {
       const left = job.budgetUsd - spent;
       if (budgetSpent || left <= 0) {
         budgetSpent = true;
-        unfixed.push({ finding, reason: 'budgetSpent' });
+        unfixed.push(...unit.map((finding) => ({ finding, reason: 'budgetSpent' as const })));
         continue;
       }
-      const result = await fixOne(dir, job, finding, left, deps);
+      const result = await fixOne(dir, job, unit, left, deps);
       spent += result.costUsd;
-      if (result.unfixed) {
-        unfixed.push({ finding, reason: result.unfixed });
-        budgetSpent = result.unfixed === 'budgetSpent';
+      const reason = result.unfixed;
+      if (reason) {
+        unfixed.push(...unit.map((finding) => ({ finding, reason })));
+        budgetSpent = reason === 'budgetSpent';
       } else {
         commits += 1;
       }

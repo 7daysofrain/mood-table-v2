@@ -4,7 +4,9 @@
 > · Seguir y arreglar las PR de Dependabot como las del mantenedor · épica **PB** (`MOO-67`, BH1, BH3 y
 > BH5) · expectativas **BE1**, **BE6**, **BE9**, **BE10** y **BE12** (`docs/pr-babysitter.md` §3).
 > Matiza D132 y sale del *spike* `MOO-191`. Tareas: `MOO-202` (seguir las PR de Dependabot, pedir su
-> revisión y triarlas, `infra`) y `MOO-203` (arreglar sus hallazgos reales, `infra`).
+> revisión y triarlas, `infra`), `MOO-203` (arreglar sus hallazgos reales, `infra`) y `MOO-204`
+> (arreglar juntas las comprobaciones que rompe una misma causa, `infra`), que sale de la prueba a mano
+> de `MOO-203`.
 
 ## Why
 
@@ -17,6 +19,11 @@ El sistema ya sabe hacer todo eso con las PR del mantenedor (BH1-BH5). D132 dej�
 PR para una historia aparte porque un commit ajeno hace que Dependabot deje de hacerles rebase. Al
 crear la historia, el mantenedor lo aceptó: se arreglan en su propia rama, como las suyas, y los
 conflictos con `main` los resuelve él, como en sus PR.
+
+La prueba a mano de `MOO-203` con la #216 mostró que no basta: la actualización rompe `lint`,
+`typecheck` y `test` por una sola causa, el *fixer* arregla hallazgo a hallazgo y exige las tres en
+verde antes de cada commit, y ningún commit pasa. Además, `test`, que falló dos veces, no entraba en el
+arreglo.
 
 ## What Changes
 
@@ -33,9 +40,14 @@ conflictos con `main` los resuelve él, como en sus PR.
 - **Se arreglan sus hallazgos reales en su rama**, con las mismas reglas que en las del mantenedor:
   un commit por hallazgo, `lint`, `typecheck` y `test` antes del push, vueltas y tope de gasto.
   Adaptar el código del repo a la API nueva de una dependencia cae dentro del alcance de la PR.
+- **Las comprobaciones de un push se arreglan juntas**, en un trabajo del agente y un commit, también
+  en las PR del mantenedor. Entra una relanzable que ha fallado dos veces si falla junto a otra
+  comprobación real y el *fixer* la pasa antes del commit (`test`). Las incidencias de SonarQube y los
+  hilos del revisor siguen yendo de uno en uno.
 - **Se quita el requisito «Las PR de Dependabot no se arreglan»** de `pr-fix`.
 - **D# nuevas:** D133, que matiza D132 (arreglar en la rama de Dependabot, asumiendo que deja de
-  hacerle rebase), y D134 (el alcance fijo en vez de la descripción, conservando el título).
+  hacerle rebase), D134 (el alcance fijo en vez de la descripción, conservando el título) y D135 (las
+  comprobaciones juntas, que matiza las decisiones 6 y 11 de `pr-fixer`).
   **BQ10** nueva en `docs/pr-babysitter.md` §7, y BQ3 y §5.1 actualizadas.
 
 ## Capabilities
@@ -54,7 +66,9 @@ Ninguna.
 - `pr-fix`:
   - se quita «Las PR de Dependabot no se arreglan»;
   - nuevo: el arreglo de una PR de Dependabot no lee su descripción, y adaptar el código del repo a la
-    dependencia actualizada cae dentro de su alcance.
+    dependencia actualizada cae dentro de su alcance;
+  - las comprobaciones de un push se arreglan juntas, en un commit que las cita todas, y una relanzable
+    que ha fallado dos veces entra con otra comprobación real.
 
 ## Non-goals
 
@@ -83,7 +97,9 @@ Fuera también, decidido al escribir el change:
   - `src/core/pull-request.ts`: `isTracked` y la política, con Dependabot.
   - `src/core/graph.ts`: el contexto de la PR que va al triaje y al arreglo.
   - `src/core/decision.ts`: una regla temporal que no arregla las PR de Dependabot, solo entre
-    `MOO-202` y `MOO-203`.
+    `MOO-202` y `MOO-203`; y qué comprobaciones son arreglables en un push (`MOO-204`).
+  - `src/fixer/job.ts` y `src/fixer/prompt.ts`: las comprobaciones en un trabajo del agente y un
+    commit (`MOO-204`).
   - `src/main.ts`: el mensaje de arranque.
   - Tests de esos módulos y de `src/fixer/prompt.ts`.
 - **Infraestructura:** ninguna. El contenedor se reconstruye desde `main` tras cada tarea.
@@ -92,7 +108,7 @@ Fuera también, decidido al escribir el change:
 - **Coste:** el de las revisiones de Codex y el del triaje y el arreglo de una PR más por semana,
   dentro de los topes por PR que ya hay.
 - **Documentación:**
-  - `docs/idea-mood-table.md` §10: D133, D134 y una nota en D132;
+  - `docs/idea-mood-table.md` §10: D133, D134, D135 y una nota en D132;
   - `docs/pr-babysitter.md`: BQ3, BQ10 y §5.1;
   - README §1.5 y el README del paquete;
   - `prompts.md`.

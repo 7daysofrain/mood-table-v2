@@ -544,7 +544,7 @@ flowchart LR
   esperarArreglo -- "falla o no termina" --> aviso
 ```
 
-**El arreglo** (BH3, change `pr-fixer`, D127-D131). En la ronda final, `decidir` elige **arreglar** si queda algún hallazgo *real* arreglable. No lo es una relanzable que ha fallado dos veces, porque la PR no la causa o no está claro; y no se arregla ninguno si el arreglo está apagado (`FIX_ENABLED=false`), la PR ya ha gastado su tope (2 $) o las vueltas no acaban:
+**El arreglo** (BH3, change `pr-fixer`, D127-D131). En la ronda final, `decidir` elige **arreglar** si queda algún hallazgo *real* arreglable. No lo es una relanzable que ha fallado dos veces, porque la PR no la causa o no está claro, salvo que falle junto a otra comprobación real y el *fixer* la pase antes del commit (`test`): entonces la causa lo mismo que a la otra (D135); y no se arregla ninguno si el arreglo está apagado (`FIX_ENABLED=false`), la PR ya ha gastado su tope (2 $) o las vueltas no acaban:
 
 - **N vueltas:** el sistema ya ha subido 3 push de arreglo (`FIX_MAX_ROUNDS`) desde el último commit que no es suyo.
 - **La misma comprobación dos veces:** la arreglaron los dos últimos push del sistema y vuelve a fallar.
@@ -559,13 +559,13 @@ Del push que se arregla no hay aviso del estado final: diría «necesita interve
 
 **El *fixer*** (`src/fixer/`, D129, D130). Un servicio aparte del compose, con su propia raíz de composición (`src/fixer/main.ts`) y la misma regla de fronteras: importa de `src/core` solo el contrato del trabajo, y `src/core` no sabe nada de él. Guarda los trabajos y el coste de cada uno en su SQLite (`node:sqlite`), en un volumen, y los hace **de uno en uno**, en orden de llegada.
 
-Para cada trabajo pide un token de instalación de la GitHub App (dura una hora), lee la rama de la PR, la clona sin token en el SHA del push e instala sus dependencias. Después arregla los hallazgos **en orden**: comprobaciones, incidencias de SonarQube y hilos del revisor. Por cada uno:
+Para cada trabajo pide un token de instalación de la GitHub App (dura una hora), lee la rama de la PR, la clona sin token en el SHA del push e instala sus dependencias. Después hace los arreglos **en orden**: las comprobaciones, todas juntas, porque una misma causa suele romper varias (D135), y luego cada incidencia de SonarQube y cada hilo del revisor. Por cada arreglo:
 
-1. **El agente:** un `query()` del Claude Agent SDK en el clon, con `AGENTS.md` (`settingSources: ["project"]`), el hallazgo con su contexto y el alcance de la PR. Solo puede leer, buscar, editar y ejecutar `pnpm lint`, `pnpm typecheck` y `pnpm test`; lo demás se deniega sin preguntar (`dontAsk`). Tiene un tope de turnos y lo que queda del tope de gasto. No hace commit ni push.
+1. **El agente:** un `query()` del Claude Agent SDK en el clon, con `AGENTS.md` (`settingSources: ["project"]`), sus hallazgos con su contexto y el alcance de la PR. Solo puede leer, buscar, editar y ejecutar `pnpm lint`, `pnpm typecheck` y `pnpm test`; lo demás se deniega sin preguntar (`dontAsk`). Tiene un tope de turnos y lo que queda del tope de gasto. No hace commit ni push.
 2. **Las comprobaciones:** el *fixer* pasa `lint`, `typecheck` y `test`. `e2e` no: lo pasa la CI tras el push (matiza BE10).
-3. **El commit,** si pasan: va a nombre de la App y cita en dos *trailers* su hallazgo y el push que arregla (`Babysitter-Fix: check:lint`, `Babysitter-Push: <SHA>`), para que el babysitter cuente las vueltas. Si no pasan, si el agente no termina o si el diff lleva un secreto del *fixer*, deshace los cambios y el hallazgo queda sin arreglar, con su motivo.
+3. **El commit,** si pasan: va a nombre de la App y cita en *trailers* cada hallazgo y el push que arregla (un `Babysitter-Fix: check:lint` por hallazgo y `Babysitter-Push: <SHA>`), para que el babysitter cuente las vueltas. Si no pasan, si el agente no termina o si el diff lleva un secreto del *fixer*, deshace los cambios y sus hallazgos quedan sin arreglar, con su motivo.
 
-Al pasar del tope, el hallazgo en curso no se sube y los demás no se empiezan. Al final hay **un solo push**, sin forzar. Justo antes, el *fixer* lee con el token de la App que la PR sigue abierta, sin la etiqueta `babysitter:stop` y con la cabeza en el SHA del trabajo; si no, no sube nada y el trabajo queda obsoleto. Si la rama avanza en el último segundo, GitHub rechaza el push y tampoco se pisa nada. Sin ningún commit no hay push.
+Al pasar del tope, el arreglo en curso no se sube y los demás no se empiezan. Al final hay **un solo push**, sin forzar. Justo antes, el *fixer* lee con el token de la App que la PR sigue abierta, sin la etiqueta `babysitter:stop` y con la cabeza en el SHA del trabajo; si no, no sube nada y el trabajo queda obsoleto. Si la rama avanza en el último segundo, GitHub rechaza el push y tampoco se pisa nada. Sin ningún commit no hay push.
 
 Si el *fixer* se reinicia a mitad de un trabajo, al arrancar lo retoma una vez desde cero, con un clon limpio, si la PR sigue en su SHA; si ya era el segundo intento, queda **interrumpido** y el aviso final lo dice, y si la PR ha cambiado, queda obsoleto.
 

@@ -1,7 +1,9 @@
 /**
- * Lo que recibe el agente (change pr-fixer, decisión 12): un hallazgo cada vez, con su contexto, y el
- * alcance de la PR. No recibe tokens, ni el diff entero, ni los demás hallazgos. `AGENTS.md` lo carga
- * el SDK con `settingSources: ["project"]`. Va en inglés: solo lo lee el agente.
+ * Lo que recibe el agente (change pr-fixer, decisión 12): un arreglo cada vez, con el contexto de sus
+ * hallazgos, y el alcance de la PR. Un arreglo es un hallazgo o, juntas, las comprobaciones del push
+ * (change pr-dependabot, decisión 9; D135). No recibe tokens, ni el diff entero, ni los demás
+ * hallazgos. `AGENTS.md` lo carga el SDK con `settingSources: ["project"]`. Va en inglés: solo lo lee
+ * el agente.
  */
 import type { Finding, PullRequestContext } from '../core/triage.ts';
 
@@ -51,21 +53,33 @@ function describeFinding(finding: Finding): string {
 }
 
 /** El mensaje para el agente: qué arreglar, dentro de qué alcance y qué no hacer. */
-export function fixPrompt(pr: PullRequestContext, finding: Finding): string {
+export function fixPrompt(pr: PullRequestContext, findings: Finding | Finding[]): string {
+  const unit = Array.isArray(findings) ? findings : [findings];
+  const single = unit.length === 1;
+  const these = single ? 'this finding' : 'these findings';
   return [
-    'You are fixing one finding on an open pull request of this repository.',
+    single
+      ? 'You are fixing one finding on an open pull request of this repository.'
+      : 'You are fixing several failing checks on an open pull request of this repository.',
     '',
     '## The pull request (its scope)',
     `Title: ${pr.title}`,
     '',
     pr.description,
     '',
-    '## The finding',
-    describeFinding(finding),
+    single ? '## The finding' : '## The findings',
+    ...(single
+      ? []
+      : [
+          'These required checks fail on the same push. They may have a common cause: look for it first, and',
+          'fix them together.',
+          '',
+        ]),
+    unit.map(describeFinding).join('\n\n'),
     '',
     '## How to work',
-    '- Fix only this finding, with the smallest change that does it, inside the scope of the pull request.',
-    '- Change only what this finding needs. Do not fix anything else you notice, even an obvious bug next',
+    `- Fix only ${these}, with the smallest change that does it, inside the scope of the pull request.`,
+    `- Change only what ${these} need${single ? 's' : ''}. Do not fix anything else you notice, even an obvious bug next`,
     '  to it: the other findings are handled apart, and some of them are for the maintainer to decide.',
     '- Follow the conventions in AGENTS.md.',
     '- Check your change with `pnpm lint`, `pnpm typecheck` and `pnpm test`. They must pass.',
