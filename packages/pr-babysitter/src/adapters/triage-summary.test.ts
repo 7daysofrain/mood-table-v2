@@ -12,6 +12,7 @@ import { createGitHubReader } from './github.ts';
 import { createTriageSummaries } from './triage-summary.ts';
 
 const MAINTAINER = '7daysofrain';
+const APP = 'mood-table-pr-babysitter[bot]';
 const SHA = 'a988f60875fe2643a0c6eb241a44b10bf4eb5c79';
 const OTHER_SHA = '38f0872eb46bd3ad2cec57b754653df0504cfbeb';
 
@@ -41,6 +42,7 @@ function summariesOn(
   });
   const summaries = createTriageSummaries({
     maintainer: MAINTAINER,
+    app: APP,
     listComments: (number) => github.listComments(number),
     createComment: (number, body) => github.createComment(number, body),
   });
@@ -79,21 +81,30 @@ describe('publicar el resumen', () => {
   });
 });
 
-describe('si el resumen de un push ya está publicado', () => {
-  it('sí, con la marca de ese SHA en un comentario del mantenedor', async () => {
+describe('quién cuenta para no repetir el resumen (change pr-app-identity, decisión 5)', () => {
+  it('una marca de ese SHA en un comentario de la App: ya está publicado', async () => {
+    const { summaries } = summariesOn([comment(APP, summaryOf(SHA))]);
+
+    await expect(summaries.published(99, SHA)).resolves.toBe(true);
+  });
+
+  it('una marca de ese SHA en un comentario del mantenedor, de antes del cambio: ya está publicado', async () => {
     const { summaries } = summariesOn([comment(MAINTAINER, summaryOf(SHA))]);
 
     await expect(summaries.published(99, SHA)).resolves.toBe(true);
   });
 
-  it('no, si solo está el de otro push', async () => {
-    const { summaries } = summariesOn([comment(MAINTAINER, summaryOf(OTHER_SHA))]);
+  it('una marca de ese SHA copiada por otra cuenta: no está publicado (BE6)', async () => {
+    const { summaries } = summariesOn([comment('otra-cuenta', summaryOf(SHA))]);
 
     await expect(summaries.published(99, SHA)).resolves.toBe(false);
   });
+});
 
-  it('no, si la marca la ha copiado otra cuenta (BE6)', async () => {
-    const { summaries } = summariesOn([comment('otra-cuenta', summaryOf(SHA))]);
+describe('si el resumen de un push ya está publicado', () => {
+
+  it('no, si solo está el de otro push', async () => {
+    const { summaries } = summariesOn([comment(MAINTAINER, summaryOf(OTHER_SHA))]);
 
     await expect(summaries.published(99, SHA)).resolves.toBe(false);
   });

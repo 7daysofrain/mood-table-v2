@@ -48,7 +48,7 @@
   3).
 
   Verificar: los tests de 1.5 en verde; `pnpm lint`, `pnpm typecheck` y `pnpm test` en verde.
-- [ ] 1.7 **(test en rojo)** Quién cuenta para no repetir el resumen
+- [x] 1.7 **(test en rojo)** Quién cuenta para no repetir el resumen
   (`src/adapters/triage-summary.test.ts`), uno por escenario del requisito modificado de `pr-triage`:
   - una marca del login de la App: ya publicado;
   - una marca del mantenedor: ya publicado;
