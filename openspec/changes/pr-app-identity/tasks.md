@@ -12,7 +12,7 @@
 
 ## 1. MOO-207 · infra
 
-- [ ] 1.1 Las decisiones:
+- [x] 1.1 Las decisiones:
   - **`docs/idea-mood-table.md` §10:** D136 (`design.md` decisión 1), con lo descartado; una nota
     «Matizada por D136» en D71, D83 y D128. Ninguna se borra ni se renumera.
 
