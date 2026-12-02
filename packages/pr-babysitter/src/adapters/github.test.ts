@@ -31,7 +31,7 @@ import { generateKeyPairSync } from 'node:crypto';
 
 import { describe, expect, it } from 'vitest';
 
-import { fakeFetch, fixture, json, text } from '../../test/fake-github.ts';
+import { fakeFetch, fixture, json, text, type Call } from '../../test/fake-github.ts';
 import { GitHubRequestRejectedError, GitHubUnauthorizedError } from '../core/ports.ts';
 import { createAppTokenProvider } from './app-token.ts';
 import { createGitHubReader } from './github.ts';
@@ -809,7 +809,7 @@ describe('el cliente de la App (change pr-app-identity, decisión 3)', () => {
     });
   }
 
-  const writes = (calls: { url: string }[]) =>
+  const writes = (calls: Call[]) =>
     calls.filter(({ url }) => url === COMMENTS || url === RERUN);
 
   it('publica el comentario y relanza con el token de la App, no con el PAT', async () => {

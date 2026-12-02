@@ -44,7 +44,7 @@
     a GitHub;
   - en el cliente de la App, un 401 da `GitHubRequestRejectedError`, no `GitHubUnauthorizedError`, y
     la escritura siguiente pide un token nuevo.
-- [ ] 1.6 El proveedor con caché y el 401 como rechazo en el cliente de la App (`design.md` decisión
+- [x] 1.6 El proveedor con caché y el 401 como rechazo en el cliente de la App (`design.md` decisión
   3).
 
   Verificar: los tests de 1.5 en verde; `pnpm lint`, `pnpm typecheck` y `pnpm test` en verde.
