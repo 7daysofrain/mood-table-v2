@@ -75,6 +75,7 @@ const driver = createDriver({
   }),
   summaries: createTriageSummaries({
     maintainer: config.githubMaintainer,
+    app: config.fix?.appLogin ?? 'mood-table-pr-babysitter[bot]',
     listComments: (number) => github.listComments(number),
     createComment: (number, body) => github.createComment(number, body),
   }),

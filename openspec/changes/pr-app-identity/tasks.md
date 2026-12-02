@@ -53,7 +53,7 @@
   - una marca del login de la App: ya publicado;
   - una marca del mantenedor: ya publicado;
   - una marca de otra cuenta: no publicado.
-- [ ] 1.8 `published()` con los dos logins (`design.md` decisión 5).
+- [x] 1.8 `published()` con los dos logins (`design.md` decisión 5).
 
   Verificar: los tests de 1.7 en verde; `pnpm lint`, `pnpm typecheck` y `pnpm test` en verde.
 - [ ] 1.9 **(test en rojo)** La configuración (`src/adapters/config.test.ts`):
