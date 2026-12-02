@@ -17,7 +17,7 @@
     «Matizada por D136» en D71, D83 y D128. Ninguna se borra ni se renumera.
 
   Verificar: los enlaces llevan a su sitio; `pnpm lint` en verde.
-- [ ] 1.2 El módulo compartido de la App (`design.md` decisión 2), sin cambiar su comportamiento:
+- [x] 1.2 El módulo compartido de la App (`design.md` decisión 2), sin cambiar su comportamiento:
   `appJwt` e `installationToken` pasan de `src/fixer/github-app.ts` a `src/github-app/`, con sus
   tests; el tipo `pb-github-app` en `eslint.config.js` (lo importan `adapters` y `fixer`; él solo
   importa `core`); el *fixer* lo importa desde ahí.
