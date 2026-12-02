@@ -24,7 +24,7 @@
 
   Verificar: los tests movidos en verde; `pnpm lint` (fronteras incluidas), `pnpm typecheck` y
   `pnpm test` en verde.
-- [ ] 1.3 **(test en rojo)** Los fallos del token de la App (`src/github-app/`):
+- [x] 1.3 **(test en rojo)** Los fallos del token de la App (`src/github-app/`):
   - la App no instalada (404) y otro 4xx al pedir la instalación o el token dan
     `GitHubRequestRejectedError`;
   - un 5xx y un error de red dan el error tal cual, que se reintenta;
