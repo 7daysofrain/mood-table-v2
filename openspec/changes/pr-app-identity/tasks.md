@@ -72,7 +72,7 @@
 
   Verificar: los tests de 1.9 en verde; `pnpm lint`, `pnpm typecheck` y `pnpm test` en verde;
   `docker compose config` sin errores con un `.env` de ejemplo.
-- [ ] 1.11 La documentación:
+- [x] 1.11 La documentación:
   - **README §2.2:** `GitHubReader` (dos clientes: el PAT lee y pide la revisión; la App publica el
     resumen y relanza), `TriageSummaries`, `CheckReruns` y la configuración;
   - **§2.4:** la clave montada en los dos servicios, el secreto `github-app-key` y el permiso de
