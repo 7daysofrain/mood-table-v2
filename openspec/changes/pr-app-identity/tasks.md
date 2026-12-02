@@ -56,7 +56,7 @@
 - [x] 1.8 `published()` con los dos logins (`design.md` decisión 5).
 
   Verificar: los tests de 1.7 en verde; `pnpm lint`, `pnpm typecheck` y `pnpm test` en verde.
-- [ ] 1.9 **(test en rojo)** La configuración (`src/adapters/config.test.ts`):
+- [x] 1.9 **(test en rojo)** La configuración (`src/adapters/config.test.ts`):
   - sin `GITHUB_APP_CLIENT_ID` o sin `GITHUB_APP_PRIVATE_KEY_FILE`, dice qué variable falta;
   - con un fichero de clave que no se puede leer, dice cuál;
   - `GITHUB_APP_LOGIN` vale por defecto `mood-table-pr-babysitter[bot]`, también sin *fixer*;
