@@ -27,10 +27,13 @@
  * Las respuestas a un comentario nuevo no se han grabado: los tests de la escritura solo miran el
  * código de estado.
  */
+import { generateKeyPairSync } from 'node:crypto';
+
 import { describe, expect, it } from 'vitest';
 
 import { fakeFetch, fixture, json, text } from '../../test/fake-github.ts';
 import { GitHubRequestRejectedError, GitHubUnauthorizedError } from '../core/ports.ts';
+import { createAppTokenProvider } from './app-token.ts';
 import { createGitHubReader } from './github.ts';
 
 function reader(fetch: typeof globalThis.fetch, token: () => string | Promise<string> = () => 'ghp_x') {
@@ -758,5 +761,102 @@ describe('los commits de una PR (change pr-fixer, decisión 7)', () => {
       { sha: 'b1', author: null, message: 'fix: b1\n\nBabysitter-Fix: check:lint\n' },
     ]);
     expect(calls[0]?.url).toContain('/repos/7daysofrain/mood-table-v2/pulls/74/commits');
+  });
+});
+
+describe('el cliente de la App (change pr-app-identity, decisión 3)', () => {
+  const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const app = {
+    clientId: 'Iv23liPrBabysitter',
+    privateKey: privateKey.export({ type: 'pkcs1', format: 'pem' }).toString(),
+  };
+  const INSTALLATION = 'https://api.github.com/repos/7daysofrain/mood-table-v2/installation';
+  const ACCESS_TOKENS = 'https://api.github.com/app/installations/4242/access_tokens';
+  const COMMENTS = 'https://api.github.com/repos/7daysofrain/mood-table-v2/issues/77/comments';
+  const RERUN =
+    'https://api.github.com/repos/7daysofrain/mood-table-v2/actions/runs/42082802927/rerun-failed-jobs';
+
+  /**
+   * GitHub con la App instalada, que da un token nuevo cada vez que se lo piden y responde a las
+   * escrituras lo que diga `write`.
+   */
+  function github(write: () => Response) {
+    let issued = 0;
+    return fakeFetch(({ method, url }) => {
+      if (method === 'GET' && url === INSTALLATION) return json('{"id":4242}');
+      if (method === 'POST' && url === ACCESS_TOKENS) {
+        issued += 1;
+        return json(`{"token":"ghs_app${issued}","expires_at":"2026-12-02T11:00:00Z"}`, 201);
+      }
+      return write();
+    });
+  }
+
+  function appClient(fetch: typeof globalThis.fetch) {
+    const appToken = createAppTokenProvider({
+      app,
+      repository: '7daysofrain/mood-table-v2',
+      fetch,
+      now: () => new Date('2026-12-02T10:00:00Z'),
+    });
+    return createGitHubReader({
+      owner: '7daysofrain',
+      repo: 'mood-table-v2',
+      baseBranch: 'main',
+      token: appToken.token,
+      onUnauthorized: appToken.invalidate,
+      fetch,
+    });
+  }
+
+  const writes = (calls: { url: string }[]) =>
+    calls.filter(({ url }) => url === COMMENTS || url === RERUN);
+
+  it('publica el comentario y relanza con el token de la App, no con el PAT', async () => {
+    const { fetch, calls } = github(() => json('{}', 201));
+    const client = appClient(fetch);
+
+    await client.createComment(77, 'Resumen del triaje');
+    await client.rerunFailedJobs(42082802927);
+
+    expect(writes(calls).map(({ url, authorization }) => [url, authorization])).toEqual([
+      [COMMENTS, 'token ghs_app1'],
+      [RERUN, 'token ghs_app1'],
+    ]);
+  });
+
+  it('si el proveedor no da el token porque GitHub lo rechaza, la escritura lo lanza sin pedir nada a GitHub', async () => {
+    const { fetch, calls } = fakeFetch(() => json('{}', 201));
+    const rejected = new GitHubRequestRejectedError('La App del PR Babysitter no está instalada');
+    const client = createGitHubReader({
+      owner: '7daysofrain',
+      repo: 'mood-table-v2',
+      baseBranch: 'main',
+      token: () => Promise.reject(rejected),
+      onUnauthorized: () => undefined,
+      fetch,
+    });
+
+    await expect(client.createComment(77, 'Resumen')).rejects.toBe(rejected);
+    await expect(client.rerunFailedJobs(42082802927)).rejects.toBe(rejected);
+    expect(calls).toHaveLength(0);
+  });
+
+  it('un 401 es una petición rechazada, no el token del mantenedor caducado, y la escritura siguiente pide un token nuevo', async () => {
+    let status = 401;
+    const { fetch, calls } = github(() => json('{"message":"Bad credentials"}', status));
+    const client = appClient(fetch);
+
+    const error: unknown = await client.createComment(77, 'Resumen').catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(GitHubRequestRejectedError);
+    expect(error).not.toBeInstanceOf(GitHubUnauthorizedError);
+
+    status = 201;
+    await client.createComment(77, 'Resumen');
+
+    expect(writes(calls).map(({ authorization }) => authorization)).toEqual([
+      'token ghs_app1',
+      'token ghs_app2',
+    ]);
   });
 });

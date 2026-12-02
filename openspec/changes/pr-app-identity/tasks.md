@@ -33,7 +33,7 @@
 
   Verificar: los tests de 1.3 y los del *fixer* en verde; `pnpm lint`, `pnpm typecheck` y `pnpm test`
   en verde.
-- [ ] 1.5 **(test en rojo)** El proveedor del token y el cliente de la App
+- [x] 1.5 **(test en rojo)** El proveedor del token y el cliente de la App
   (`src/adapters/app-token.test.ts` y `src/adapters/github.test.ts`, con `fetch` falso):
   - el proveedor pide un token la primera vez y lo reutiliza hasta cinco minutos antes de que caduque;
     luego pide otro;
