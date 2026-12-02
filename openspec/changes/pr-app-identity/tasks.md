@@ -29,7 +29,7 @@
     `GitHubRequestRejectedError`;
   - un 5xx y un error de red dan el error tal cual, que se reintenta;
   - ningún mensaje lleva el JWT.
-- [ ] 1.4 Los fallos del token, clasificados (`design.md` decisión 2).
+- [x] 1.4 Los fallos del token, clasificados (`design.md` decisión 2).
 
   Verificar: los tests de 1.3 y los del *fixer* en verde; `pnpm lint`, `pnpm typecheck` y `pnpm test`
   en verde.

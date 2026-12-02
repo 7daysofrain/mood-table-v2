@@ -8,6 +8,8 @@ import { createSign } from 'node:crypto';
 
 import * as z from 'zod';
 
+import { GitHubRequestRejectedError } from '../core/ports.ts';
+
 export const GITHUB_API = 'https://api.github.com';
 
 const INSTALLATION = z.object({ id: z.number().int().positive() });
@@ -50,8 +52,30 @@ export function githubHeaders(bearer: string): Record<string, string> {
 }
 
 /**
- * Un token de instalación de la App limitado a `repository` (`owner/name`). Lanza si la App no está
- * instalada en el repo o si GitHub rechaza la petición; el mensaje nunca lleva el JWT.
+ * Un 4xx que no se arregla solo: no es el límite de la API (GitHub lo da con 429, o con 403 y
+ * cabeceras). Como en las escrituras del cliente de GitHub (change pr-review-request, decisión 6).
+ */
+function isRejection(response: Response): boolean {
+  const { status, headers } = response;
+  if (status < 400 || status >= 500 || status === 429) return false;
+  const limited = headers.get('x-ratelimit-remaining') === '0' || headers.has('retry-after');
+  return !(status === 403 && limited);
+}
+
+/**
+ * El error de una respuesta de GitHub que no es un 2xx: `GitHubRequestRejectedError` si no se arregla
+ * solo (la App no instalada, sin permiso, el JWT rechazado), o un `Error` que se reintenta (un 5xx, el
+ * límite de la API). Ningún mensaje lleva el JWT.
+ */
+function failed(response: Response, message: string): Error {
+  return isRejection(response) ? new GitHubRequestRejectedError(message) : new Error(message);
+}
+
+/**
+ * Un token de instalación de la App limitado a `repository` (`owner/name`). Si la App no está
+ * instalada en el repo o GitHub rechaza la petición, lanza `GitHubRequestRejectedError`; un 5xx, el
+ * límite de la API o la red lanzan su error, que se reintenta (change pr-app-identity, decisión 2). El
+ * mensaje nunca lleva el JWT.
  */
 export async function installationToken(
   fetch: typeof globalThis.fetch,
@@ -64,10 +88,10 @@ export async function installationToken(
     headers: githubHeaders(jwt),
   });
   if (installation.status === 404) {
-    throw new Error(`La App del PR Babysitter no está instalada en ${repository}`);
+    throw failed(installation, `La App del PR Babysitter no está instalada en ${repository} (404)`);
   }
   if (!installation.ok) {
-    throw new Error(`GitHub no da la instalación de la App en ${repository}: ${installation.status}`);
+    throw failed(installation, `GitHub no da la instalación de la App en ${repository}: ${installation.status}`);
   }
   // El id va en la ruta de la siguiente petición: solo un entero positivo.
   const parsed = INSTALLATION.safeParse(await installation.json());
@@ -83,7 +107,7 @@ export async function installationToken(
     body: JSON.stringify({ repositories: [name] }),
   });
   if (!response.ok) {
-    throw new Error(`GitHub no da el token de instalación de la App: ${response.status}`);
+    throw failed(response, `GitHub no da el token de instalación de la App: ${response.status}`);
   }
   const body = (await response.json()) as { token: string; expires_at: string };
   return { token: body.token, expiresAt: body.expires_at };
