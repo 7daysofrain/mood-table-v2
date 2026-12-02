@@ -61,7 +61,7 @@
   - con un fichero de clave que no se puede leer, dice cuál;
   - `GITHUB_APP_LOGIN` vale por defecto `mood-table-pr-babysitter[bot]`, también sin *fixer*;
   - `FIX_APP_LOGIN` ya no se lee.
-- [ ] 1.10 La configuración, el cableado y el despliegue (`design.md` decisiones 3 y 4):
+- [x] 1.10 La configuración, el cableado y el despliegue (`design.md` decisiones 3 y 4):
   - `src/adapters/config.ts`: las tres variables; `fix.appLogin` pasa a `GITHUB_APP_LOGIN`;
   - `src/main.ts`: el segundo cliente con el proveedor de la App para `summaries.publish` y
     `checkReruns.rerun`; las lecturas y la petición de revisión, con el del PAT;
