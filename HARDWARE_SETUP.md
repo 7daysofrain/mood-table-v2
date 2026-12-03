@@ -7,7 +7,7 @@
 > comprobaciones.
 
 Este documento cubre el **hardware**. La instalación del software (clonar, `deploy/install.sh`, el
-fichero de configuración y el servicio) está en el [README §1.4](readme.md#3-en-la-mesa-raspberry-pi-con-tira-real).
+fichero de configuración y el servicio) está en [`docs/instalacion.md`](docs/instalacion.md), «En la mesa».
 
 ## 1. Piezas
 
@@ -98,8 +98,8 @@ A blanco total, cada LED WS2812B consume unos **60 mA**, 20 mA por canal (la cif
 5 V · 18 A ≈ 300 LEDs). Con 153 LEDs son unos **9,2 A**: caben de sobra en los 18 A de la LRS-100-5.
 
 - **Mood Table protege la fuente.** El fichero de configuración declara, en cada tira física, su chip
-  y los amperios de su fuente (`"chip": "WS2812B"`, `"power": { "supplyAmps": 8 }`; README §3.2). El
-  motor baja cada frame que pediría más del **80 %** de esos amperios (E8, README §2.2). Al arrancar, el
+  y los amperios de su fuente (`"chip": "WS2812B"`, `"power": { "supplyAmps": 8 }`; `docs/modelo-de-datos.md` §2). El
+  motor baja cada frame que pediría más del **80 %** de esos amperios (E8, `docs/arquitectura.md` §2). Al arrancar, el
   log lo dice; en la mesa (21-nov):
   `Tira «Mesa»: fuente de 8 A, usará como mucho 6,4 A; en blanco total pide 9,18 A: bajará los frames que se pasen`.
   ✅ Con la tira anterior (173 LEDs, mismo límite) se comprobó el 12-nov, con el sketch a `255`: la
@@ -148,7 +148,7 @@ Haz todo **con todo desenchufado de la red** y enchufa solo cuando lo diga el pa
    la salida *Booth L* del mixer y su minijack a la **entrada** de la tarjeta, hasta el fondo. El
    izquierdo va por la punta del minijack, que es lo que lee la entrada de micro; el anillo (el
    derecho) lleva la alimentación de los micros *electret* y se queda sin conectar.
-6. **Comprueba** que la Pi ve todo (§7) y sigue con la instalación del software (README §1.4).
+6. **Comprueba** que la Pi ve todo (§7) y sigue con la instalación del software (`docs/instalacion.md`).
 
 ### 4.1. Cargar Adalight en el Arduino
 
@@ -396,7 +396,7 @@ arecord -l
 ```
 
 La tarjeta aparece como `card N: Device [USB PnP Sound Device], device 0: …`. La cadena que va en el
-`device` de la fuente de audio (`audioSource`, README §3) se arma con el nombre que sale antes de los
+`device` de la fuente de audio (`audioSource`, `docs/modelo-de-datos.md`) se arma con el nombre que sale antes de los
 corchetes y el número de `device`: `plughw:CARD=Device,DEV=0`.
 
 - **El nombre, no el número `N`**, que puede cambiar: en este montaje pasó de la `card 2` a la `card 1`
@@ -433,7 +433,7 @@ Si las dos horas son distintas, se está escribiendo.
 
 ### La tira en el motor
 
-La tira física se declara en `config/local.json` con salida `adalight` (campos en el README §3). La de
+La tira física se declara en `config/local.json` con salida `adalight` (campos en `docs/modelo-de-datos.md`). La de
 la mesa:
 
 ```json
@@ -527,7 +527,7 @@ vúmetro de la cabecera del panel como medidor.
    mando es muy progresivo: de medio recorrido a un tercio baja unos 16 dB.
 4. **Guárdalo**, para que sobreviva a un reinicio: `sudo alsactl store`.
 5. **Elige el umbral de silencio** con el mixer conectado y en silencio. El vúmetro empieza en −60 dBFS,
-   el umbral por defecto (`silenceThreshold`, README §3): si con el mixer en silencio el vúmetro se
+   el umbral por defecto (`silenceThreshold`, `docs/modelo-de-datos.md`): si con el mixer en silencio el vúmetro se
    mueve, el ruido pasa del umbral y una tira con *energía* parpadearía. Sube `silenceThreshold` en
    `config/local.json` (por ejemplo, a −50) y reinicia el motor hasta que la tira se quede apagada.
    Si el ruido queda muy por debajo, puedes **bajar** el umbral para no perder los pasajes suaves de

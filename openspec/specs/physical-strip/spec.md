@@ -71,7 +71,7 @@ menos uno en dos bytes (el alto primero) y su checksum (los dos bytes anteriores
 seguida de 3 bytes por LED, en el orden de los LEDs de la tira y, dentro de cada LED, en el orden de
 color de su chip: verde, rojo y azul en un `WS2812B`.
 
-> Traza: *(asumido)*, README §2.2 (adaptador *Adalight serie*: *añade la cabecera Adalight*) y el
+> Traza: *(asumido)*, `docs/arquitectura.md` §2 (adaptador *Adalight serie*: *añade la cabecera Adalight*) y el
 > protocolo del sketch de D46. Es lo que entiende el controlador Adalight. El orden de color del chip:
 > `MOO-136` (D111).
 
@@ -87,7 +87,7 @@ serie: SHALL descartarlo. Así, cada frame que escribe es el del pulso en que lo
 de la tira física no crece con el tiempo.
 
 > Traza: escenario *La tira física no se va quedando atrás* de `MOO-111`. Descartar en lugar de
-> encolar: README §2.2. Que «salido» sea por el cable y no por el sistema operativo, y que la
+> encolar: `docs/arquitectura.md` §2. Que «salido» sea por el cable y no por el sistema operativo, y que la
 > propiedad sustituya al «un rato» de la historia: `design.md`, decisiones 2 y 3.
 
 #### Scenario: El puerto sigue enviando el frame anterior

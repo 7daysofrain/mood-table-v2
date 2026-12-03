@@ -1,5 +1,5 @@
 /**
- * Raíz de composición (README §2.1): el único módulo que conoce a la vez el núcleo y los
+ * Raíz de composición (`docs/arquitectura.md` §1): el único módulo que conoce a la vez el núcleo y los
  * adaptadores. Carga la configuración y la fuente de audio, si la declara, abre los puertos serie
  * de las tiras físicas, abre y restaura el estado del instrumento, crea desde él el búfer de
  * control, arranca el servidor del panel (que anuncia la fuente, el estado de la tarjeta, las tiras

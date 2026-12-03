@@ -57,8 +57,8 @@ Con los mismos pulsos, el mismo audio, los mismos parámetros y la misma tira, u
 siempre los mismos frames, sin depender del reloj real ni de frames calculados por otras tiras. Un
 efecto puede recordar lo que pasó en los pulsos anteriores de su propia tira.
 
-> Traza: *(asumido)*, README §2.1 (*Testabilidad determinista: frames dorados*), `design.md` de
-> `virtual-strip-breathing`, decisión 7, y README §2.2 (*memoria explícita del efecto, por tira*). El
+> Traza: *(asumido)*, `docs/arquitectura.md` §1 (*Testabilidad determinista: frames dorados*), `design.md` de
+> `virtual-strip-breathing`, decisión 7, y `docs/arquitectura.md` §2 (*memoria explícita del efecto, por tira*). El
 > audio como entrada: `design.md`, decisión 3. Los frames dorados de *scroll*: `design.md` de
 > `scroll-effect`, decisión 4. Los del *espectro*: `design.md` de `spectrum-effect`, decisión 4.
 
@@ -133,7 +133,7 @@ motor en marcha, el DJ lo puede cambiar (`specs/instrument-control`).
 rojo llega tan lejos como la energía de los graves, el verde como la de los medios y el azul como la
 de los agudos, medidas frente a su nivel reciente. Es reactiva y no tiene parámetros.
 
-> Traza: PRD §4 y README §1.2 (*el brillo y la extensión de la luz siguen la energía del audio*); D20
+> Traza: PRD §4 y el README (*Efectos incluidos*: *el brillo y la extensión de la luz siguen la energía del audio*); D20
 > (*los de la v1, reescritos*). El reparto en tres bandas y el espejo son el efecto *energy* de la v1:
 > `design.md`, decisión 1. Glosario del PRD: *golpe*. Los tonos duran dos segundos porque, como en
 > la v1, el primer pulso con audio enciende los tres colores (las bandas arrancan en 0,1 y la

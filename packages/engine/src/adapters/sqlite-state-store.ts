@@ -1,7 +1,7 @@
 /**
  * `StateStore` sobre SQLite, con `node:sqlite`, que viene con Node: nada nativo que compilar para la
  * Pi (D103). Un único fichero, en modo WAL y con `synchronous = FULL`: un corte de luz a mitad de un
- * guardado deja el estado anterior o el nuevo, nunca uno a medias (README §3).
+ * guardado deja el estado anterior o el nuevo, nunca uno a medias (`docs/modelo-de-datos.md`).
  *
  * Al abrir hay cuatro casos (design.md, decisión 4 del change instrument-state-restore): sin fichero,
  * se crea; dañado, se aparta y se empieza de cero; sin poder crearlo ni abrirlo, o de una versión más
@@ -65,7 +65,7 @@ const SLOW_WRITE_MS = 10;
 
 /**
  * Las migraciones, en orden: la de la posición `i` es la versión `i + 1`. La tabla de control
- * `schema_migrations` apunta las aplicadas. La 1 es el modelo de README §3, sin `schema_version`
+ * `schema_migrations` apunta las aplicadas. La 1 es el modelo de `docs/modelo-de-datos.md`, sin `schema_version`
  * (D104): los valores se validan con el esquema actual del efecto al restaurar.
  */
 const MIGRATIONS: readonly string[] = [

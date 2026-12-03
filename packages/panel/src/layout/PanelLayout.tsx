@@ -24,7 +24,7 @@ interface PanelLayoutProps {
 }
 
 /**
- * Estructura del panel (README §1.3, specs/panel-layout): cabecera arriba, visor a todo el ancho y,
+ * Estructura del panel (`docs/panel.md`, specs/panel-layout): cabecera arriba, visor a todo el ancho y,
  * debajo, tiras, efectos y controles en tres columnas. A la derecha de todo y a toda la altura bajo
  * la cabecera, la intensidad, que es del instrumento y no de la tira seleccionada (decisión 6 del
  * change instrument-intensity); va después de `AppShell.Main`, así que es la última zona en el orden

@@ -15,7 +15,7 @@ salida Adalight MUST mostrar además la ruta de su puerto serie entera, sin reco
 línea. Las tiras salen del motor: sin conexión con él, la zona MUST quedar vacía (requisito *Sin
 conexión, Tiras y Efectos se vacían*).
 
-> Traza: criterio *El DJ ve sus tiras* de `MOO-94` y README §1.3 (zona Tiras). La salida Adalight y
+> Traza: criterio *El DJ ve sus tiras* de `MOO-94` y `docs/panel.md` (zona Tiras). La salida Adalight y
 > su puerto: criterio *El panel dice qué tira es la física* de `MOO-111`. La ruta entera, en su
 > propia línea: `design.md` de `adalight-strip-output`, decisión 7.
 
@@ -42,7 +42,7 @@ Al abrir el panel, la primera tira declarada SHALL quedar seleccionada. El DJ MU
 cualquier otra en la zona Tiras, y solo una a la vez; lo que elige en la zona Efectos se aplica a la
 tira seleccionada.
 
-> Traza: criterio *Al abrir el panel ya hay una tira seleccionada* de `MOO-94` y README §1.3 (*al
+> Traza: criterio *Al abrir el panel ya hay una tira seleccionada* de `MOO-94` y `docs/panel.md` (*al
 > seleccionar una, el resto del panel actúa sobre ella*).
 
 #### Scenario: Al abrir el panel ya hay una tira seleccionada
@@ -56,7 +56,7 @@ La zona «Efectos» SHALL mostrar los efectos disponibles para la tira seleccion
 catálogo: *energía*, *scroll*, *espectro* y *respiración*), cada uno etiquetado como *reactivo* o *de
 ambiente*, con el efecto activo de la tira marcado.
 
-> Traza: criterio *El DJ elige una tira y ve sus efectos* de `MOO-94`, README §1.3 (zona Efectos) y
+> Traza: criterio *El DJ elige una tira y ve sus efectos* de `MOO-94`, `docs/panel.md` (zona Efectos) y
 > glosario del PRD (*efecto reactivo* y *de ambiente*). *Scroll*: caso feliz de `MOO-99`.
 > *Espectro*: caso feliz de `MOO-98`; su sitio en la lista, decisión del DJ al revisar el change
 > (`design.md` de `spectrum-effect`, decisión 5).
@@ -196,7 +196,7 @@ El motor SHALL ofrecer `PUT /api/strips/{stripId}/effect`, con el id del efecto 
 efecto activo y sus valores. MUST responder `404` si la tira no existe y `400` si el cuerpo no es
 válido o el efecto no existe, sin cambiar ninguna tira.
 
-> Traza: *(asumido)*, README §2.1 (puerto `Commands`, *HTTP para comandos*) y §2.2 (adaptador *API
+> Traza: *(asumido)*, `docs/arquitectura.md` §1 (puerto `Commands`, *HTTP para comandos*) y §2 (adaptador *API
 > HTTP*). Una sola ruta, `PUT`, sin versión en el prefijo: `design.md` de `strip-effect-switch`,
 > decisiones 2 y 6. Los valores en la respuesta: `design.md`, decisión 6.
 
@@ -223,8 +223,8 @@ El motor SHALL servir en `/api/openapi.json` la descripción OpenAPI de su API, 
 esquemas con los que valida cada petición. El repositorio MUST guardar esa misma descripción en
 `docs/openapi.yaml`, y los tests MUST fallar si las dos no coinciden.
 
-> Traza: *(asumido)*, README §2.1 (*un solo esquema da el tipo, la validación y el OpenAPI*) y el
-> README §4 que pide la entrega final (`docs/instructions/course.md` §3). `design.md` de
+> Traza: *(asumido)*, `docs/arquitectura.md` §1 (*un solo esquema da el tipo, la validación y el OpenAPI*) y la
+> especificación de la API (`docs/api.md`) que pide la entrega final (`docs/instructions/course.md` §3). `design.md` de
 > `strip-effect-switch`, decisión 6. La ruta de valores: `design.md`, decisión 4.
 
 #### Scenario: El OpenAPI describe la ruta del cambio de efecto (asumido)
@@ -250,7 +250,7 @@ activo de cada una y sus valores: al conectarse el panel y, cada vez que cambia 
 valores de una tira, a todos los paneles conectados, con el formato de
 `docs/instructions/viewer-protocol.md`. El mensaje MUST llevar solo lo que muestra el panel.
 
-> Traza: *(asumido)*, README §2.1 (*WebSocket para frames y estado*) y D51. El aviso sale del cambio,
+> Traza: *(asumido)*, `docs/arquitectura.md` §1 (*WebSocket para frames y estado*) y D51. El aviso sale del cambio,
 > venga del mando que venga, así que llega a todos los paneles: `design.md` de `strip-effect-switch`,
 > decisiones 1 a 3. Los valores en el mismo mensaje: `design.md`, decisión 6. Que otro panel lo vea no
 > se promete en `MOO-94` ni en `MOO-95` (non-goal). El puerto sí y los baudios no: `design.md` de
@@ -290,7 +290,7 @@ volver la conexión, el panel SHALL seleccionar la misma tira que tenía selecci
 declarada, y la primera si no.
 
 > Traza: *(asumido)*, requisito *Las zonas vacías no inventan datos* de `panel-layout` y lo que ya
-> hace la cabecera sin conexión (README §1.3). `design.md`, decisión 8.
+> hace la cabecera sin conexión (`docs/panel.md`). `design.md`, decisión 8.
 
 #### Scenario: Se pierde la conexión con el motor (asumido)
 - **GIVEN** el panel abierto con la segunda tira seleccionada
@@ -307,7 +307,7 @@ La zona «Controles» SHALL mostrar un control por cada parámetro del efecto ac
 seleccionada, generado a partir del esquema del efecto: un número con rango es un slider y un color es
 un selector de color. Si el efecto activo no tiene parámetros, la zona MUST quedar solo con su título.
 
-> Traza: criterio *El panel muestra los controles de la respiración* de `MOO-95` y README §1.3 (zona
+> Traza: criterio *El panel muestra los controles de la respiración* de `MOO-95` y `docs/panel.md` (zona
 > Controles). El efecto sin parámetros es *(asumido)*: requisito *Las zonas vacías no inventan datos*
 > de `panel-layout`. `design.md`, decisión 5. *Scroll* sin controles: caso feliz de `MOO-99`.
 > *Espectro* sin controles: caso feliz de `MOO-98`.
@@ -485,7 +485,7 @@ la tira en el cuerpo, que los aplica desde el pulso siguiente y responde `200` c
 responder `404` si la tira no existe y `400` si los valores no cumplen el esquema del efecto activo
 (falta uno, sobra uno o está fuera de rango), sin cambiar ninguna tira.
 
-> Traza: *(asumido)*, README §2.2 (adaptador *API HTTP*: *los parámetros llegan con MOO-95*) y glosario
+> Traza: *(asumido)*, `docs/arquitectura.md` §2 (adaptador *API HTTP*: *los parámetros llegan con MOO-95*) y glosario
 > del PRD (*mando*: cambiar un valor). Valores completos, `PUT` y esquemas cerrados: `design.md`,
 > decisiones 3 y 4.
 

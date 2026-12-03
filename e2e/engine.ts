@@ -2,7 +2,7 @@
  * Un motor propio para los E2E que tienen que pararlo o arrancarlo (reinicio, panel sin motor) o que
  * necesitan otra configuración (una fuente de audio). Se arranca como proceso, igual que lo arranca
  * el maker, con su propio fichero de configuración (`MOODTABLE_CONFIG`) y un puerto libre: los E2E
- * prueban el sistema desde fuera, sin importar código del motor (README §2.3).
+ * prueban el sistema desde fuera, sin importar código del motor (`docs/arquitectura.md` §3).
  */
 import { type ChildProcess, spawn } from 'node:child_process';
 import { writeFile } from 'node:fs/promises';
