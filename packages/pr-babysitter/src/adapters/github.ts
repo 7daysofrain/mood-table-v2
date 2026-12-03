@@ -11,9 +11,11 @@
  * justo después de un push aún no hay ninguno, y con «todos los que haya» una lista vacía daría las
  * comprobaciones por terminadas.
  *
- * El token lo da un proveedor en cada petición, no un valor fijo: hoy es el PAT del `.env`, y con
- * BH3 podrá ser el de una GitHub App sin tocar nada más. Sin reintentos ni esperas por el límite de
- * la API: si una lectura falla, el driver se salta la vuelta y lo intenta en la siguiente.
+ * El token lo da un proveedor en cada petición, no un valor fijo. Hay dos clientes (change
+ * pr-app-identity, decisión 3; D136): el del PAT del `.env`, que lee y pide la revisión, y el de la
+ * GitHub App del PR Babysitter, que publica el resumen del triaje y relanza. Sin reintentos ni esperas
+ * por el límite de la API: si una lectura falla, el driver se salta la vuelta y lo intenta en la
+ * siguiente.
  */
 import { Octokit, RequestError } from 'octokit';
 import * as z from 'zod';
@@ -93,6 +95,12 @@ export interface GitHubReaderOptions {
   baseBranch: string;
   /** Da el token de cada petición. */
   token: () => string | Promise<string>;
+  /**
+   * Solo en el cliente de la App (change pr-app-identity, decisión 3): con él, un 401 no es el token
+   * del mantenedor caducado (D71) sino una petición rechazada, y se llama para que el proveedor
+   * olvide el token y la petición siguiente pida otro.
+   */
+  onUnauthorized?: () => void;
   /** Para los tests; por defecto, el `fetch` de Node. */
   fetch?: typeof globalThis.fetch;
 }
@@ -260,6 +268,7 @@ export function createGitHubReader({
   repo,
   baseBranch,
   token,
+  onUnauthorized,
   fetch,
 }: GitHubReaderOptions): GitHubReader & {
   /** Los comentarios de una PR, del primero al último. Para el adaptador del revisor. */
@@ -306,6 +315,16 @@ export function createGitHubReader({
   octokit.hook.before('request', async (options) => {
     options.headers.authorization = `token ${await token()}`;
   });
+
+  /** El error de un 401: el token del mantenedor rechazado o, en el cliente de la App, un rechazo. */
+  const unauthorized = (error: RequestError): Error => {
+    if (!onUnauthorized) return new GitHubUnauthorizedError(error.message, { cause: error });
+    onUnauthorized();
+    return new GitHubRequestRejectedError(error.message, { cause: error });
+  };
+  const read = <T>(request: () => Promise<T>) => readRequest(request, unauthorized);
+  const readable = <T>(request: () => Promise<T>) => readableRequest(request, unauthorized);
+  const write = <T>(request: () => Promise<T>) => writeRequest(request, unauthorized);
 
   /**
    * El *job* de un *check run* de GitHub Actions, que tiene su mismo id, o `null` si GitHub no lo da
@@ -563,14 +582,15 @@ function loginOf(author: { __typename: string; login: string } | null): string {
   return author.__typename === 'Bot' ? `${author.login}[bot]` : author.login;
 }
 
-/** Hace una lectura y convierte un 401 en el error de token rechazado (decisión 3). */
-async function read<T>(request: () => Promise<T>): Promise<T> {
+/** Convierte un `RequestError` 401 en su error: el de token rechazado (decisión 3) o un rechazo. */
+type Unauthorized = (error: RequestError) => Error;
+
+/** Hace una lectura y convierte un 401 con `unauthorized` (decisión 3). */
+async function readRequest<T>(request: () => Promise<T>, unauthorized: Unauthorized): Promise<T> {
   try {
     return await request();
   } catch (error) {
-    if (error instanceof RequestError && error.status === 401) {
-      throw new GitHubUnauthorizedError(error.message, { cause: error });
-    }
+    if (error instanceof RequestError && error.status === 401) throw unauthorized(error);
     throw error;
   }
 }
@@ -579,9 +599,12 @@ async function read<T>(request: () => Promise<T>): Promise<T> {
  * Hace una lectura que GitHub puede no dar: un 4xx que no se arregla solo (caducado, borrado o sin
  * permiso) es `null`. La red, un 5xx o el límite de la API lanzan, y se reintentan.
  */
-async function readable<T>(request: () => Promise<T>): Promise<T | null> {
+async function readableRequest<T>(
+  request: () => Promise<T>,
+  unauthorized: Unauthorized,
+): Promise<T | null> {
   try {
-    return await read(request);
+    return await readRequest(request, unauthorized);
   } catch (error) {
     if (error instanceof RequestError && isRejection(error)) return null;
     throw error;
@@ -593,9 +616,9 @@ async function readable<T>(request: () => Promise<T>): Promise<T | null> {
  * límite de la API es una petición rechazada, que no se arregla sola (change pr-review-request,
  * decisión 6).
  */
-async function write<T>(request: () => Promise<T>): Promise<T> {
+async function writeRequest<T>(request: () => Promise<T>, unauthorized: Unauthorized): Promise<T> {
   try {
-    return await read(request);
+    return await readRequest(request, unauthorized);
   } catch (error) {
     if (error instanceof RequestError && isRejection(error)) {
       throw new GitHubRequestRejectedError(error.message, { cause: error });

@@ -63,6 +63,9 @@ export default defineConfig(
         // El servicio que arregla (change pr-fixer, decisión 4): solo se importa a sí mismo, así que
         // no ve los adaptadores con las credenciales del babysitter, y nadie lo importa.
         { type: 'pb-fixer', pattern: 'packages/pr-babysitter/src/fixer' },
+        // El token de la GitHub App, que comparten el babysitter y el *fixer* (change
+        // pr-app-identity, decisión 2): lo importan los adaptadores y el *fixer*; él solo ve el núcleo.
+        { type: 'pb-github-app', pattern: 'packages/pr-babysitter/src/github-app' },
         { type: 'pb-main', pattern: 'packages/pr-babysitter/src' },
       ],
     },
@@ -102,11 +105,15 @@ export default defineConfig(
             },
             {
               from: { element: { type: 'pb-adapter' } },
-              allow: { to: { element: { type: ['pb-adapter', 'pb-core'] } } },
+              allow: { to: { element: { type: ['pb-adapter', 'pb-core', 'pb-github-app'] } } },
             },
             {
               from: { element: { type: 'pb-fixer' } },
-              allow: { to: { element: { type: ['pb-fixer', 'pb-core'] } } },
+              allow: { to: { element: { type: ['pb-fixer', 'pb-core', 'pb-github-app'] } } },
+            },
+            {
+              from: { element: { type: 'pb-github-app' } },
+              allow: { to: { element: { type: ['pb-github-app', 'pb-core'] } } },
             },
             {
               from: { element: { type: 'pb-main' } },

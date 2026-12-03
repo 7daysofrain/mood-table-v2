@@ -2988,6 +2988,30 @@ Instrucciones de `poke-holes` antes y después ([commit `4f7738f`](https://githu
 - *Un test con los comentarios reales de la #216 comprueba que los «can't rebase» de Dependabot no cambian el estado final.*
 - *Con `MOO-202` integrada, el humano dejó su PR al propio PR Babysitter en vez de a Auto-fix. En `MOO-203`, la IA quitó el guarda con su campo del contexto del arreglo: `decide()` ya no sabe quién abrió la PR, y el test que lo comprueba es el del grafo, que pide el arreglo con el alcance fijo y sin la descripción.*
 
+#### 6.110 Publicar con la App del PR Babysitter el resumen del triaje y los relanzamientos (`MOO-205`, `MOO-207`)
+
+**Prompt 1** (al explorar el change `pr-app-identity`, con la clave de la App ya compartida por los dos servicios, cuando la IA recomendaba que el babysitter pidiera el token recortado a comentar y relanzar):
+
+> Sobre el 1, porque no podemos usar el token compartido tal cual?
+
+*Claude Code (`claude-opus-5-5`, 1-dic). La IA contestó que funcionaría tal cual: el recorte solo protege si se filtra un token del babysitter, no si alguien toma el proceso, que tiene la clave. Lo mantenía porque cuesta un campo y un test, y dejó la decisión al humano.*
+
+**Prompt 2** (siguiente mensaje):
+
+> lo usamos tal cual, es que para mi el babysitter y el fixer en realidad son el mismo sistema
+
+*El humano cerró la decisión con un argumento de diseño, no de seguridad: la separación que ve GitHub es entre el sistema y el mantenedor, no entre sus procesos. Quedó como D136, que matiza D71, D83 y D128: una sola identidad del sistema, la App, salvo el `@codex review`, que sigue con el PAT (BA7).*
+
+**Prompt 3** (sobre el criterio 3 de la historia, salido del poke-holes al refinarla: si la App no puede escribir, avisar una vez al issue buzón y no usar el token del mantenedor):
+
+> Pero esto no está fuera de scope? La idea de esta US el cambiar el nombre con el que aparece el sistema babysitter en github
+
+*La IA le recordó que el criterio lo había aprobado al refinar, y separó lo que el cambio de identidad obliga (no caer al PAT, y que un fallo al pedir el token no deje la PR colgada) de lo que no (el aviso nuevo). Recomendó recortarlo; el humano lo eligió, y el criterio se recortó en Linear antes de `/opsx:propose`: los rechazos de la App se tratan como hoy los del PAT.*
+
+*Ajustes:*
+- *Al implementar `MOO-207`, el token de la App pasó a un módulo propio (`src/github-app/`), con su tipo en la regla de fronteras, para que el babysitter y el* fixer *no copiaran el código que firma el JWT ni se importaran entre sí.*
+- *Que una escritura de la App nunca caiga al PAT no depende de un `if`: lo garantiza el cableado de `main.ts`, donde el resumen y el relanzamiento solo conocen el cliente de la App.*
+
 ---
 
 ### 7. Pull Requests

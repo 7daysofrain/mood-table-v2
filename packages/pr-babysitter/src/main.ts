@@ -19,6 +19,7 @@ import { createDecisionModel } from './adapters/decision-model.ts';
 import { createFindings } from './adapters/findings.ts';
 import { createFixRounds } from './adapters/fix-rounds.ts';
 import { createFixerClient } from './adapters/fixer-client.ts';
+import { createAppTokenProvider } from './adapters/app-token.ts';
 import { createGitHubReader } from './adapters/github.ts';
 import { createLinearNotifier } from './adapters/linear.ts';
 import { createTriageSummaries } from './adapters/triage-summary.ts';
@@ -36,11 +37,25 @@ if (!loaded.ok) {
 const { config } = loaded;
 const log = (line: string) => console.error(line);
 
+// Dos identidades en GitHub (change pr-app-identity, decisión 3; D136): con el PAT del mantenedor se
+// lee y se pide la revisión, que Codex solo atiende de él (BA7); con la App se publica el resumen del
+// triaje y se relanza. Las dos escrituras de la App solo conocen su cliente: nunca caen al PAT.
 const github = createGitHubReader({
   owner: OWNER,
   repo: REPO,
   baseBranch: BASE_BRANCH,
   token: () => config.githubToken,
+});
+const appToken = createAppTokenProvider({
+  app: { clientId: config.githubApp.clientId, privateKey: config.githubApp.privateKey },
+  repository: `${OWNER}/${REPO}`,
+});
+const appGitHub = createGitHubReader({
+  owner: OWNER,
+  repo: REPO,
+  baseBranch: BASE_BRANCH,
+  token: appToken.token,
+  onUnauthorized: appToken.invalidate,
 });
 
 const driver = createDriver({
@@ -55,7 +70,7 @@ const driver = createDriver({
     listComments: (number) => github.listComments(number),
     createComment: (number, body) => github.createComment(number, body),
   }),
-  checkReruns: { rerun: (runId) => github.rerunFailedJobs(runId) },
+  checkReruns: { rerun: (runId) => appGitHub.rerunFailedJobs(runId) },
   notifier: createLinearNotifier({
     clientId: config.linearClientId,
     clientSecret: config.linearClientSecret,
@@ -75,8 +90,9 @@ const driver = createDriver({
   }),
   summaries: createTriageSummaries({
     maintainer: config.githubMaintainer,
+    app: config.githubApp.login,
     listComments: (number) => github.listComments(number),
-    createComment: (number, body) => github.createComment(number, body),
+    createComment: (number, body) => appGitHub.createComment(number, body),
   }),
   triage: {
     threshold: config.triageThreshold,
@@ -96,7 +112,7 @@ const driver = createDriver({
   ...(config.fix && {
     fixer: createFixerClient({ baseUrl: config.fix.url }),
     fixRounds: createFixRounds({
-      appLogin: config.fix.appLogin,
+      appLogin: config.githubApp.login,
       listCommits: (pullRequestNumber) => github.listPullRequestCommits(pullRequestNumber),
     }),
     fix: {

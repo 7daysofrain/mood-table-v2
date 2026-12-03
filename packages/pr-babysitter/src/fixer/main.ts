@@ -8,11 +8,13 @@ import { dirname } from 'node:path';
 
 import { query } from '@anthropic-ai/claude-agent-sdk';
 
+import { installationToken } from '../github-app/installation-token.ts';
+
 import { claudeFixAgent } from './agent.ts';
 import { loadFixerConfig } from './config.ts';
 import { execRunner, pnpmGates, withoutSecrets } from './gates.ts';
 import { gitWorkspace } from './git.ts';
-import { installationToken, isCurrent, pullRequestBranch, pullRequestState } from './github-app.ts';
+import { isCurrent, pullRequestBranch, pullRequestState } from './github-app.ts';
 import { runJob } from './job.ts';
 import { authenticatedRemote, pushBranch } from './push.ts';
 import { recoverJobs } from './recovery.ts';

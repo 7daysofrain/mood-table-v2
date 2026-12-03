@@ -4,6 +4,8 @@
  * Se valida con zod al arrancar: si falta algo o no vale, el proceso no arranca y dice qué
  * variable.
  */
+import { readFileSync } from 'node:fs';
+
 import * as z from 'zod';
 
 const required = z.string().trim().min(1, 'falta');
@@ -29,6 +31,13 @@ const envSchema = z.object({
   LINEAR_MAINTAINER_PROFILE_URL: required.pipe(z.url('no es una URL')),
   LINEAR_INBOX_ISSUE_ID: required,
   DECISION_MODEL_API_KEY: required,
+  // La GitHub App del PR Babysitter (change pr-app-identity, decisión 4; D136): el client ID va en el
+  // `.env` y la ruta de la clave la pone el compose. Obligatorias: sin ellas no hay resumen ni
+  // relanzamientos, y nunca se escriben con el PAT.
+  GITHUB_APP_CLIENT_ID: required,
+  GITHUB_APP_PRIVATE_KEY_FILE: required,
+  // El login de la App: sus resúmenes cuentan y sus commits son las vueltas del arreglo.
+  GITHUB_APP_LOGIN: z.string().trim().min(1).default('mood-table-pr-babysitter[bot]'),
   GITHUB_REVIEWER: z.string().trim().min(1).default('chatgpt-codex-connector[bot]'),
   POLL_INTERVAL_SECONDS: positiveInteger.default(60),
   TRACKING_TIMEOUT_MINUTES: positiveInteger.default(30),
@@ -67,18 +76,21 @@ const envSchema = z.object({
   FIX_TIMEOUT_MINUTES: positiveInteger.default(60),
   // Push del sistema seguidos que se permiten en una PR (decisión 7): 3, asumido.
   FIX_MAX_ROUNDS: positiveInteger.default(3),
-  // El login de la App que sube los arreglos: sus commits son las vueltas (decisión 7).
-  FIX_APP_LOGIN: z.string().min(1).default('mood-table-pr-babysitter[bot]'),
 });
 
 export interface Config {
   /**
-   * PAT fine-grained del mantenedor, limitado al repo (decisión 3): *Issues* y *Pull requests* en
-   * escritura, para pedir la revisión, *Actions* en escritura, para relanzar (change pr-check-rerun),
-   * y *Contents* solo en lectura (D117), así que no puede subir commits ni integrar (change
-   * pr-review-request, decisión 1).
+   * PAT fine-grained del mantenedor, limitado al repo (decisión 3): con él se lee GitHub y se pide la
+   * revisión, que Codex solo atiende del mantenedor (BA7, D83). Tiene *Contents* solo en lectura
+   * (D117), así que no puede subir commits ni integrar (change pr-review-request, decisión 1).
    */
   githubToken: string;
+  /**
+   * La GitHub App del PR Babysitter (D128, D136): con ella se publica el resumen del triaje y se
+   * relanza (change pr-app-identity, decisiones 3 y 4). Su login cuenta para no repetir el resumen y
+   * para las vueltas del arreglo.
+   */
+  githubApp: { clientId: string; privateKey: string; login: string };
   /**
    * Login de GitHub del mantenedor, dueño de `githubToken`: solo se siguen sus PR, y solo cuentan las
    * peticiones de revisión de su cuenta (change pr-review-request, decisión 3).
@@ -143,9 +155,10 @@ export interface Config {
     budgetUsd: number;
     timeoutMs: number;
     maxRounds: number;
-    appLogin: string;
   } | null;
 }
+
+const INVALID = 'La configuración del PR Babysitter no vale (mira .env.example):';
 
 export type ConfigResult = { ok: true; config: Config } | { ok: false; error: string };
 
@@ -160,16 +173,33 @@ export function loadConfig(env: Record<string, string | undefined>): ConfigResul
     });
     return {
       ok: false,
-      error: ['La configuración del PR Babysitter no vale (mira .env.example):', ...lines].join('\n'),
+      error: [INVALID, ...lines].join('\n'),
     };
   }
   const vars = parsed.data;
+  let privateKey: string;
+  try {
+    privateKey = readFileSync(vars.GITHUB_APP_PRIVATE_KEY_FILE, 'utf8');
+  } catch {
+    return {
+      ok: false,
+      error: [
+        INVALID,
+        `- GITHUB_APP_PRIVATE_KEY_FILE: no se puede leer ${vars.GITHUB_APP_PRIVATE_KEY_FILE}`,
+      ].join('\n'),
+    };
+  }
   return {
     ok: true,
     config: {
       githubToken: vars.GITHUB_TOKEN,
       githubMaintainer: vars.GITHUB_MAINTAINER,
       githubReviewer: vars.GITHUB_REVIEWER,
+      githubApp: {
+        clientId: vars.GITHUB_APP_CLIENT_ID,
+        privateKey,
+        login: vars.GITHUB_APP_LOGIN,
+      },
       linearClientId: vars.LINEAR_CLIENT_ID,
       linearClientSecret: vars.LINEAR_CLIENT_SECRET,
       linearMaintainerProfileUrl: vars.LINEAR_MAINTAINER_PROFILE_URL,
@@ -195,7 +225,6 @@ export function loadConfig(env: Record<string, string | undefined>): ConfigResul
               budgetUsd: vars.FIX_BUDGET_USD,
               timeoutMs: vars.FIX_TIMEOUT_MINUTES * 60_000,
               maxRounds: vars.FIX_MAX_ROUNDS,
-              appLogin: vars.FIX_APP_LOGIN,
             },
     },
   };

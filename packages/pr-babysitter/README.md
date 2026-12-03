@@ -19,14 +19,16 @@ enseña cómo encajan las piezas.
 - **Triador:** clasifica cada hallazgo con un modelo de decisión (Clef) y reglas en código.
 - **Arreglador (*fixer*):** otro servicio del mismo compose, al que el grafo pide el arreglo por HTTP
   interno y no espera bloqueado. Arregla los hallazgos reales con un agente del Claude Agent SDK (las
-  comprobaciones que fallan, juntas) y los sube a la rama de la PR con su propia GitHub App, que no
-  puede integrar.
+  comprobaciones que fallan, juntas) y los sube a la rama de la PR con la GitHub App del PR Babysitter,
+  que no puede integrar. Con esa App el sistema también publica el resumen del triaje y relanza: solo
+  la petición de revisión sale con el token del mantenedor, porque Codex no atiende a una App (D136).
 - **Linear:** avisa al mantenedor y recoge su respuesta cuando escala.
 
 En el código, `src/core` tiene el grafo, el driver y el triaje sin E/S; `src/adapters`, las
 integraciones (GitHub, Linear, modelo de decisión, el cliente del *fixer*), y `src/main.ts` los une.
 `src/fixer` es el *fixer*, con su propia raíz de composición (`src/fixer/main.ts`); de `src/core` solo
-toma el contrato del trabajo, y `src/core` no sabe nada de él.
+toma el contrato del trabajo, y `src/core` no sabe nada de él. `src/github-app` saca el token de la
+App, y lo importan los adaptadores y el *fixer*.
 
 ## Qué pasa con cada push
 

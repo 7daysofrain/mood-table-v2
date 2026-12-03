@@ -11,12 +11,17 @@ services:
     environment:
       # El fixer del mismo compose (change pr-fixer, decisión 4).
       FIXER_URL: http://fixer:8080
+      # La clave de la App, con la que publica el resumen del triaje y relanza (D136).
+      GITHUB_APP_PRIVATE_KEY_FILE: /run/secrets/github-app-key
+    secrets:
+      - github-app-key
     depends_on:
       - fixer
     restart: unless-stopped
 
   # Arregla los hallazgos reales (change pr-fixer). Sus secretos van aparte: la clave de Anthropic en
-  # `fixer.env` y la clave privada de la App como secreto, fuera del repo.
+  # `fixer.env`; la clave privada de la App es el secreto que comparte con el babysitter (D136),
+  # fuera del repo.
   fixer:
     build:
       context: ../..
@@ -24,18 +29,19 @@ services:
       target: fixer
     env_file: fixer.env
     environment:
-      FIXER_APP_PRIVATE_KEY_FILE: /run/secrets/fixer-app-key
+      FIXER_APP_PRIVATE_KEY_FILE: /run/secrets/github-app-key
       # El lint con tipos del monorepo entero no cabe en el heap que Node da por defecto en el
       # contenedor (~2 GB): sin esto, `pnpm lint` se queda sin memoria y ningún arreglo pasa.
       NODE_OPTIONS: --max-old-space-size=4096
     secrets:
-      - fixer-app-key
+      - github-app-key
     volumes:
       - fixer-data:/data
     restart: unless-stopped
 
 secrets:
-  fixer-app-key:
+  # La clave privada de la GitHub App del PR Babysitter: la ven el babysitter y el fixer (D136).
+  github-app-key:
     file: ${HOME}/.config/pr-babysitter/app-private-key.pem
 
 volumes:
