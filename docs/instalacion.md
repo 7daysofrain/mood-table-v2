@@ -1,20 +1,10 @@
 # Instalación
 
-Hay tres formas de probar Mood Table, de menos a más esfuerzo: la **demo pública** (sin instalar nada), el **simulador en local** (sin hardware) y la **mesa** (Raspberry Pi con una tira LED real).
+Hay dos formas de probar Mood Table: el **simulador en local** (sin hardware) y la **mesa** (Raspberry Pi con una tira LED real). La tira física y el arranque en el último estado se ven también en el [vídeo de la mesa](https://youtu.be/SKcjWI1v5Rw).
 
-> **Credenciales: no hay.** Mood Table no tiene login en ningún entorno ([`arquitectura.md`](arquitectura.md) §5). La demo pública y el panel local se abren directamente.
+> **Credenciales: no hay.** Mood Table no tiene login en ningún entorno ([`arquitectura.md`](arquitectura.md) §5). El panel se abre directamente.
 
-## 1. Probar la demo pública (sin instalar nada)
-
-1. Abre `https://moodtable.josebaalonso.tech`.
-2. Pulsa el botón de oír (el altavoz de la cabecera): suena una pista de ejemplo y las dos tiras virtuales reaccionan (**H1**).
-3. En **Efectos**, cambia de *Espectro* a *Energía* o *Scroll*: la tira cambia al instante (**H2**).
-4. En **Intensidad**, baja el fader: todas las tiras bajan su brillo a la vez y, abajo del todo, se apagan (**H2**).
-5. En **Tiras**, selecciona la otra tira: los controles pasan a ser los suyos (**H4**).
-
-La demo comparte el estado entre todos los visitantes y vuelve a su estado inicial cada 3 horas (a las 00:00, 03:00, 06:00… UTC; [`arquitectura.md`](arquitectura.md) §4). La tira física (**H3**) y el arranque en el último estado (**H5**) se ven en el vídeo de la mesa ([`arquitectura.md`](arquitectura.md) §4) o en local (abajo).
-
-## 2. Simulador en local (sin hardware)
+## 1. Simulador en local (sin hardware)
 
 **Requisitos:** Node.js 24.15 o posterior de la serie 24 (la de `.nvmrc`; con otra, `pnpm install` falla: el estado se guarda con `node:sqlite`, [`modelo-de-datos.md`](modelo-de-datos.md)) y pnpm (`corepack enable`). Linux, macOS o Windows.
 
@@ -46,7 +36,7 @@ Antes del primer `pnpm test:e2e`, instala el navegador de los E2E (una sola vez,
 pnpm --filter @moodtable/e2e exec playwright install chromium
 ```
 
-## 3. En la mesa (Raspberry Pi con tira real)
+## 2. En la mesa (Raspberry Pi con tira real)
 
 **Hardware:** Raspberry Pi 4 con Raspberry Pi OS de 64 bits (una 3 B+ podría servir, pero no se ha medido: D47) · tira LED direccionable conectada a un **Arduino con el sketch Adalight** (u otro controlador Adalight, como un Light Box) por USB · fuente de alimentación adecuada para la tira · tarjeta de sonido USB con la salida del mixer en su entrada.
 
@@ -72,7 +62,7 @@ pnpm --filter @moodtable/e2e exec playwright install chromium
    journalctl -u moodtable -b
    ```
 
-   > **Si desarrollas en la Pi** con `pnpm dev` (en un clon tuyo, como en «2. Simulador en local»), para antes el servicio con `sudo systemctl stop moodtable`: los dos motores se disputarían el puerto serie, la tarjeta de sonido y el puerto 8080.
+   > **Si desarrollas en la Pi** con `pnpm dev` (en un clon tuyo, como en «1. Simulador en local»), para antes el servicio con `sudo systemctl stop moodtable`: los dos motores se disputarían el puerto serie, la tarjeta de sonido y el puerto 8080.
 
 4. Desde cualquier dispositivo de la red local, abre `http://<ip-de-la-pi>:8080`. Lo que ves en el visor lo pinta la tira real (**H3**).
 5. Desenchufa la Pi y vuelve a enchufarla: arranca sola y vuelve al último estado (**H5**).

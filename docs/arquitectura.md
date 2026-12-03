@@ -97,7 +97,7 @@ El núcleo define sus **puertos** (interfaces de TypeScript) y no sabe qué hay 
 | `AudioSource` | Entregar la ventana de audio que pide el bucle en cada pulso (*pull*: el ritmo lo marca el motor, D50) | Tarjeta de sonido (`arecord` → `stdout`) · Fichero WAV | — |
 | `LightOutput` | Recibir los frames de una tira | Adalight por serie (una instancia por tira física) · Visor (WebSocket: una instancia por tira, todas por la misma conexión de cada navegador; D43) | Firmware propio ESP8266/ESP32 (should-have) |
 | `Commands` | Cambiar el efecto y los parámetros de una tira, y la intensidad del instrumento | API HTTP del panel | Traktor F1 (HID) · pantalla táctil |
-| `StateStore` | Guardar y recuperar el estado de cada tira | SQLite (ver [`modelo-de-datos.md`](modelo-de-datos.md)) · En memoria (tests, E2E y demo pública) | — |
+| `StateStore` | Guardar y recuperar el estado de cada tira | SQLite (ver [`modelo-de-datos.md`](modelo-de-datos.md)) · En memoria (tests y E2E) | — |
 
 Hay además dos puertos de salida menores, `LevelOutput` y `PositionOutput`, por los que el bucle entrega al visor el nivel del audio y la posición del fichero que suena.
 
@@ -105,7 +105,7 @@ Es una versión **ligera** de la hexagonal: los adaptadores se crean y se conect
 
 Dentro del proceso conviven **dos planos** con reglas distintas:
 
-- **Plano de tiempo real** (naranja): audio → análisis → efecto de cada tira → límite de potencia de cada tira física → salidas, hasta 60 fps (30 en la demo pública). No puede retrasarse: trabaja con búferes preasignados y sin crear objetos en el bucle.
+- **Plano de tiempo real** (naranja): audio → análisis → efecto de cada tira → límite de potencia de cada tira física → salidas, hasta 60 fps. No puede retrasarse: trabaja con búferes preasignados y sin crear objetos en el bucle.
 - **Plano de control** (azul): panel, API, configuración y persistencia. Puede ser lento, pero no debe estorbar: sus cambios se escriben en un **búfer de control** que el bucle lee **al inicio de cada frame**, nunca a mitad de un render.
 
 **Reactivo o ambiente es cosa del efecto, no de la tira.** Todos los efectos implementan la misma interfaz y declaran si usan audio (patrón *Strategy*). Un efecto reactivo lee los rasgos del audio; uno de ambiente anima con el tiempo y los ignora. Cualquier efecto va en cualquier tira.
@@ -115,7 +115,7 @@ Dentro del proceso conviven **dos planos** con reglas distintas:
 - **Los puertos los pide el hardware, no la teoría.** Cada puerto tiene al menos dos implementaciones reales (tarjeta o fichero; Adalight o navegador; panel o F1). Sin la separación, el motor quedaría acoplado a ALSA, a los puertos serie y al navegador.
 - **La tira es una entidad desde el principio.** La mesa real tiene dos tiras (una reactiva y otra de ambiente). Diseñar el bucle, los datos y la API para N tiras cuesta ahora lo mismo que para una, y evita rehacerlos cuando llegue la segunda.
 - **Cada dato donde le corresponde.** Lo que sale de la hoja de características del hardware y no cambia (salida, número de LEDs, chip, límites de potencia) se **declara en un fichero de configuración** versionado y validado al arrancar. Lo que cambia mientras se toca (efecto activo y valores de cada tira) va en la **base de datos**. Una tira existe porque está cableada, así que no se da de alta desde el panel.
-- **El simulador no es una pieza aparte.** Es el mismo motor con otros adaptadores (fichero WAV + tiras virtuales). Lo que se ve en la demo pública es exactamente el código que corre en la mesa.
+- **El simulador no es una pieza aparte.** Es el mismo motor con otros adaptadores (fichero WAV + tiras virtuales). Lo que se ve en el simulador es exactamente el código que corre en la mesa.
 - **El motor funciona sin audio.** Sin fuente de audio, el análisis no se calcula y la mesa puede quedarse en modo ambiente sin música. Con fuente se calcula siempre, aunque ninguna tira lo use, para que cualquiera pueda pasar a un efecto reactivo en cualquier momento (D79).
 - **Librería en el borde, no framework en el centro.** El servidor HTTP (Fastify) es un adaptador más. Se descartaron frameworks *full-stack* como AdonisJS porque imponen su estructura y su ciclo de vida alrededor de una aplicación web, y aquí el centro es un bucle de tiempo real. Se descartó también un contenedor de DI: son pocas dependencias elegidas una vez al arrancar, y no justifica la "magia" de decoradores y metadatos.
 - **Un solo proceso, no servicios separados.** Un usuario, una Pi y latencia crítica: repartir el sistema en servicios solo añadiría red y puntos de fallo entre el mando y la luz.
@@ -204,7 +204,7 @@ Después, `main.ts` lee el estado guardado y lo concilia con las tiras del fiche
 | **Adalight serie** | `LightOutput` | `serialport` | Una instancia **por tira física**, en su puerto y a sus baudios ([`modelo-de-datos.md`](modelo-de-datos.md)). Corrige cada canal con la respuesta del LED del núcleo, la gamma 2,0 de la v1, para que la tira se vea como el visor (D96, D108), añade la cabecera Adalight (`Ada` + número de LEDs menos uno + checksum) y escribe por USB serie con `serialport`, la primera dependencia nativa del motor (D92). Escribe los canales de cada LED en el orden de color del chip de la tira (`WS2812B`: verde, rojo y azul; D111), junto con la gamma: el controlador los pasa tal como le llegan, y el visor los sigue recibiendo en RGB (D100). **Nunca encola:** mientras el frame anterior no ha salido por el cable (`drain()`), descarta el nuevo, así que cada frame que pinta es el del pulso en curso y el retraso queda acotado: lo que tarda un frame en salir más un pulso (D93). En la mesa, 11 ms por frame y 59 fps a 500.000 baudios con 173 LEDs (a 115.200 eran 45 ms y 20 fps, D96); los fps van a saltos, porque un envío ocupa un número entero de pulsos. Tras sus primeros 50 envíos, dice en el log una vez la mediana y los fps. Si el puerto no se abre al arrancar (no existe, sin permiso o bloqueado por otro programa), el motor no arranca, hasta `MOO-112`; si se pierde en plena sesión, lo dice una vez en el log y deja de escribir, y el resto del instrumento sigue. Abrir el puerto está en `adalight.hardware.ts`, y el resto, con tests. |
 | **Visor** | `LightOutput` | WebSocket (`@fastify/websocket`) | Una instancia **por tira** (D43). Codifica cada frame con el [protocolo del visor](instructions/viewer-protocol.md) y lo envía en binario a todos los navegadores conectados, por una sola conexión por navegador (D45). Por la misma conexión, cada navegador recibe la fuente de audio al conectarse y, en cada pulso, su nivel (D51) y, si la fuente es un fichero, el punto del fichero por el que va el motor (D53). Con la tarjeta de sonido, también su estado, al conectarse y cada vez que cambia (D61). Y las tiras con el efecto que pinta cada una, al conectarse y a todos cada vez que cambia el de una (mensaje `6`, D78), y la intensidad, al conectarse, después de las tiras, y a todos cada vez que cambia (mensaje `7`, D101). |
 | **API HTTP** | `Commands` | Fastify + TypeBox (`@fastify/swagger`) | Recibe los mandos del panel: `PUT /api/strips/{stripId}/effect` cambia el efecto de una tira, `PUT /api/strips/{stripId}/values`, sus valores, y `PUT /api/intensity`, la intensidad de todas las tiras ([`api.md`](api.md)). Valida cada petición con los esquemas TypeBox de `@moodtable/shared` (los valores los valida el búfer de control, con el esquema del efecto activo: D87) y publica el OpenAPI generado de ellos en `/api/openapi.json` (D81). El estado no se lee por aquí: llega por el WebSocket del visor (D78). También sirve el build del panel. |
-| **Persistencia** | `StateStore` | SQLite con `node:sqlite` ([`modelo-de-datos.md`](modelo-de-datos.md)) · en memoria para los tests, los E2E y la demo pública | Guarda y carga el estado de cada tira: efecto activo y valores de cada efecto. Al arrancar, el motor recupera el último estado desde aquí, en su hilo; los guardados se escriben en un *worker* (`sqlite-writer.worker.ts`, D105). |
+| **Persistencia** | `StateStore` | SQLite con `node:sqlite` ([`modelo-de-datos.md`](modelo-de-datos.md)) · en memoria para los tests y los E2E | Guarda y carga el estado de cada tira: efecto activo y valores de cada efecto. Al arrancar, el motor recupera el último estado desde aquí, en su hilo; los guardados se escriben en un *worker* (`sqlite-writer.worker.ts`, D105). |
 
 **Raíz de composición (`main.ts`).** Carga la configuración (`config/local.json`), crea el búfer de control con sus tiras, crea los adaptadores que indica (fuente de audio, las salidas de cada tira, API, persistencia), los conecta al núcleo y arranca el bucle con un temporizador. Abre los puertos serie de las tiras físicas después de la fuente de audio y antes del servidor, para no arrancar a medias. Cada tira tiene su lista de salidas: el visor siempre, más Adalight si es física (D43). Con `engine.ts`, que monta el bucle y su temporizador, es lo único del motor que conoce a la vez el núcleo y los adaptadores.
 
@@ -218,7 +218,6 @@ Después, `main.ts` lee el estado guardado y lo concilia con las tiras del fiche
 - **Visor:** recibe los frames binarios por WebSocket ([protocolo del visor](instructions/viewer-protocol.md)) y dibuja **todas las tiras** en un `<canvas>` del navegador, sin librería: una fila por tira, en el orden del fichero de configuración, con un punto de luz por LED. En cada `requestAnimationFrame` pinta el último frame recibido de cada tira, así que nunca acumula retraso. Sin conexión con el motor queda en negro, la cabecera lo avisa y el panel reintenta cada segundo hasta que el motor vuelve, sin recargar. Dibujar cada tira con su geometría declarada llega con H4.
 - **Cabecera:** el estado de la conexión y, por la misma conexión del visor, la fuente de audio (D51): «Fichero: nombre», sin la ruta, «Tarjeta de sonido: nombre», con la etiqueta «Desconectada» si se pierde (D61), o «Sin fuente de audio». Si hay fuente, un vúmetro pinta su nivel en cada `requestAnimationFrame`, como el visor, en una escala de −60 a 0 dB.
 - **Reproductor:** cuando la fuente es un fichero, el maker puede oírlo en el navegador con el botón de la cabecera, porque los navegadores no reproducen audio sin un gesto del usuario. Dejar de oír solo calla el panel: el motor y la tira siguen. El motor sirve en `/audio` el mismo fichero que analiza, tal cual y sin decir su ruta en disco: los bytes que leyó al arrancar, desde memoria, así que aunque el fichero cambie en el disco el panel oye lo que se analiza; y en cada pulso dice por qué punto del fichero va; el panel hace sonar el punto del último frame que muestra el visor, así que el retraso de la red afecta igual a la luz y al sonido (D53). Lo reproduce con Web Audio, con el fichero entero en memoria y en bucle, arrancado en el punto exacto en cuanto el reloj de audio está en marcha; la referencia es la mediana del último segundo de posiciones, para no seguir el temblor de la red. Unas pocas veces por segundo compara lo que suena con el visor y, si se separan más de 20 ms (la deriva entre los dos relojes, unos ms por minuto), salta al punto bueno con un empalme programado (D54). Solo compensa el retraso de salida que declara el navegador (D55). Sin conexión, calla.
-- **Aviso de la demo:** solo en `moodtable.josebaalonso.tech`, un diálogo explica qué es Mood Table y qué probar la primera vez que se abre, y el navegador recuerda que se cerró (`MOO-181`). Es temporal: se quita tras la corrección (`MOO-182`).
 
 **Tipos compartidos.** Los esquemas TypeBox (efectos, comandos, configuración de las tiras) viven en un paquete común que importan el motor y el panel. Si cambia un parámetro, el compilador avisa en los dos lados.
 
@@ -310,8 +309,8 @@ mood-table-v2/
 ├── e2e/            # Tests E2E (Playwright) contra el motor real
 ├── tooling/        # Scripts del repo con sus tests: la comprobación de incidencias de SonarQube, la preparación de config/local.json para pnpm dev…
 ├── openspec/       # Specs de SDD: specs vivas, cambios en curso y archivados
-├── config/         # Configuración de cada instalación: demo.json (simulador), cloud.json (demo pública), local.json (ignorado por git) y audio/ (el tema de la demo)
-├── deploy/         # install.sh y la unidad systemd (mesa y demo), y demo/: Caddy, el drop-in y el temporizador de la demo pública
+├── config/         # Configuración de cada instalación: demo.json (simulador), cloud.json (la demo pública retirada), local.json (ignorado por git) y audio/ (el tema de la demo)
+├── deploy/         # install.sh y la unidad systemd de la mesa, y demo/: lo que montaba la demo pública retirada
 ├── docs/           # PRD, diseño (arquitectura, modelo de datos, API, panel), instalación, ficha y decisiones, instrucciones de trabajo, openapi.yaml, el documento del PR Babysitter y los spikes
 ├── .github/        # CI (GitHub Actions) y Dependabot
 ├── .claude/        # Skills, subagentes, comandos de OpenSpec, hooks y evals de Claude Code
@@ -337,7 +336,7 @@ mood-table-v2/
 
 ## 4. Infraestructura y despliegue
 
-Mood Table se despliega en **dos entornos con el mismo script de instalación**: la **mesa** (producción real, una Raspberry Pi 4 en la red local) y la **demo pública** (una instancia EC2 en AWS, para que cualquiera pueda probarla sin hardware). Los dos son una máquina Linux **arm64** con el motor como servicio `systemd`. Solo cambia el fichero de configuración (qué tiras hay, de dónde sale el audio y dónde se guarda el estado) y lo que la demo añade encima: Caddy y un temporizador que la devuelve a su estado inicial. Los dos se despliegan **a mano**, sin despliegue continuo (D125).
+Mood Table se despliega en la **mesa**: una Raspberry Pi 4 (arm64) en la red local, con el motor como servicio `systemd`. Se despliega **a mano**, con el script de instalación, sin despliegue continuo.
 
 ```mermaid
 flowchart LR
@@ -366,78 +365,22 @@ flowchart LR
     lan <--> svcPi
   end
 
-  subgraph aws["AWS · región UE"]
-    direction TB
-    subgraph ec2["EC2 t4g.micro (arm64) · demo · IP elástica"]
-      direction TB
-      caddy["Caddy :80/:443<br/>HTTPS Let's Encrypt"]
-      svcDemo["systemd · usuario moodtable<br/>motor Node.js 127.0.0.1:8080<br/>audio = WAV · estado en memoria"]
-      timer["systemd timer<br/>reinicio cada 3 h"]
-      caddy --> svcDemo
-      timer -.-> svcDemo
-    end
-  end
-
-  dns["Route 53<br/>A moodtable.josebaalonso.tech"]
-  visitor["🌍 Visitante / evaluador"]
-
   dev -- "push / PR" --> repo
   repo -- "install.sh (a mano, por SSH en la red local)" --> svcPi
-  repo -- "install.sh + demo/setup.sh (a mano, por SSM)" --> svcDemo
-  visitor -- "HTTPS + WSS" --> caddy
-  dns -.-> caddy
 
   classDef ext fill:#f1f3f5,stroke:#495057,color:#000
-  class dev,visitor,dns,lb,snd,lan ext
+  class dev,lb,snd,lan ext
 ```
-
-### Los dos entornos
-
-| | Mesa (producción) | Demo pública |
-|---|---|---|
-| **Máquina** | Raspberry Pi 4 (arm64) | AWS EC2 `t4g.micro`: 2 vCPU Graviton (arm64), 1 GB |
-| **Tiras** | Tira de la mesa (Adalight), visible también en el visor | Solo tiras virtuales: sin puertos serie |
-| **Audio** | Tarjeta de sonido USB (`arecord`) | Fichero WAV en bucle, con licencia libre |
-| **Estado** | SQLite en la tarjeta SD ([`modelo-de-datos.md`](modelo-de-datos.md)) | En memoria; vuelve al inicial cada 3 horas, cuando un temporizador reinicia el motor |
-| **Acceso** | Red local, sin autenticación | `https://moodtable.josebaalonso.tech`, sin login |
-| **Despliegue** | A mano: `deploy/install.sh` por SSH desde la red local | A mano: `deploy/install.sh` y después `deploy/demo/setup.sh`, desde una sesión de SSM |
-
-**Por qué arm64 en los dos.** Es la arquitectura de la Pi. Con una instancia Graviton en la nube, el motor y sus dependencias nativas (`serialport`, SQLite) se instalan y se prueban igual en los dos sitios, y las medidas de rendimiento de la demo son representativas de la mesa. Es un único procedimiento de despliegue, no dos.
-
-**Por qué una máquina virtual (EC2).** El motor es un proceso de larga duración con un bucle continuo y WebSocket, así que necesita una máquina siempre disponible y no un servicio que duerma la aplicación. Una EC2 replica la mesa (Linux + `systemd`), de modo que el script de instalación es el mismo en los dos entornos.
 
 ### Proceso de despliegue
 
 1. **Integración continua (en cada PR).** GitHub Actions ejecuta lint (incluida la regla "el núcleo no importa de los adaptadores", §3), comprobación de tipos, tests unitarios y de integración, el E2E con Playwright (§6) y el análisis de SonarQube Cloud, con una comprobación propia que falla si el PR añade incidencias nuevas (el *quality gate* gratuito no las cuenta). Esa comprobación anota cada incidencia en su línea del PR, con su regla y su nombre, su severidad y su mensaje, hasta 10, y avisa del total (`MOO-167`). Además, Codex revisa cada PR (D62) y no se integra con hilos de revisión sin resolver. Si algo falla o no se supera el *quality gate*, el PR no se integra. Los PR van contra `main`; la rama de cada entrega es una foto de `main` (D41).
-2. **Instalación y actualización (los dos entornos, a mano).** El script de instalación, `deploy/install.sh` (D110), que el maker lanza en la Pi por SSH con `curl … | sudo bash` ([`instalacion.md`](instalacion.md)), y el autor en la EC2 desde una sesión de SSM. En bash, porque Node.js todavía no está instalado. Instala `git` y Node.js 24 del repositorio de NodeSource, que lo deja en `/usr/bin/node` y lo parchea con `apt upgrade` sin salir de la 24; activa pnpm con `corepack`; crea el usuario de sistema `moodtable` (sin shell de entrada, con los grupos `dialout` y `audio`); hace un clon superficial de `main` (u otra rama o etiqueta que se le pase) en `/opt/moodtable.new`, instala las dependencias y construye el panel; deja el fichero de configuración base (la demo con `server.host` en `0.0.0.0`); le da toda la instalación a `moodtable`, la mueve a `/opt/moodtable` y registra la unidad `systemd`. Todo lo que puede fallar por la red o el disco pasa antes de tocar `/opt/moodtable`. `git log -1` en `/opt/moodtable` dice qué commit está instalado. Si ya hay una instalación (la suya en `/opt/moodtable`, o la anterior de la mesa, que encuentra por el `WorkingDirectory` de la unidad registrada), primero pregunta, leyendo de `/dev/tty`, si conservar o sobrescribir su `config/local.json`; sin una de las dos respuestas termina sin tocar nada, y con conservar también si el fichero guarda el estado fuera de la instalación (lo comprueba con el Node que ya hay). Al reinstalar, el fichero conservado o el base (con el anterior como `.bck`) va a la instalación nueva, `data/` no se copia, se para el servicio, la instalación del script se aparta a `/opt/moodtable.old` y se borra en cuanto la nueva ocupa su sitio. El clon anterior no se toca. ShellCheck lo revisa en `pnpm lint`; los escenarios se prueban a mano en la mesa. Para **actualizar**, se vuelve a lanzar: reinstala con lo último de `main`. **Volver atrás** es lanzarlo con la rama o la etiqueta anterior.
-3. **La demo encima (en la EC2, a mano).** En la `t4g.micro`, que tiene 1 GB de memoria, antes de `install.sh` se crea un *swap* de 2 GB, para que instalar las dependencias y construir el panel no se queden sin memoria. Después de `install.sh`, `sudo bash /opt/moodtable/deploy/demo/setup.sh` la convierte en la demo pública (D125): deja `config/cloud.json` como fichero de configuración (dos tiras virtuales, el audio de ejemplo, el estado en memoria, 30 fps y el motor solo en `127.0.0.1`), instala Caddy de su repositorio oficial con `deploy/demo/Caddyfile`, añade a la unidad el *drop-in* `deploy/demo/moodtable-demo.conf` y registra el temporizador `moodtable-reset.timer`. Al terminar reinicia el motor y comprueba que ha arrancado. Se puede volver a lanzar, y hay que hacerlo después de cada `install.sh`, que deja otra vez la configuración base. ShellCheck lo revisa también en `pnpm lint`.
+2. **Instalación y actualización (a mano).** El script de instalación, `deploy/install.sh` (D110), que el maker lanza en la Pi por SSH con `curl … | sudo bash` ([`instalacion.md`](instalacion.md)). En bash, porque Node.js todavía no está instalado. Instala `git` y Node.js 24 del repositorio de NodeSource, que lo deja en `/usr/bin/node` y lo parchea con `apt upgrade` sin salir de la 24; activa pnpm con `corepack`; crea el usuario de sistema `moodtable` (sin shell de entrada, con los grupos `dialout` y `audio`); hace un clon superficial de `main` (u otra rama o etiqueta que se le pase) en `/opt/moodtable.new`, instala las dependencias y construye el panel; deja el fichero de configuración base (la demo con `server.host` en `0.0.0.0`); le da toda la instalación a `moodtable`, la mueve a `/opt/moodtable` y registra la unidad `systemd`. Todo lo que puede fallar por la red o el disco pasa antes de tocar `/opt/moodtable`. `git log -1` en `/opt/moodtable` dice qué commit está instalado. Si ya hay una instalación (la suya en `/opt/moodtable`, o la anterior de la mesa, que encuentra por el `WorkingDirectory` de la unidad registrada), primero pregunta, leyendo de `/dev/tty`, si conservar o sobrescribir su `config/local.json`; sin una de las dos respuestas termina sin tocar nada, y con conservar también si el fichero guarda el estado fuera de la instalación (lo comprueba con el Node que ya hay). Al reinstalar, el fichero conservado o el base (con el anterior como `.bck`) va a la instalación nueva, `data/` no se copia, se para el servicio, la instalación del script se aparta a `/opt/moodtable.old` y se borra en cuanto la nueva ocupa su sitio. El clon anterior no se toca. ShellCheck lo revisa en `pnpm lint`; los escenarios se prueban a mano en la mesa. Para **actualizar**, se vuelve a lanzar: reinstala con lo último de `main`. **Volver atrás** es lanzarlo con la rama o la etiqueta anterior.
+**Servicio `systemd`** (`deploy/moodtable.service`, D106). Arranca el motor al encender la máquina, como el usuario propio `moodtable`, desde la instalación de `/opt/moodtable` y con su `config/local.json`. La registra el script de instalación (D110). Antes de lanzarlo espera a que `udev` termine con los dispositivos enchufados al encender (`udevadm settle`), para que el puerto serie del controlador Adalight y la tarjeta de sonido ya estén cuando el motor los abre; si la espera se agota, lo lanza igualmente. No espera a la red: las tiras pintan aunque no la haya, y como la mesa escucha en `0.0.0.0`, el panel se abre en cuanto llega. **No lo reinicia** si termina o se cae: queda en `failed`, con el motivo en el registro (`journalctl -u moodtable -b`), y el DJ lo recupera apagando y encendiendo la mesa. Junto con el guardado del estado en SQLite, es lo que permite que la mesa "vuelva como estaba" (H5) tras un corte de luz. El estado va, si el fichero de configuración no dice otra cosa (`instrumentState`, [`modelo-de-datos.md`](modelo-de-datos.md)), en `data/instrument-state.db` dentro de la instalación, que es toda de `moodtable`, así que puede escribir ahí. Si no pudiera, el motor arranca igual, sin guardar, y lo dice en el log.
 
-**Por qué sin despliegue continuo** (D125). El diseño inicial (D30) preveía releases y un workflow de GitHub Actions que, por SSM, lanzara un `update.sh` en la EC2. No llegaba a tiempo para la entrega final, y desplegar a mano con el mismo `install.sh` de la mesa deja un único procedimiento, ya probado, sin nada nuevo que probar. El precio: integrar en `main` no actualiza la demo; hay que volver a lanzar los dos scripts. Tras cada despliegue, el autor comprueba a mano que la demo funciona.
+### La demo pública (retirada)
 
-**Servicio `systemd`** (`deploy/moodtable.service`, D106). Arranca el motor al encender la máquina, como el usuario propio `moodtable`, desde la instalación de `/opt/moodtable` y con su `config/local.json`. La registra el script de instalación (D110). Antes de lanzarlo espera a que `udev` termine con los dispositivos enchufados al encender (`udevadm settle`), para que el puerto serie del controlador Adalight y la tarjeta de sonido ya estén cuando el motor los abre; si la espera se agota, lo lanza igualmente. No espera a la red: las tiras pintan aunque no la haya, y como la mesa escucha en `0.0.0.0`, el panel se abre en cuanto llega. **No lo reinicia** si termina o se cae: queda en `failed`, con el motivo en el registro (`journalctl -u moodtable -b`), y el DJ lo recupera apagando y encendiendo la mesa. En la demo, un *drop-in* le añade `Restart=on-failure`: allí no hay un DJ que apague y encienda. Junto con el guardado del estado en SQLite, es lo que permite que la mesa "vuelva como estaba" (H5) tras un corte de luz. El estado va, si el fichero de configuración no dice otra cosa (`instrumentState`, [`modelo-de-datos.md`](modelo-de-datos.md)), en `data/instrument-state.db` dentro de la instalación, que es toda de `moodtable`, así que puede escribir ahí. Si no pudiera, el motor arranca igual, sin guardar, y lo dice en el log.
-
-### Detalles de la demo pública
-
-- **HTTPS con Caddy.** Caddy recibe el tráfico en los puertos 80 y 443, obtiene y renueva solo el certificado de Let's Encrypt y reenvía HTTP y WebSocket al motor, que solo escucha en `127.0.0.1`. La configuración (`deploy/demo/Caddyfile`) cabe en unas líneas:
-
-  ```
-  moodtable.josebaalonso.tech {
-      encode zstd gzip
-      reverse_proxy 127.0.0.1:8080
-  }
-  ```
-
-- **Vuelta al estado inicial.** El temporizador `moodtable-reset.timer` reinicia el motor cada 3 horas, a horas fijas (00:00, 03:00, 06:00… UTC). Con el estado en memoria, cada tira vuelve al efecto que declara y a los valores por defecto, lo deje como lo deje el último visitante. El panel abierto pierde la conexión unos segundos y se reconecta solo. `systemctl list-timers moodtable-reset.timer` dice cuándo toca el siguiente.
-
-- **DNS.** Un registro `A` en Route 53, donde está la zona de `josebaalonso.tech` (el dominio se registró en Spaceship), apunta el subdominio a la **IP elástica** de la instancia. La IP elástica no cambia aunque la instancia se pare, y no cuesta más que una IP pública automática.
-- **CPU.** Las `t4g` acumulan créditos de CPU cuando están por debajo de su línea base (el 10 % de cada vCPU en la `t4g.micro`) y los gastan en ráfagas. La instancia va en modo de créditos *standard* (si se agotan, se ralentiza en lugar de facturar más) y el motor corre a **30 fps**, siempre, haya o no navegadores conectados. **Medido el 21-nov** en la instancia, durante 60 s: sin ningún navegador, el motor gasta un **1,9 %** de una vCPU; con un panel conectado, un **1,5 %**, y Caddy un 0,5 % (la diferencia es ruido de la medida). La instancia entera, por debajo del 2 %, así que acumula créditos todo el tiempo y la pausa del bucle sin navegadores no hace falta (D125). Memoria: el motor ocupa unos 145 MB y tarda unos 13 s en arrancar; mientras arranca, Caddy responde 502.
-- **Red y acceso.** El grupo de seguridad solo abre 80 y 443. La administración se hace por SSM Session Manager, sin SSH. Las actualizaciones de seguridad del sistema operativo se aplican solas (`unattended-upgrades`).
-- **Coste previsto.** ~6 $/mes de instancia + ~3,6 $/mes de IPv4 pública + disco: **unos 10 $/mes**, con una **alerta de presupuesto** en AWS.
-
-### Evidencia de funcionamiento (entrega final)
-
-- **URL pública** de la demo: suena un tema, las tiras virtuales reaccionan y el panel cambia los parámetros en vivo. Cómo probarla, en [`instalacion.md`](instalacion.md).
-- **[Vídeo](https://youtu.be/SKcjWI1v5Rw)** del flujo completo en la mesa: panel → motor → tira física → apagar y encender → vuelve al último estado.
+La demo pública se retiró el 3-dic-2026. Era una instancia EC2 de AWS con dos tiras virtuales, un fichero de audio y el estado en memoria, detrás de Caddy, montada con el mismo `install.sh` de la mesa (D30, D125). Su configuración (`config/cloud.json`), sus scripts (`deploy/demo/`) y el aviso del panel (`MOO-181`) siguen en el repositorio hasta que se quiten.
 
 ### PR Babysitter
 
@@ -470,39 +413,24 @@ La herramienta de desarrollo que sigue las PR (§2) no se despliega con el instr
   La vuelta atrás es `FIX_ENABLED=false`: el sistema avisa como antes, sin pedir arreglos. El log del *fixer* (`docker compose logs fixer`) da el coste de cada hallazgo y lo que lleva gastado cada PR.
 - **Modelo de decisión del triaje** (D90). Una cuenta de [Ollama](https://ollama.com) de pago por uso, sin suscripción, con créditos prepagados y la recarga automática apagada: ese saldo es el presupuesto mensual (BA5), y si se acaba, los hallazgos exigen criterio y los avisos siguen. Su clave va en el `.env` (`DECISION_MODEL_API_KEY`); el modelo (`clef:27b`), su precio (0,24 $ por millón de tokens de entrada), el umbral (0,80) y el tope por PR (0,05 $) tienen valor por defecto (`.env.example`). También las comprobaciones deterministas, que salen *real* por regla sin preguntar al modelo (`TRIAGE_RULE_CHECKS`, por defecto `lint,typecheck,SonarCloud Code Analysis`): son los nombres que exige `main`, separados por comas, y una comprobación nueva o un *job* renombrado no está en la lista, así que se pregunta al modelo. Una coma sola apaga la regla. Las comprobaciones relanzables, igual (`RERUN_CHECKS`, por defecto `test,e2e`): con una coma sola, el sistema no relanza ninguna y vuelve a avisar del primer fallo. La comprobación que lista las incidencias nuevas de SonarQube se reconoce por su nombre (`TRIAGE_SONAR_ISSUES_CHECK`, por defecto `sonar-issues`): cada incidencia que anota se tría por separado, y si se renombra el *job*, se pregunta por la causa como las demás. Para usar Clef en un Ollama local, basta con cambiar `DECISION_MODEL_BASE_URL` y poner el precio a 0.
 
-### Sacrificios
-
-- **Operación a cargo del autor.** Sistema operativo, Caddy y la instancia se mantienen y se despliegan a mano; un PaaS lo daría hecho. Se compensa con scripts que se pueden volver a lanzar y actualizaciones de seguridad automáticas.
-- **Una sola instancia, sin alta disponibilidad.** Si cae, la demo no está hasta que `systemd` la reinicia. Es suficiente para una demo.
-- **Infraestructura sin código (IaC).** La instancia (`eu-west-1`, Ubuntu 24.04 arm64, disco gp3 de 16 GiB, IMDSv2), el grupo de seguridad, la IP elástica, el rol de SSM, el registro DNS y el presupuesto con su alerta se crearon una vez a mano, con la API de AWS; Terraform o CDK quedan fuera del MVP.
-- **Sin despliegue continuo** (D125). Integrar en `main` no actualiza la demo: hay que volver a lanzar los dos scripts.
-- **Coste fijo** de ~10 $/mes.
-
 ## 5. Seguridad
 
-La seguridad se plantea **por contexto**, porque el riesgo no es el mismo en la mesa que en internet. Buena parte la resuelven decisiones de arquitectura, sin código adicional.
+La seguridad se plantea **por contexto**: la mesa, en una red doméstica, y el PR Babysitter, la única pieza con secretos. Buena parte la resuelven decisiones de arquitectura, sin código adicional.
 
 ### En la mesa (red local)
 
 - **Sin autenticación, por decisión explícita.** Es una red doméstica de confianza, el sistema no guarda datos personales y el peor caso es que alguien de la casa cambie las luces. Queda fuera del MVP.
-- **Solo local salvo que se pida.** Por defecto, el motor escucha únicamente en `127.0.0.1:8080`. La mesa declara `server.host: 0.0.0.0` para abrir el panel a la red local (lo escribe el script de instalación), y la demo pública solo escucha en `127.0.0.1`, detrás de Caddy.
+- **Solo local salvo que se pida.** Por defecto, el motor escucha únicamente en `127.0.0.1:8080`. La mesa declara `server.host: 0.0.0.0` para abrir el panel a la red local (lo escribe el script de instalación).
 - **La API no puede tocar el hardware.** Las tiras (puertos, número de LEDs, límites de potencia) se declaran en el fichero de configuración, no en la base de datos ([`modelo-de-datos.md`](modelo-de-datos.md)). Desde la red solo se puede cambiar el efecto y sus parámetros, nunca a qué puerto se escribe ni cuánta corriente se permite.
 - **El proceso no corre como root.** Es una de las razones para descartar la conexión por GPIO, que exige root. Corre con el **usuario propio** `moodtable`, un usuario de sistema sin shell de entrada que solo tiene los grupos de los puertos serie (`dialout`) y de la tarjeta de sonido (`audio`), y ningún permiso de administrador: quien comprometiera el motor desde la red local no podría usar `sudo` (D110). Es dueño de toda la instalación, código incluido; dejar el código a root no cambiaría nada para el maker, que necesita `sudo` en los dos casos para editar la configuración, y la API no puede escribir ficheros.
-
-### En la demo pública (internet)
-
-- **Estado compartido y volátil.** La demo usa el adaptador de persistencia **en memoria** (su configuración declara `"instrumentState": { "type": "memory" }`, [`modelo-de-datos.md`](modelo-de-datos.md)): nada se escribe en disco y el estado vuelve al inicial cada 3 horas (§4). Todos los visitantes ven el mismo visor; que uno vea lo que toca otro se asume como parte de la demo.
-- **Sin hardware.** La configuración de la demo solo declara tiras virtuales y un fichero de audio de ejemplo, que se sirve en `/audio` sin su ruta en disco, así que no hay puertos serie expuestos.
-- **Sin límite de peticiones ni de conexiones WebSocket: riesgo aceptado.** El diseño inicial preveía `@fastify/rate-limit` y un máximo de conexiones, y no se implementaron. Lo peor que puede hacer un visitante es cambiar el efecto o la intensidad de todos o cargar la instancia; el estado vuelve al inicial cada 3 horas y la instancia está en modo de créditos *standard*, que se ralentiza en vez de facturar más, con una alerta de presupuesto (§4).
-- **HTTPS** con Caddy y certificado de Let's Encrypt; la instancia solo abre los puertos 80 y 443 y se administra sin SSH, por AWS Systems Manager (§4).
 
 ### En todo el sistema
 
 - **Validación de todas las entradas** con los esquemas TypeBox: tipos, rangos y rechazo de campos desconocidos. Un parámetro fuera de rango se rechaza antes de llegar al motor. El fichero de configuración se valida igual al arrancar.
 - **Mismo origen:** el panel lo sirve el propio motor, así que no se abre CORS.
 - **El WebSocket solo va del motor al navegador:** el motor no lee lo que le llega por él. Los cambios entran solo por la API HTTP, validada.
-- **Sin cabeceras de seguridad HTTP propias:** el diseño inicial preveía `@fastify/helmet`, y no se implementó. El panel no tiene login, ni cookies, ni datos de nadie, así que es una deuda menor; en la demo, Caddy podría añadirlas sin tocar el motor.
-- **Sin secretos:** el instrumento no necesita claves ni credenciales. No hay login: el README lo indica expresamente en las instrucciones de prueba. La única pieza con secretos es la herramienta de desarrollo (abajo).
+- **Sin cabeceras de seguridad HTTP propias:** el diseño inicial preveía `@fastify/helmet`, y no se implementó. El panel no tiene login, ni cookies, ni datos de nadie, así que es una deuda menor.
+- **Sin secretos:** el instrumento no necesita claves ni credenciales. No hay login: [`instalacion.md`](instalacion.md) lo dice expresamente. La única pieza con secretos es la herramienta de desarrollo (abajo).
 
 ### En el PR Babysitter (herramienta de desarrollo)
 

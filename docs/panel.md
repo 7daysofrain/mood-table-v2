@@ -2,18 +2,15 @@
 
 **Vídeo de la mesa:** [youtu.be/SKcjWI1v5Rw](https://youtu.be/SKcjWI1v5Rw). El recorrido completo con la tira física: panel → motor → tira de la mesa → apagar y encender → vuelve al último estado.
 
-**Capturas del panel real**, en la demo pública (21-nov-2026):
+**Capturas del panel real** (21-nov-2026), con dos tiras virtuales y la pista de ejemplo:
 
-![El panel en la demo pública: dos tiras virtuales reaccionando a la pista de ejemplo, con Espectro activo en la tira frontal](img/panel/02-panel.png)
+![El panel: dos tiras virtuales reaccionando a la pista de ejemplo, con Espectro activo en la tira frontal](img/panel/02-panel.png)
 *El panel con la tira frontal seleccionada y el efecto Espectro. En el visor, una fila por tira; arriba, la fuente de audio con su nivel, el botón de oírla y la conexión con el motor; a la derecha, la intensidad.*
 
 ![La tira frontal con Respiración: los controles de color y periodo generados desde el esquema del efecto](img/panel/03-respiracion-controles.png)
 *Con Respiración, la zona Controles muestra los parámetros que declara el efecto: un selector de color y el periodo en segundos. El panel no conoce el efecto: los genera desde su esquema.*
 
-![El aviso que explica la demo pública la primera vez que se abre](img/panel/01-aviso-demo.png)
-*Solo en la demo pública, un aviso explica qué es y qué probar la primera vez que se abre (`MOO-181`).*
-
-La interfaz del MVP es **un único panel web**, técnico y pensado para escritorio, que sirve igual para la **demo pública** y para la **mesa**. El panel no sabe si detrás hay una tira física: solo ve las tiras declaradas. Pasar del simulador a la mesa es cambiar la configuración del despliegue (fuente de audio y salidas), no la interfaz ([`arquitectura.md`](arquitectura.md) §1).
+La interfaz del MVP es **un único panel web**, técnico y pensado para escritorio, que sirve igual para el **simulador** y para la **mesa**. El panel no sabe si detrás hay una tira física: solo ve las tiras declaradas. Pasar del simulador a la mesa es cambiar la configuración del despliegue (fuente de audio y salidas), no la interfaz ([`arquitectura.md`](arquitectura.md) §1).
 
 La **interfaz de performance** para tocar en directo (pantalla táctil, Traktor F1 o un mando propio) queda **fuera del MVP**; se conectará al mismo puerto de mandos.
 
@@ -32,7 +29,7 @@ La **interfaz de performance** para tocar en directo (pantalla táctil, Traktor 
 
 ## Recorrido por las funcionalidades principales
 
-1. **Probar en el simulador (H1).** Se abre la demo pública y se pulsa el botón de oír de la cabecera: suena el fichero de audio y las tiras virtuales reaccionan en el visor.
+1. **Probar en el simulador (H1).** Se abre el panel del simulador y se pulsa el botón de oír de la cabecera: suena el fichero de audio y las tiras virtuales reaccionan en el visor.
 2. **Tocar los parámetros en vivo (H2).** Se elige otro efecto (espectro, energía, scroll o respiración) y la tira cambia al instante. Se mueve un slider (por ejemplo, el periodo de la respiración) y la luz responde mientras se arrastra. Se baja el fader de la intensidad y todas las tiras se atenúan a la vez, hasta apagarse abajo del todo, por ejemplo para preparar un drop.
 3. **Pintar la tira física (H3).** En la mesa, la lista de tiras muestra la tira de la mesa con «153 LEDs · Adalight» y la ruta de su puerto serie (`/dev/serial/by-id/…`). Lo que se ve en el visor es lo que pinta la mesa, aunque no haya ningún panel abierto.
 4. **Declarar mis tiras (H4).** Las tiras, su número de LEDs y su salida son las del fichero de configuración; el panel las muestra pero no las edita.

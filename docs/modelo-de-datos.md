@@ -12,7 +12,7 @@ Una tira existe porque está cableada, así que no se da de alta desde el panel.
 
 **Motor de persistencia: SQLite**, con `node:sqlite`, que viene con Node (nada nativo que compilar en la Pi, D103), detrás del puerto `StateStore` ([`arquitectura.md`](arquitectura.md) §1). La razón principal no es la rúbrica sino el aparato: **la Pi de una mesa de DJ se desenchufa sin apagarla**. Con las transacciones de SQLite, un corte de luz a mitad de un guardado deja el dato anterior o el nuevo, nunca uno a medias, y el arranque en el último estado (H5) sigue funcionando. Además, las restricciones viven en el esquema y los cambios se versionan con migraciones. Se descartó un fichero JSON: habría que implementar a mano la escritura segura y el modelo quedaría sin claves ni restricciones.
 
-Hay dos adaptadores del puerto: **SQLite** (la mesa y el simulador) y **en memoria** (la demo pública y los tests, [`arquitectura.md`](arquitectura.md) §5). La base de datos es un único fichero, sin servidor: por defecto, `data/instrument-state.db` en la raíz del repositorio.
+Hay dos adaptadores del puerto: **SQLite** (la mesa y el simulador) y **en memoria** (los tests y los E2E, [`arquitectura.md`](arquitectura.md) §5). La base de datos es un único fichero, sin servidor: por defecto, `data/instrument-state.db` en la raíz del repositorio.
 
 ## 1. Diagrama del modelo de datos
 
@@ -124,7 +124,7 @@ Además de las tiras, el fichero declara la **fuente de audio**, opcional (`audi
 
 Sin fuente de audio, solo funcionan los efectos de ambiente.
 
-Por último, el fichero dice **dónde se guarda el estado del instrumento** (`instrumentState`, opcional), discriminado por `type` como la fuente de audio: `sqlite`, con su `path` (absoluta o relativa a la raíz del repositorio), o `memory`, que no guarda nada y hace que cada arranque sea como el primero (la demo pública y los E2E). Sin el campo, SQLite en `data/instrument-state.db`: así la mesa y el simulador recuerdan sin declarar nada.
+Por último, el fichero dice **dónde se guarda el estado del instrumento** (`instrumentState`, opcional), discriminado por `type` como la fuente de audio: `sqlite`, con su `path` (absoluta o relativa a la raíz del repositorio), o `memory`, que no guarda nada y hace que cada arranque sea como el primero (los E2E). Sin el campo, SQLite en `data/instrument-state.db`: así la mesa y el simulador recuerdan sin declarar nada.
 
 ```json
 "instrumentState": { "type": "sqlite", "path": "/var/lib/moodtable/estado.db" }
@@ -134,7 +134,7 @@ Quedan dos campos de primer nivel, opcionales, para el motor:
 
 | Campo | Tipo | Validación | Para qué |
 |---|---|---|---|
-| `fps` | entero | De 1 a 60; por defecto 60 | El pulso del motor. La demo pública va a 30 (D30) |
+| `fps` | entero | De 1 a 60; por defecto 60 | El pulso del motor |
 | `server` | objeto | `host`, texto no vacío, por defecto `127.0.0.1`; `port`, de 1 a 65535, por defecto 8080 | Dónde escucha el motor. Por defecto, solo local ([`arquitectura.md`](arquitectura.md) §5); la mesa declara `0.0.0.0` |
 
 El fichero admite como mucho 256 tiras, el máximo que direcciona el protocolo del visor (`MAX_STRIPS`).
