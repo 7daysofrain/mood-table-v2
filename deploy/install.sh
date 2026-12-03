@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Instala el instrumento en la Raspberry Pi de la mesa (D110, change `table-install`).
-# Se lanza por SSH, sin clonar antes el repositorio (README §1.4):
+# Se lanza por SSH, sin clonar antes el repositorio (`docs/instalacion.md`):
 #   curl -fsSL https://raw.githubusercontent.com/7daysofrain/mood-table-v2/main/deploy/install.sh | sudo bash
 # Con otra rama o etiqueta como argumento (p. ej. la de una PR, para probarla en la mesa):
 #   curl -fsSL https://raw.githubusercontent.com/7daysofrain/mood-table-v2/<rama>/deploy/install.sh | sudo bash -s -- <rama>

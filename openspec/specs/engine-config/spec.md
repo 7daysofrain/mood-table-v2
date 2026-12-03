@@ -167,7 +167,7 @@ no lo declara, el motor MUST usar 60. Si el fichero declara un `fps` que no es u
 el motor MUST NOT arrancar y el mensaje nombra el campo.
 
 > Traza: *(asumido)*, `design.md`, decisión 4. Fuente de las cifras: glosario del PRD (*unos 60 por
-> segundo*), D30 (la demo pública va a 30) y README §2.2 (*tasa objetivo configurable, 30-60 fps*). El
+> segundo*), D30 (la demo pública va a 30) y `docs/arquitectura.md` §2 (*tasa objetivo configurable, 30-60 fps*). El
 > máximo es *(asumido)*: revisión de la PR de `MOO-16`.
 
 #### Scenario: Sin fps en el fichero (asumido)
@@ -190,7 +190,7 @@ el motor MUST NOT arrancar y el mensaje nombra el campo.
 El campo `server` (con `host` y `port`) SHALL ser opcional. Si el fichero no lo declara, el motor MUST
 escuchar solo en la propia máquina (`127.0.0.1`), en el puerto 8080.
 
-> Traza: *(asumido)*, `design.md`, decisión 13. El panel no tiene contraseña (README §2.5).
+> Traza: *(asumido)*, `design.md`, decisión 13. El panel no tiene contraseña (`docs/arquitectura.md` §5).
 
 #### Scenario: Sin server en el fichero (asumido)
 - **GIVEN** un `config/local.json` válido sin `server`

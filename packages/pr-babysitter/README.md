@@ -4,10 +4,18 @@ Conduce cada PR desde que se abre hasta dejarla **lista para integrar**: espera 
 pide la revisión, tría cada hallazgo, arregla lo que es real y pregunta al mantenedor solo lo que exige
 criterio. **El merge siempre es del mantenedor.**
 
+## Por qué existe
+
+El producto es la Mood Table. Pero construirla con IA, una tarea por PR, hizo que el cuello de botella fuera
+**vigilar cada PR**: esperar las comprobaciones, pedir la revisión de Codex, leer cada hallazgo y decidir qué
+hacer con él. Casi todas esas vueltas solo piden atención, no criterio. De ahí salió el PR Babysitter, que
+avisa al mantenedor solo cuando hace falta criterio. Dónde encaja en el proceso, en
+[`docs/como-se-construye.md`](../../docs/como-se-construye.md).
+
 El qué y el porqué están en [`docs/pr-babysitter.md`](../../docs/pr-babysitter.md) (documento `PB`:
 expectativas, política de escalado, glosario). Las decisiones técnicas, en
-[`docs/idea-mood-table.md`](../../docs/idea-mood-table.md) §10, de D63 en adelante. Este README solo
-enseña cómo encajan las piezas.
+[`docs/idea-mood-table.md`](../../docs/idea-mood-table.md) §10, de D63 en adelante. Este README cuenta
+por qué existe, cómo encajan las piezas y qué tiene de particular.
 
 ## Quién habla con quién
 
@@ -42,3 +50,25 @@ specs [`pr-tracking`](../../openspec/specs/pr-tracking/spec.md) y
 > A 27-nov-2026 funcionan el seguimiento, la petición de revisión, el relanzamiento, el triaje y el
 > arreglo de los hallazgos reales (BH3, `MOO-77`). Faltan contestar y resolver los hilos (`MOO-78`), los
 > límites de vueltas y el reintento del arreglo (`MOO-194`), y escalar (BH4).
+
+## Qué tiene de particular
+
+- **Arquitectura:** el mismo patrón hexagonal que el motor, en un paquete que no importa nada del producto
+  (D72), y un grafo de LangGraph.js con un hilo por PR que sobrevive entre pushes. El triaje reparte los
+  hallazgos en paralelo, uno por rama (*fan-out*, D115).
+- **IA dentro del sistema:** el triaje no usa un LLM. Pregunta a un **modelo de decisión** (Clef en Ollama,
+  D90), que contesta con una probabilidad, con un umbral medido (D124), un tope de gasto por PR, un
+  presupuesto mensual y trazas en LangSmith. El arreglo sí usa un agente de código (el Claude Agent SDK,
+  D130), uno por hallazgo y con herramientas limitadas; arreglar o no, las comprobaciones, los commits y el
+  push los decide y los hace código determinista.
+- **IA en el proceso:** se construye con la misma vía de la Mood Table (épica, historias, OpenSpec, una tarea
+  por PR), y vigila sus propias PR (*dogfooding*).
+
+Su diseño y su despliegue, junto al del instrumento, en
+[`docs/arquitectura.md`](../../docs/arquitectura.md) §2 y §4.
+
+## A futuro
+
+La intención es **independizarlo** en un proyecto propio, generalizado para cualquier repositorio, cuando
+funcione como se espera aquí. Por eso ya vive aislado del producto
+([`docs/pr-babysitter.md`](../../docs/pr-babysitter.md) §5.2).

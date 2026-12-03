@@ -106,7 +106,7 @@ export const InstrumentStateConfigSchema = Type.Union(
   { default: { type: 'sqlite', path: 'data/instrument-state.db' } },
 );
 
-/** Por defecto, solo local: el panel no tiene contraseña (README §2.5, decisión 13). */
+/** Por defecto, solo local: el panel no tiene contraseña (`docs/arquitectura.md` §5, decisión 13). */
 const ServerSchema = Type.Object(
   {
     host: Type.Optional(Type.String({ minLength: 1, default: '127.0.0.1' })),
@@ -117,7 +117,7 @@ const ServerSchema = Type.Object(
 
 export const ConfigFileSchema = Type.Object(
   {
-    // El pulso del motor: README §2.2 prevé 30-60 fps, y más satura la CPU sin decir por qué.
+    // El pulso del motor: `docs/arquitectura.md` §2 prevé 30-60 fps, y más satura la CPU sin decir por qué.
     fps: Type.Optional(Type.Integer({ minimum: 1, maximum: 60, default: 60 })),
     server: Type.Optional(ServerSchema),
     // Opcional: sin ella, el instrumento no tiene fuente de audio.

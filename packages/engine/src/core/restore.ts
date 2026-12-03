@@ -13,7 +13,7 @@
  * - Los valores de cada efecto se validan con su esquema actual (D104). Los de un efecto que ya no
  *   existe se ignoran.
  * - Las tiras guardadas que el fichero no declara no salen, y el guardado nunca borra sus filas
- *   (README §3): si vuelven, recuperan lo suyo.
+ *   (`docs/modelo-de-datos.md`): si vuelven, recuperan lo suyo.
  */
 import type { StripConfig } from '@moodtable/shared';
 import Value from 'typebox/value';

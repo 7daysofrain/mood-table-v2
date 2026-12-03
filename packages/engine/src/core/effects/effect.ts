@@ -1,5 +1,5 @@
 /**
- * Contrato común de los efectos (README §2.2, decisión 1 del change virtual-strip-breathing): el
+ * Contrato común de los efectos (`docs/arquitectura.md` §2, decisión 1 del change virtual-strip-breathing): el
  * mismo para los de ambiente y los reactivos (patrón *Strategy*). Un efecto no lee el reloj ni
  * guarda nada fuera de su memoria, así que con la misma entrada da siempre el mismo frame.
  */

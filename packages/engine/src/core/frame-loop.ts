@@ -1,5 +1,5 @@
 /**
- * Bucle de frames (specs/frame-loop, README §2.2): en cada pulso calcula el frame de cada tira con
+ * Bucle de frames (specs/frame-loop, `docs/arquitectura.md` §2): en cada pulso calcula el frame de cada tira con
  * su efecto y lo entrega a sus salidas. Es una función pura del instante: no lee el reloj ni
  * programa temporizadores (decisión 7), así que los tests pasan el instante a mano.
  *
@@ -12,7 +12,7 @@
  * uno en cualquier momento (decisión 4 del change strip-effect-switch). Si la fuente sabe en qué
  * punto está, entrega esa posición en cada pulso (decisión 9 del change panel-audio-playback).
  *
- * El plano de tiempo real de cada tira va en un orden fijo (README §2.1; decisión 1 del change
+ * El plano de tiempo real de cada tira va en un orden fijo (`docs/arquitectura.md` §1; decisión 1 del change
  * instrument-intensity, D100): efecto → intensidad → límite de potencia → salidas. El límite va
  * siempre el último, porque protege la fuente (D14), y solo en las tiras que lo tienen: las físicas
  * (decisión 6 del change power-limit).
@@ -143,7 +143,7 @@ export function createFrameLoop(
     levelOutputs,
     positionOutputs,
   };
-  // Se reutilizan en cada pulso: dentro del bucle no se crean objetos (README §2.2).
+  // Se reutilizan en cada pulso: dentro del bucle no se crean objetos (`docs/arquitectura.md` §2).
   const tick: Tick = { seq: -1, time: 0 };
   const ctx: FrameContext = { time: 0, dt: 0, audio: null };
   let startedAt: number | undefined;

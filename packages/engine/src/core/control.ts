@@ -1,5 +1,5 @@
 /**
- * Búfer de control (README §2.1, *Plano de control*; decisión 1 del change strip-effect-switch): la
+ * Búfer de control (`docs/arquitectura.md` §1, *Plano de control*; decisión 1 del change strip-effect-switch): la
  * frontera entre los mandos y el bucle. Guarda la ranura de efecto de cada tira y los valores de
  * cada efecto de cada tira, también de los no activos, para devolverlos al volver a él (change
  * strip-effect-recall); cualquier mando escribe en él por el puerto `Commands`, y el bucle lee la
@@ -61,7 +61,7 @@ export type SetIntensityResult =
   /** No es un número finito de 0 a 1, y la intensidad no cambia. */
   | 'invalid';
 
-/** Puerto de los mandos (README §2.1): la API HTTP hoy, la F1 y la pantalla táctil después. */
+/** Puerto de los mandos (`docs/arquitectura.md` §1): la API HTTP hoy, la F1 y la pantalla táctil después. */
 export interface Commands {
   setEffect(stripId: string, effect: EffectId): SetEffectResult;
   /** Todos los valores del efecto activo de la tira, que se validan con su esquema. */
@@ -192,7 +192,7 @@ export function createControl({
     Object.hasOwn(initial, strip.id) ? initial[strip.id] : undefined,
   );
   // Los valores de cada efecto de cada tira, en el orden del fichero, también los de los efectos no
-  // activos: los mismos que `strip_effects` (README §3.2). Siempre tiene los del efecto activo. Con
+  // activos: los mismos que `strip_effects` (`docs/modelo-de-datos.md` §2). Siempre tiene los del efecto activo. Con
   // copias: lo que haga después quien dio el estado no cambia lo que pinta la tira.
   const saved = restored.map(
     (each) =>

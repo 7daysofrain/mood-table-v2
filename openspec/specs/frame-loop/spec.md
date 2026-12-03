@@ -13,7 +13,7 @@ En cada pulso, el motor SHALL calcular un frame para **cada** tira declarada, co
 ese número MUST crecer de uno en uno de un pulso al siguiente.
 
 > Traza: caso feliz de `MOO-13` (*ve la tira animarse*). Varias tiras y `seq`: *(asumido)*,
-> `design.md`, decisión 2 (la tira es una entidad desde el principio, README §2.1).
+> `design.md`, decisión 2 (la tira es una entidad desde el principio, `docs/arquitectura.md` §1).
 
 #### Scenario: Un segundo de pulso con una tira
 - **GIVEN** el motor con una tira declarada a 60 fps
@@ -31,7 +31,7 @@ Si un pulso llega tarde, el motor MUST NOT acumular retraso: SHALL saltarse los 
 pasado y calcular el del instante actual. El `seq` del frame que se calcula SHALL corresponder a ese
 instante, así que los pulsos saltados dejan un hueco en la numeración.
 
-> Traza: *(asumido)*, README §2.2 (*si llega tarde, se salta el frame en lugar de acumular retraso*) y
+> Traza: *(asumido)*, `docs/arquitectura.md` §2 (*si llega tarde, se salta el frame en lugar de acumular retraso*) y
 > `design.md`, decisión 7.
 
 #### Scenario: El motor se retrasa tres pulsos (asumido)

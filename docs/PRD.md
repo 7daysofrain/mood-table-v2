@@ -7,7 +7,8 @@
 > quién, qué valor aporta y qué experiencia debe dar. **No** contiene requisitos detallados ni
 > criterios de aceptación en GIVEN/WHEN/THEN: esos viven en el **backlog** y en las **specs de
 > OpenSpec**, que parten de aquí (PRD → backlog → spec → código). **No** contiene arquitectura: el
-> diseño está en el `readme.md` (§2-§3). Si el README y este documento discrepan, **manda el PRD**.
+> diseño está en [`arquitectura.md`](arquitectura.md) y [`modelo-de-datos.md`](modelo-de-datos.md). Si
+> el diseño y este documento discrepan, **manda el PRD**.
 
 ---
 

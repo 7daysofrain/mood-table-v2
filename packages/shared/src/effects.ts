@@ -1,5 +1,5 @@
 /**
- * Catálogo de efectos y esquemas de sus parámetros (README §2.3): viven aquí porque los necesitan el
+ * Catálogo de efectos y esquemas de sus parámetros (`docs/arquitectura.md` §3): viven aquí porque los necesitan el
  * fichero de configuración, para validar el efecto de cada tira, el panel, para generar los
  * controles, y la API, para validar. El render de cada efecto está en el motor, en un registro con
  * los mismos ids.

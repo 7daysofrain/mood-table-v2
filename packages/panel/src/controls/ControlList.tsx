@@ -19,7 +19,7 @@ interface ControlListProps {
 }
 
 /**
- * Zona Controles (README §1.3, specs/instrument-control): un control por cada parámetro del efecto
+ * Zona Controles (`docs/panel.md`, specs/instrument-control): un control por cada parámetro del efecto
  * activo, generado de su esquema (decisión 5 del change strip-effect-values). Cada movimiento sale
  * hacia el motor mientras se arrastra, sin esperar a soltar (E1). Un efecto sin parámetros no pinta
  * nada, y la zona queda con su título.

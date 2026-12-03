@@ -12,7 +12,7 @@ navegador.
 El motor SHALL servir el panel en su propia dirección (decisión de `engine-config`), sin ningún otro
 servidor.
 
-> Traza: caso feliz de `MOO-13` (*cuando el maker abre el panel*) y README §2.1 (*el motor sirve el
+> Traza: caso feliz de `MOO-13` (*cuando el maker abre el panel*) y `docs/arquitectura.md` §1 (*el motor sirve el
 > build estático*). `design.md`, decisión 12.
 
 #### Scenario: El maker abre el panel

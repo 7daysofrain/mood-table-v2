@@ -13,7 +13,7 @@ interface EffectListProps {
 }
 
 /**
- * Zona Efectos (README §1.3, specs/instrument-control): los efectos del catálogo para la tira
+ * Zona Efectos (`docs/panel.md`, specs/instrument-control): los efectos del catálogo para la tira
  * seleccionada, etiquetados como reactivos o de ambiente, con el activo marcado. Se tocan como los
  * pads de una controladora (decisión 7 del change strip-effect-switch): el efecto se elige al pulsar,
  * no al soltar, y sin indicadores de espera; el activo es el que dice el motor, no el pulsado.

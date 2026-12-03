@@ -1,5 +1,5 @@
 /**
- * Tests de contrato del puerto `StateStore` (README §3, *cómo se prueba la persistencia*): el mismo
+ * Tests de contrato del puerto `StateStore` (`docs/modelo-de-datos.md`, *cómo se prueba la persistencia*): el mismo
  * conjunto corre contra cada adaptador, así que el núcleo puede probarse con el de memoria y fiarse
  * de que el de SQLite hace lo mismo.
  *

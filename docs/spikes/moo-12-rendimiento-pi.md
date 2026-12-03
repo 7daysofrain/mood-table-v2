@@ -52,7 +52,7 @@ del corte y también se cuenta. Es un detalle del arnés, no del motor.
 **Lo que se lee en la tabla:**
 - **El coste casi no depende de los LEDs.** De 200 a 600 LEDs sube unos 0,1 ms, y la segunda tira
   añade unos 0,05 ms. Casi todo el tiempo se va en el análisis de audio (unos 0,35 ms, estimado
-  por diferencia: no se midió aparte), que se calcula una vez por frame para todas las tiras. Cuadra con el diseño del README §2.2.
+  por diferencia: no se midió aparte), que se calcula una vez por frame para todas las tiras. Cuadra con el diseño de `docs/arquitectura.md` §2.
 - **El máximo ronda los 7-9 ms en todas las pasadas** (de 6,9 a 9,0 ms), sea cual sea la
   configuración. Eso apunta a pausas puntuales y no al trabajo de cada frame. *Hipótesis, no medida:*
   el recolector de basura de Node o la compilación de V8; el arnés solo guarda las cifras agregadas, no
@@ -125,7 +125,7 @@ pasadas.
   la API ni la persistencia. El margen que queda (unos 16 ms de 16,6 a 60 fps) es para eso.
 - **No se mide Adalight ni la latencia del sonido a la luz (E2):** quedan para H3 (A2).
 - **No se comprueba la captura de la tarjeta de sonido:** el audio es sintético. Va con MOO-15.
-- **La FFT es `fft.js`:** con este resultado queda validada para MOO-14 (README §2.2 dejaba la elección
+- **La FFT es `fft.js`:** con este resultado queda validada para MOO-14 (`docs/arquitectura.md` §2 dejaba la elección
   al spike). No hace falta una implementación propia.
 
 ## Tiempo invertido frente al *timebox*

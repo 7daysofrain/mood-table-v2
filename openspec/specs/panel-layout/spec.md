@@ -9,7 +9,7 @@ pantalla, para que cada historia rellene su zona sin redefinir la página.
 
 ### Requirement: El panel tiene las seis zonas
 Al abrir el panel, la página SHALL mostrar seis zonas: **cabecera**, **visor**, **tiras**,
-**efectos**, **controles** e **intensidad** (README §1.3). Cada zona MUST existir aunque todavía no
+**efectos**, **controles** e **intensidad** (`docs/panel.md`). Cada zona MUST existir aunque todavía no
 tenga contenido.
 
 > Traza: `MOO-29` («las zonas del wireframe, vacías: cabecera, visor, tiras, efectos y controles»).

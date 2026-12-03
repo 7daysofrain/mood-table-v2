@@ -12,7 +12,7 @@ interface StripListProps {
 }
 
 /**
- * Zona Tiras (README §1.3, specs/instrument-control): las tiras declaradas, en solo lectura, con su
+ * Zona Tiras (`docs/panel.md`, specs/instrument-control): las tiras declaradas, en solo lectura, con su
  * nombre, su nº de LEDs, su salida y, si es física, su puerto serie. Es un grupo de radios: se
  * selecciona una sola, también con las flechas del teclado, y el resto del panel actúa sobre ella.
  */

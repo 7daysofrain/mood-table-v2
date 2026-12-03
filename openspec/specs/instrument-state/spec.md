@@ -99,7 +99,7 @@ Una tira se reconoce por su `id`. Al arrancar, una tira declarada sin estado gua
 como la primera vez, y una con estado, con él, aunque cambien su nombre, su nº de LEDs o su salida.
 El estado de una tira que ya no se declara MUST conservarse por si vuelve.
 
-> Traza: esquema del escenario *El maker cambia las tiras del fichero…* de `MOO-25` y README §3.
+> Traza: esquema del escenario *El maker cambia las tiras del fichero…* de `MOO-25` y `docs/modelo-de-datos.md`.
 > Dos de sus ejemplos son *(asumido)* en la historia.
 
 #### Scenario: El maker añade una tira nueva
@@ -132,7 +132,7 @@ Con estado guardado, una tira SHALL arrancar con el efecto que tenía, no con el
 fichero. Si ese efecto necesita fuente de audio y el fichero ya no la declara, MUST arrancar con el
 efecto del fichero, conservar los valores guardados de todos sus efectos y decirlo en el log.
 
-> Traza: criterio *Lo que dejó el DJ manda sobre el efecto del fichero* de `MOO-25` y README §3. La
+> Traza: criterio *Lo que dejó el DJ manda sobre el efecto del fichero* de `MOO-25` y `docs/modelo-de-datos.md`. La
 > excepción sin fuente de audio es *(asumido)*: decisión al explorar (`design.md`, decisión 6).
 
 #### Scenario: Lo que dejó el DJ manda sobre el efecto del fichero
