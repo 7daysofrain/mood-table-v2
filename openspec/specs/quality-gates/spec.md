@@ -17,7 +17,7 @@ SHALL disparar en GitHub Actions el lint (con la
 regla de fronteras), la comprobación de tipos estricta de los tres paquetes, los tests unitarios y de
 integración y los E2E. Si cualquiera falla, la comprobación de la PR MUST quedar en rojo.
 
-> Traza: `MOO-28` («CI en GitHub Actions en cada PR: lint, tipos, tests…», README §2.4); ramas de
+> Traza: `MOO-28` («CI en GitHub Actions en cada PR: lint, tipos, tests…», `docs/arquitectura.md` §4); ramas de
 > integración según `linear.md` §7. E2E: `MOO-49` («Job de E2E en la CI»).
 
 #### Scenario: Una PR introduce un error de tipos
@@ -64,7 +64,7 @@ ejecutarse con un único runner desde la raíz, que MUST generar un único infor
 cuatro paquetes. Los adaptadores de hardware y las raíces de composición MUST quedar fuera del cálculo
 de cobertura. Los E2E MUST ejecutarse aparte y no entrar en el informe de cobertura.
 
-> Traza: `MOO-28` («Vitest como único runner, con cobertura», README §2.6 «un único informe de
+> Traza: `MOO-28` («Vitest como único runner, con cobertura», `docs/arquitectura.md` §6 «un único informe de
 > cobertura» y exclusiones). E2E fuera del informe: `MOO-49` («Decidir si los E2E cuentan o no en la
 > cobertura de SonarQube»), decidido por el usuario el 15-oct (`design.md`, decisión 4). El cuarto
 > paquete, `pr-babysitter`: `MOO-73`, DoD (*quality gate de SonarQube en verde*), `design.md` de
@@ -92,7 +92,7 @@ Cada PR a una rama de integración SHALL analizarse en SonarQube Cloud con el in
 los tests, tomando como código nuevo lo que la PR añade respecto a su rama destino. Si no supera el *quality gate* (que exige ≥ 80 % de cobertura en código nuevo), la
 comprobación de la PR MUST quedar en rojo.
 
-> Traza: `MOO-28` («análisis de SonarQube Cloud con su *quality gate*»); umbral de README §2.6.
+> Traza: `MOO-28` («análisis de SonarQube Cloud con su *quality gate*»); umbral de `docs/arquitectura.md` §6.
 > PR de una tarea contra `main`: `MOO-42` («PR limpia contra main»).
 
 #### Scenario: Código nuevo con cobertura insuficiente
@@ -117,7 +117,7 @@ Cada rama de integración MUST exigir que las comprobaciones de lint, tipos, tes
 e incidencias nuevas de SonarQube estén en verde para integrar una PR. La de incidencias nuevas cuenta
 como superada cuando no se ejecuta, porque la PR no va contra `main`.
 
-> Traza: README §2.4 («si algo falla o no se supera el *quality gate*, el PR no se integra»),
+> Traza: `docs/arquitectura.md` §4 («si algo falla o no se supera el *quality gate*, el PR no se integra»),
 > referenciado por `MOO-28`; incidencias nuevas, `MOO-42` («la PR no se puede integrar»); E2E,
 > `MOO-49` («una PR con el E2E en rojo no se puede integrar»); ramas de integración según
 > `linear.md` §7.
@@ -250,7 +250,7 @@ El repositorio SHALL tener Dependabot activo para las dependencias de npm y las 
 Actions, de modo que abra PRs de actualización contra `main` (la rama por defecto) que pasen por las
 mismas comprobaciones que cualquier otra PR.
 
-> Traza: `MOO-28` («Dependabot activado», README §2.5). GitHub solo lee la configuración de
+> Traza: `MOO-28` («Dependabot activado», `docs/arquitectura.md` §5). GitHub solo lee la configuración de
 > Dependabot en la rama por defecto: se activa cuando la entrega que la contiene llega a `main`.
 
 #### Scenario: Una dependencia queda desactualizada

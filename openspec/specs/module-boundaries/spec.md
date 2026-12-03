@@ -13,7 +13,7 @@ El lint del repositorio MUST fallar cuando un fichero del núcleo de `engine` im
 indirectamente por ruta relativa o alias, un módulo de la carpeta de adaptadores de `engine`. El
 mensaje de error MUST identificar el fichero que importa y la frontera que incumple.
 
-> Traza: `MOO-28` («el núcleo no importa de los adaptadores», README §2.3).
+> Traza: `MOO-28` («el núcleo no importa de los adaptadores», `docs/arquitectura.md` §3).
 
 #### Scenario: Un fichero del núcleo importa un adaptador
 - **GIVEN** un fichero dentro del núcleo de `engine` que importa un módulo de los adaptadores de `engine`
@@ -30,7 +30,7 @@ mensaje de error MUST identificar el fichero que importa y la frontera que incum
 La raíz de composición de `engine` SHALL poder importar tanto del núcleo como de los adaptadores sin
 que el lint informe errores de fronteras.
 
-> Traza: README §2.3 («solo la raíz de composición conoce a la vez el núcleo y los adaptadores»),
+> Traza: `docs/arquitectura.md` §3 («solo la raíz de composición conoce a la vez el núcleo y los adaptadores»),
 > referenciado por `MOO-28`.
 
 #### Scenario: La raíz de composición monta núcleo y adaptadores
@@ -43,7 +43,7 @@ El lint MUST fallar cuando un fichero de `panel` importe código de `engine`, ya
 paquete o por ruta relativa que salga de `packages/panel`. Importar de `shared` y de dependencias
 externas declaradas MUST estar permitido.
 
-> Traza: `MOO-28` («el panel solo importa de `shared`», README §2.3).
+> Traza: `MOO-28` («el panel solo importa de `shared`», `docs/arquitectura.md` §3).
 
 #### Scenario: El panel importa del motor
 - **GIVEN** un fichero de `panel` que importa un módulo de `engine`
@@ -65,7 +65,7 @@ externas declaradas MUST estar permitido.
 El lint MUST fallar cuando un fichero de `shared` importe código de `engine` o de `panel`, para que
 lo que el panel obtiene de `shared` no arrastre lógica del motor ni del navegador.
 
-> Traza: *(asumido)*. Se deduce de README §2.3 (el panel solo puede usar lo que exporta `shared`),
+> Traza: *(asumido)*. Se deduce de `docs/arquitectura.md` §3 (el panel solo puede usar lo que exporta `shared`),
 > pero `MOO-28` no lo enuncia.
 
 #### Scenario: shared importa del motor (asumido)

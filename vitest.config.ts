@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitest/config';
 
 /**
- * Un único runner para todo el repositorio (README §2.6): cada paquete es un proyecto de Vitest y
+ * Un único runner para todo el repositorio (`docs/arquitectura.md` §6): cada paquete es un proyecto de Vitest y
  * la cobertura sale en un único `coverage/lcov.info`, el que lee SonarQube.
  */
 export default defineConfig({
@@ -30,7 +30,7 @@ export default defineConfig({
         'packages/pr-babysitter/src/studio.ts',
         // Entrada del hook validate-ac: lee stdin y sale con su código; la lógica está en su módulo.
         '.claude/hooks/validate-ac.ts',
-        // E/S real de los adaptadores de hardware: se prueba a mano (README §2.6).
+        // E/S real de los adaptadores de hardware: se prueba a mano (`docs/arquitectura.md` §6).
         '**/*.hardware.ts',
         // El worker que escribe el estado: solo conecta mensajes; su lógica está en el adaptador (D105).
         'packages/engine/src/adapters/sqlite-writer.worker.ts',

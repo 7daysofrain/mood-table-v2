@@ -7,7 +7,7 @@
 import { Anchor, AspectRatio, Button, Group, Modal, Stack, Text } from '@mantine/core';
 import { useState } from 'react';
 
-/** El dominio de la demo pública (README §2.4). */
+/** El dominio de la demo pública (`docs/arquitectura.md` §4). */
 export const DEMO_HOSTNAME = 'moodtable.josebaalonso.tech';
 
 /** La clave con la que el navegador recuerda que ya se ha cerrado el aviso. */
@@ -16,7 +16,7 @@ export const DEMO_NOTICE_SEEN_KEY = 'moodtable.demoNoticeSeen';
 const README_URL = 'https://github.com/7daysofrain/mood-table-v2#readme';
 
 /**
- * El vídeo de la mesa (README §1.3), incrustado desde `youtube-nocookie.com`: YouTube no deja cookies hasta
+ * El vídeo de la mesa (`docs/panel.md`), incrustado desde `youtube-nocookie.com`: YouTube no deja cookies hasta
  * que se reproduce, y no arranca solo.
  */
 export const TABLE_VIDEO_EMBED_URL = 'https://www.youtube-nocookie.com/embed/SKcjWI1v5Rw?rel=0';

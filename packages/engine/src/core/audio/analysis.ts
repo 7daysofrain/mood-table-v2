@@ -1,5 +1,5 @@
 /**
- * Análisis del audio (README §2.2, decisiones 1, 2, 4 y 11 del change virtual-strip-audio-file): el
+ * Análisis del audio (`docs/arquitectura.md` §2, decisiones 1, 2, 4 y 11 del change virtual-strip-audio-file): el
  * de la v1 portado (dancyPi, `naztronaut/dancyPi-audio-reactive-led`, commit `0906e77`:
  * `microphone_update` de `python/visualization.py`, `python/dsp.py`, `python/melbank.py` y
  * `python/config.py`). Se calcula una vez por pulso y lo comparten todas las tiras.

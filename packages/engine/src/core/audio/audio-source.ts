@@ -1,5 +1,5 @@
 /**
- * Puerto de la fuente de audio (README §2.1, decisión 3 del change virtual-strip-audio-file): es
+ * Puerto de la fuente de audio (`docs/arquitectura.md` §1, decisión 3 del change virtual-strip-audio-file): es
  * *pull*, el ritmo lo marca el motor. En cada pulso, el bucle pide la ventana de audio que acaba en
  * el instante del pulso, y la fuente la escribe. Un fichero la saca de sus muestras en bucle; la
  * tarjeta de sonido (`MOO-15`), de su búfer circular, sin mirar el instante.

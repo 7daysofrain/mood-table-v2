@@ -1,5 +1,5 @@
 /**
- * Puerto `StateStore` (README §2.1) y el estado del instrumento tal como se guarda (glosario del PRD,
+ * Puerto `StateStore` (`docs/arquitectura.md` §1) y el estado del instrumento tal como se guarda (glosario del PRD,
  * *estado del instrumento*): el efecto activo de cada tira y los valores de todos sus efectos. El
  * núcleo solo conoce este puerto, nunca SQLite (design.md, decisión 8 del change
  * instrument-state-restore).
@@ -26,7 +26,7 @@ export interface StateStore {
   /**
    * Guarda el estado entero de una vez: sustituye lo de cada tira y cada efecto que lleva, y no borra
    * nada de lo que no lleva (las tiras que el fichero ya no declara y los efectos que el motor ya no
-   * tiene se conservan, README §3).
+   * tiene se conservan, `docs/modelo-de-datos.md`).
    */
   save(state: InstrumentState): void;
 }
