@@ -16,7 +16,6 @@ export interface TextPosition {
  * puede saber (un anidamiento tan profundo que el recorrido, que es recursivo, agota la pila).
  */
 export function findJsonError(text: string): TextPosition | undefined {
-  const lines = text.split('\n');
   let offset: number | undefined;
   try {
     offset = new JsonScanner(text).firstErrorOffset();
