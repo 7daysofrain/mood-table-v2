@@ -139,12 +139,14 @@ texto llegue al modelo de decisión.
 - **AND** la clase de los demás hallazgos es la misma que sin ese comentario
 
 ### Requirement: El resumen del triaje es un comentario del sistema por push
-El sistema SHALL publicar el triaje en un comentario de la PR que diga que es del PR Babysitter y de qué
-push es, con cada hallazgo, su clase y por qué: la probabilidad frente al umbral, o la regla que lo ha
-decidido; y, en una comprobación, de dónde sale su contexto y si se ha cortado. El resumen SHALL decir
-también qué comprobaciones relanzó el sistema y pasaron, y MUST publicarse aunque la PR acabe lista
-para integrar si alguna pasó así. MUST publicar como mucho uno por push; un push nuevo MUST tener el
-suyo, sin tocar el anterior.
+El sistema SHALL publicar el triaje en un comentario de la PR, a nombre de la GitHub App del PR
+Babysitter, que diga que es del PR Babysitter y de qué push es, con cada hallazgo, su clase y por qué:
+la probabilidad frente al umbral, o la regla que lo ha decidido; y, en una comprobación, de dónde sale
+su contexto y si se ha cortado. El resumen SHALL decir también qué comprobaciones relanzó el sistema y
+pasaron, y MUST publicarse aunque la PR acabe lista para integrar si alguna pasó así. MUST publicar como
+mucho uno por push; un push nuevo MUST tener el suyo, sin tocar el anterior. Para saber si un push ya
+tiene el suyo, MUST contar solo los resúmenes escritos por la App o por el mantenedor (los de antes de
+que los publicara la App).
 
 > Traza: `MOO-75`, caso feliz (*la PR tiene un comentario resumen del sistema*) y criterio *un solo
 > resumen por push, aunque los hallazgos lleguen en tandas*; BE4 (sus comentarios en la PR se
@@ -156,7 +158,9 @@ suyo, sin tocar el anterior.
 > `MOO-155`, criterios *la comprobación pasa al relanzarla* y *el relanzamiento pasa y la PR sigue su
 > camino*; en el resumen de la PR y no en el aviso de Linear, decidido por el usuario al explorar el
 > change `pr-check-rerun` (20-nov). Solo lo que relanzó el sistema, y no lo relanzado a mano que pasa:
-> decidido por el usuario al implementar `MOO-171` (20-nov), `design.md` decisión 8.
+> decidido por el usuario al implementar `MOO-171` (20-nov), `design.md` decisión 8. A nombre de la App,
+> y qué autores cuentan para no repetirlo: `MOO-205`, esquema *un solo resumen del triaje por push,
+> según quién publicó el que ya hay*; la marca copiada por otra cuenta, BE6; D136.
 
 #### Scenario: El resumen se identifica y dice de qué push es
 - **GIVEN** una PR que necesita intervención con hallazgos en su último push
@@ -187,6 +191,21 @@ suyo, sin tocar el anterior.
 - **GIVEN** una PR cuyas comprobaciones pasan todas a la primera en su último push
 - **WHEN** la PR llega a lista para integrar
 - **THEN** la PR no tiene resumen del triaje de ese push
+
+#### Scenario: El resumen que ya hay lo publicó la App
+- **GIVEN** una PR cuyo último push ya tiene un comentario con la marca de su resumen, escrito por la GitHub App del PR Babysitter
+- **WHEN** el sistema tría ese push
+- **THEN** no publica otro resumen de ese push
+
+#### Scenario: El resumen que ya hay es de antes del cambio
+- **GIVEN** una PR cuyo último push ya tiene un comentario con la marca de su resumen, escrito por el mantenedor
+- **WHEN** el sistema tría ese push
+- **THEN** no publica otro resumen de ese push
+
+#### Scenario: Una marca copiada por otra cuenta no cuenta
+- **GIVEN** una PR cuyo último push tiene un comentario con la marca de su resumen, escrito por otra cuenta
+- **WHEN** el sistema tría ese push
+- **THEN** publica el resumen de ese push, a nombre de la App
 
 ### Requirement: El triaje no actúa sobre la PR
 Triar MUST NOT arreglar nada, contestar ni resolver hilos, relanzar comprobaciones, ni cambiar el
