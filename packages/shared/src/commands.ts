@@ -7,7 +7,7 @@ import Type, { type Static } from 'typebox';
 
 import { EFFECT_CATALOG, type EffectId, EffectIdSchema, type EffectValues } from './effects.ts';
 
-/** Un cuerpo con campos de más es un error de quien llama, no algo que ignorar. */
+/** Un cuerpo con campos de más es un error de quien llama, no algo que ignorar en silencio. */
 const CLOSED = { additionalProperties: false } as const;
 
 /** El cuerpo de `PUT /api/strips/{stripId}/effect`: el id del efecto, uno del catálogo. */
