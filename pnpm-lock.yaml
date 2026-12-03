@@ -195,8 +195,8 @@ catalogs:
       specifier: 0.1.0
       version: 0.1.0
     '@linear/sdk':
-      specifier: 99.0.0
-      version: 99.0.0
+      specifier: 104.0.0
+      version: 104.0.0
     '@mantine/core':
       specifier: 9.8.3
       version: 9.8.3
@@ -455,7 +455,7 @@ importers:
         version: 0.1.0(@langchain/core@1.5.1(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(ws@8.22.0))
       '@linear/sdk':
         specifier: 'catalog:'
-        version: 99.0.0(graphql@17.0.2)
+        version: 104.0.0(graphql@17.0.2)
       octokit:
         specifier: 'catalog:'
         version: 5.0.5
@@ -1345,8 +1345,8 @@ packages:
       langchain:
         optional: true
 
-  '@linear/sdk@99.0.0':
-    resolution: {integrity: sha512-VPzig11GUM9Ttz+UlQToUsOFdLfMpaOVaL/KGSOIdi+o1/yno3VXQrShkHXBxXLQd6Cl/N/eSclD9sZSq19crg==}
+  '@linear/sdk@104.0.0':
+    resolution: {integrity: sha512-bURWmSxlQ+YusG0yx5nhRueOqES3JUgMuk1vnM4PzMzPOhHxFiWlkh/pHh0u1DUjtWe2Bvj9DZ0JIh5BeKQkNQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
 
   '@lukeed/ms@2.0.2':
@@ -5791,7 +5791,7 @@ snapshots:
       '@langchain/core': 1.5.1(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(ws@8.22.0)
       zod: 4.6.7
 
-  '@linear/sdk@99.0.0(graphql@17.0.2)':
+  '@linear/sdk@104.0.0(graphql@17.0.2)':
     dependencies:
       '@graphql-typed-document-node/core': 3.2.0(graphql@17.0.2)
     transitivePeerDependencies:
