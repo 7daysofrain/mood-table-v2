@@ -83,7 +83,7 @@
   - `prompts.md`, con este change.
 
   Verificar: los enlaces llevan a su sitio; `pnpm lint` en verde.
-- [ ] 1.12 Prueba a mano (el escenario de que la App no puede integrar, el de la identidad de cada
+- [x] 1.12 Prueba a mano (el escenario de que la App no puede integrar, el de la identidad de cada
   escritura y el del rechazo del relanzamiento):
   - **Antes:** dar a la App *Actions* en escritura y aceptarlo en la instalación; añadir
     `GITHUB_APP_CLIENT_ID` al `.env`; reconstruir el contenedor desde la rama.
@@ -95,6 +95,11 @@
   - **Rechazo del relanzamiento:** quitar a la App *Actions* en escritura y repetir con un push nuevo;
     el aviso final dice «necesita intervención» porque no ha podido relanzar, y no hay ningún
     relanzamiento a nombre del mantenedor. Volver a dar el permiso.
+    **No se hizo** (decisión del mantenedor, 3-dic): los tests unitarios ya lo cubren. El
+    relanzamiento solo conoce el cliente de la App (`main.ts`), así que no hay camino al PAT; un 4xx
+    que no es el límite de la API, y en la App también el 401, da `GitHubRequestRejectedError`; y el
+    aviso tras un relanzamiento rechazado ya existía y tiene su test. La prueba solo añadía ver qué
+    código da GitHub sin el permiso (un 403, previsiblemente), a cambio de quitar y devolver el permiso.
   - **Trazas:** en LangSmith, el hilo de cada PR de prueba (README §2.4); anotar el camino de nodos y
     la foto que decidió cada paso.
   - Cerrar las PR de prueba sin integrar y borrar sus ramas; reconstruir el contenedor desde `main`
