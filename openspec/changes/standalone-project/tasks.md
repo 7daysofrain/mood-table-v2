@@ -42,7 +42,7 @@
 
   Verificar: `grep -n -i -E "máster|entrega del" docs/instructions/workflow.md` no encuentra nada; los
   enlaces de la tabla llevan a ficheros que existen.
-- [ ] 1.6 `docs/instructions/linear.md` §7: fuera «Rama de entrega como foto»; el *ruleset* «ramas de
+- [x] 1.6 `docs/instructions/linear.md` §7: fuera «Rama de entrega como foto»; el *ruleset* «ramas de
   integración» cubre solo `main` (como está en GitHub); los *linkbacks* dan «trazabilidad pública», sin
   «para la evaluación» (`design.md` decisión 1).
 
