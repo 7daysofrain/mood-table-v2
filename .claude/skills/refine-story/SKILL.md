@@ -91,7 +91,8 @@ Spanish**, using the glossary of the epic's source document.
 
 8. **Technical context.** Put it at the end of the description, because it is for the implementing
    agent, not for the product reading. Include:
-   - the `readme.md` sections that apply (e.g. §2.1 architecture, §2.2 components, §3 data model);
+   - the design documents in `docs/` that apply, with their section (e.g. `docs/arquitectura.md` §2
+     components, `docs/modelo-de-datos.md`, `docs/api.md`);
    - the placeholder `OpenSpec change: openspec/changes/<id> (pendiente)`.
 
    If the story came from a capture, `/create-story` left the capture's text in a **Contexto**

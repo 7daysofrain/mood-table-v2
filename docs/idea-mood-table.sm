@@ -21,6 +21,12 @@ annotations:
     - analyzer: reference-broken
       note: Texto, no una invocación ($/mes, /c…)
       value: /mes
+    - analyzer: reference-broken
+      note: 'Registro histórico: se cita tal como se escribió, no es un enlace'
+      value: docs/prompts.md
+    - analyzer: reference-broken
+      note: 'Registro histórico: se cita tal como se escribió, no es un enlace'
+      value: docs/docs/instructions/course.md
 identity:
   bodyHash: f7f212d7427edc8e2299ed9212ff8872de30a09d264888ca53404dd75c2fa7f5
   frontmatterHash: ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356

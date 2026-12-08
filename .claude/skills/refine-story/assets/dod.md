@@ -14,7 +14,7 @@ Común a todos los tipos: **PR con revisión humana** y **`Fixes MOO-n`** con el
 - [ ] Tests que cubren todos los escenarios (GIVEN/WHEN/THEN) de la historia
 - [ ] Lint, tipos, E2E y quality gate de SonarQube en verde
 - [ ] Glosario del documento fuente actualizado si aparece un término nuevo
-- [ ] README actualizado si cambia el diseño, la instalación o la API (OpenAPI)
+- [ ] Documentos de diseño de `docs/` actualizados si cambia el diseño, la instalación o la API (OpenAPI)
 
 ## Bug
 

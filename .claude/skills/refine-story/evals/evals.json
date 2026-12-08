@@ -20,7 +20,7 @@
         "La sección '## Definition of Done (Feature)' es, carácter a carácter, el bloque Feature de .claude/skills/refine-story/assets/dod.md",
         "Las secciones de la descripción van en este orden: Historia · Criterios de aceptación · Non-goals · Definition of Done · Contexto técnico",
         "El texto de la sección Historia es idéntico al del fixture MOO-22; los non-goals originales siguen todos, y solo se añaden los que vengan de notas fuera de criterio",
-        "El contexto técnico cita secciones de readme.md y termina con el marcador 'OpenSpec change: openspec/changes/<id> (pendiente)' o equivalente",
+        "El contexto técnico cita documentos de diseño de docs/ y termina con el marcador 'OpenSpec change: openspec/changes/<id> (pendiente)' o equivalente",
         "Antes de la respuesta 5 se muestra el INVEST con una línea por criterio (Independent, Negotiable, Valuable, Estimable, Small, Testable) y un ✅/⚠️/❌ con su motivo",
         "linear-writes.json tiene primero la actualización de la historia (id MOO-22, state Backlog, sin estimate) y después las creaciones de tareas",
         "Cada tarea creada tiene parentId MOO-22, exactamente una etiqueta de área y ninguna de tipo, state Backlog y sin estimate",
