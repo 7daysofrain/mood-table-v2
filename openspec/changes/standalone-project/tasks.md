@@ -87,7 +87,7 @@
   guarda la estimación de `MOO-14`; quedan `evals.json` y las ejecuciones de `workspace/`.
 
   Verificar: `grep -n "readme" .claude/evals/README.md` no encuentra nada.
-- [ ] 1.13 Se borran `docs/instructions/course.md`, `prompts.md` y `prompts.sm`.
+- [x] 1.13 Se borran `docs/instructions/course.md`, `prompts.md` y `prompts.sm`.
 
   Verificar: `git grep -n -E "course\.md|prompts\.(md|sm)" -- . ':!openspec/changes/archive' ':!docs/spikes'
   ':!docs/idea-mood-table.md'` solo encuentra este change y el fixture `pull-88.json`.
