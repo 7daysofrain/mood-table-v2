@@ -91,7 +91,7 @@
 
   Verificar: `git grep -n -E "course\.md|prompts\.(md|sm)" -- . ':!openspec/changes/archive' ':!docs/spikes'
   ':!docs/idea-mood-table.md'` solo encuentra este change y el fixture `pull-88.json`.
-- [ ] 1.14 skill-map al día: `pnpm exec sm check` sin errores; cada hallazgo nuevo se corrige o se
+- [x] 1.14 skill-map al día: `pnpm exec sm check` sin errores; cada hallazgo nuevo se corrige o se
   descarta con su motivo (`--full`), y los `.sm` que cambien van en este commit. Si no cambia ninguno,
   no hay commit.
 

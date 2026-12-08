@@ -75,8 +75,8 @@ Spanish**, using the glossary of the epic's source document.
      (Q#/BQ#) resolved, with the date and a link to the spike document. A new Q# for each question
      closed without an answer. Never delete or renumber an existing one: strike it and point to what
      replaces it.
-   - **The design documents in `docs/`** (`arquitectura.md`, `modelo-de-datos.md`, `api.md`,
-     `panel.md`, `instalacion.md`), only if the verdict changes the system's design (they hold design, not
+   - **The design documents** (`docs/arquitectura.md`, `docs/modelo-de-datos.md`, `docs/api.md`,
+     `docs/panel.md`, `docs/instalacion.md`), only if the verdict changes the system's design (they hold design, not
      results).
 
 6. **Remove the prototype and link it.**
