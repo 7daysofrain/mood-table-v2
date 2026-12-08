@@ -11,7 +11,7 @@
 
 ## 1. MOO-213 · infra
 
-- [ ] 1.1 Las decisiones, en `docs/idea-mood-table.md` §10: D137 (`design.md` decisión 7), con lo
+- [x] 1.1 Las decisiones, en `docs/idea-mood-table.md` §10: D137 (`design.md` decisión 7), con lo
   descartado; D41 tachada en la parte de la rama de entrega, con «Obsoleto (8-dic): ver D137». Ninguna
   se borra ni se renumera.
 
