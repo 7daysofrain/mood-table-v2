@@ -1,6 +1,6 @@
 ---
 name: close-spike
-description: Close a Mood Table spike that is in progress. Writes its verdict (the spike document in docs/spikes/, a new decision in the ficha, the source document's assumptions and open questions, prompts.md), notes the time spent against the timebox, deletes the prototype and links it from the PR, and marks the spike's PR ready for review. Exit of the spike lane that /create-spike opens.
+description: Close a Mood Table spike that is in progress. Writes its verdict (the spike document in docs/spikes/, a new decision in the ficha, the source document's assumptions and open questions), notes the time spent against the timebox, deletes the prototype and links it from the PR, and marks the spike's PR ready for review. Exit of the spike lane that /create-spike opens.
 argument-hint: <spike-id>
 disable-model-invocation: true
 ---
@@ -11,12 +11,11 @@ Exit of the **spike lane** (`docs/instructions/workflow.md` §7): **`/create-spi
 `/close-spike`**. The experiment was free work in the spike's branch, with a draft PR and no gates in
 the way. This skill turns it into something that lasts: **a decision with its why**, written where the
 project keeps decisions, and a PR whose diff is only that verdict. The prototype does not reach `main`:
-it would rot against the real engine, and the evaluated repo would carry dead code. It stays reachable
+it would rot against the real engine, and the repo would carry dead code. It stays reachable
 through the PR.
 
-The verdict is the most valuable part of a spike for the project and for the course (the D# and the
-`prompts.md` entry are material for the AI-usage axis), so this skill is a careful checklist, not a
-formality. **The decision is the user's**: you draft, they decide.
+The verdict is the most valuable part of a spike for the project, so this skill is a careful
+checklist, not a formality. **The decision is the user's**: you draft, they decide.
 
 Input: `$ARGUMENTS` = the spike's ID.
 
@@ -76,9 +75,9 @@ Spanish**, using the glossary of the epic's source document.
      (Q#/BQ#) resolved, with the date and a link to the spike document. A new Q# for each question
      closed without an answer. Never delete or renumber an existing one: strike it and point to what
      replaces it.
-   - **`readme.md`**, only if the verdict changes the system's design (the README holds design, not
+   - **The design documents in `docs/`** (`arquitectura.md`, `modelo-de-datos.md`, `api.md`,
+     `panel.md`, `instalacion.md`), only if the verdict changes the system's design (they hold design, not
      results).
-   - **`prompts.md`**, if the AI took part, in the format of `docs/instructions/course.md` §5.
 
 6. **Remove the prototype and link it.**
    - Take the SHA of the last commit that contains the prototype (`git log -1 --format=%H --
@@ -92,7 +91,7 @@ Spanish**, using the glossary of the epic's source document.
      goes through the normal lane as a capture or a story, with its change and tests; it is not
      rescued from the spike.
    - Check that the PR's diff against `main` is only the verdict (`git diff --stat
-     origin/main...HEAD`): docs, `prompts.md` and maybe the README.
+     origin/main...HEAD`): docs, and maybe the design documents.
 
 7. **Human gate.** Show the user the verdict, the D#, the list of changed files, the time against the
    timebox, the captures to launch and the DoD with each item checked or not, with the reason. A DoD

@@ -54,7 +54,7 @@
 
   Verificar: `grep -n -i -E "máster|entrega|evaluación|prompts|course" docs/pr-babysitter.md` no
   encuentra nada.
-- [ ] 1.8 `/close-spike` (`SKILL.md`, sin evals): la línea 17 sin el curso ni `prompts.md` (`design.md`
+- [x] 1.8 `/close-spike` (`SKILL.md`, sin evals): la línea 17 sin el curso ni `prompts.md` (`design.md`
   decisión 1); el paso 5 cambia «`readme.md`, only if the verdict changes the system's design» por los
   documentos de `docs/` que describen el diseño, y pierde la entrada de `prompts.md`; el paso 6, en el
   diff esperado, igual (docs y los documentos de diseño que cambien).
