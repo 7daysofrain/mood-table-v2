@@ -95,7 +95,7 @@ export const AudioSourceConfigSchema = Type.Union([
 /**
  * Dónde se guarda el estado del instrumento (H5), discriminado por `type` como `audioSource`:
  * `sqlite` en el fichero de `path`, absoluta o relativa a la raíz del repositorio, o `memory`, que no
- * guarda nada (la demo pública y los E2E). Sin el campo, SQLite en `data/`, que git ignora: así la
+ * guarda nada (los E2E). Sin el campo, SQLite en `data/`, que git ignora: así la
  * mesa y el simulador recuerdan sin declarar nada (decisión 7 del change instrument-state-restore).
  */
 export const InstrumentStateConfigSchema = Type.Union(
