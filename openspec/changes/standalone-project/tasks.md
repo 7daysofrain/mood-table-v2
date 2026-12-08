@@ -83,7 +83,7 @@
 
   Verificar: ninguna aserción que pasaba en la línea base falla después; el resultado y el cambio de la
   aserción, en la PR.
-- [ ] 1.12 `.claude/evals/README.md`: el párrafo de la línea 104 deja de decir que `readme.md` §5-§6
+- [x] 1.12 `.claude/evals/README.md`: el párrafo de la línea 104 deja de decir que `readme.md` §5-§6
   guarda la estimación de `MOO-14`; quedan `evals.json` y las ejecuciones de `workspace/`.
 
   Verificar: `grep -n "readme" .claude/evals/README.md` no encuentra nada.
