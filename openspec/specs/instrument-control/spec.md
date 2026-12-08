@@ -224,8 +224,8 @@ esquemas con los que valida cada petición. El repositorio MUST guardar esa mism
 `docs/openapi.yaml`, y los tests MUST fallar si las dos no coinciden.
 
 > Traza: *(asumido)*, `docs/arquitectura.md` §1 (*un solo esquema da el tipo, la validación y el OpenAPI*) y la
-> especificación de la API (`docs/api.md`) que pide la entrega final (`docs/instructions/course.md` §3). `design.md` de
-> `strip-effect-switch`, decisión 6. La ruta de valores: `design.md`, decisión 4.
+> especificación de la API (`docs/api.md`). `design.md` de `strip-effect-switch`, decisión 6. La ruta de
+> valores: `design.md`, decisión 4.
 
 #### Scenario: El OpenAPI describe la ruta del cambio de efecto (asumido)
 - **GIVEN** el motor en marcha
