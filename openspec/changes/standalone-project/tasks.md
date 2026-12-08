@@ -72,7 +72,7 @@
 
   Verificar: ninguna aserción que pasaba en la línea base falla después, «El estimator juega a
   ciegas» incluida; el resultado, en la PR.
-- [ ] 1.11 Subagente `poke-holes` y `/refine-story`: `poke-holes` lee `docs/panel.md` y
+- [x] 1.11 Subagente `poke-holes` y `/refine-story`: `poke-holes` lee `docs/panel.md` y
   `docs/instalacion.md` en vez de `readme.md` §1.3-§1.4, y no lee `docs/arquitectura.md` ni
   `docs/modelo-de-datos.md` (antes §2-§3); su «origin» cita una sección del documento fuente o de esos
   documentos. `/refine-story`: el contexto técnico cita los documentos de `docs/` que aplican

@@ -14,5 +14,5 @@ Scenario: <caso límite aceptado del poke-holes>
 <bloque del tipo copiado tal cual de dod.md>
 
 ## Contexto técnico (para el agente)
-- <secciones del readme.md que aplican>
+- <documentos de diseño de docs/ que aplican, con su sección>
 - OpenSpec change: `openspec/changes/<id>` (pendiente)
