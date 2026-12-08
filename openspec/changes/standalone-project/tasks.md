@@ -66,7 +66,7 @@
   (línea base); después, otra vez, y se comparan (`design.md` decisión 5).
 
   Verificar: ninguna aserción que pasaba en la línea base falla después; el resultado, en la PR.
-- [ ] 1.10 Subagente `estimator` (`.claude/agents/estimator.md`): lee `docs/arquitectura.md` y
+- [x] 1.10 Subagente `estimator` (`.claude/agents/estimator.md`): lee `docs/arquitectura.md` y
   `docs/modelo-de-datos.md` en vez de `readme.md` §2-§3; se cae el aviso de que el resto del README
   guarda estimaciones y `prompts.md` de lo que no lee. Antes y después, las evals de `/estimate-story`.
 
