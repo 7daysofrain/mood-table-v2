@@ -16,7 +16,7 @@
   se borra ni se renumera.
 
   Verificar: D137 cita `MOO-213` y este change; D41 sigue con su número y su texto, tachado.
-- [ ] 1.2 Sin ramas de entrega en la CI ni en `quality-gates`: `feature/entrega-*` fuera de los
+- [x] 1.2 Sin ramas de entrega en la CI ni en `quality-gates`: `feature/entrega-*` fuera de los
   disparadores de `.github/workflows/ci.yml`, y el *Purpose* de `openspec/specs/quality-gates/spec.md`
   editado a mano (`main` es la única rama de integración; `design.md` decisión 3). El requisito lo
   cambia el delta al archivar.
