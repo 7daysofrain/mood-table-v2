@@ -42,16 +42,14 @@ review de que no había podido revisar, pero una PR podía integrarse sin revisi
 | Codex | Solo revisa y comenta; no conduce la PR hasta el final |
 | Un revisor propio | Codex ya revisa; competir con él no aporta |
 
-Se construye por tres razones:
+Se construye por dos razones:
 
-1. **Aprendizaje, el motivo principal.** El máster pide pensar qué agentes necesita el flujo
-   (multiagente, modelo por tarea: `docs/instructions/course.md` §3). Diseñar un sistema así, con estado, pausas y
-   evaluación, es la mejor forma de aprenderlo.
+1. **Aprendizaje, el motivo principal.** Pensar qué agentes necesita el flujo (multiagente, modelo
+   por tarea) y diseñar un sistema así, con estado, pausas y evaluación, es la mejor forma de
+   aprenderlo.
 2. **Ninguna herramienta cubre el flujo completo.** Lo valioso no es arreglar, sino **decidir** qué
    merece la pena, qué no aplica y qué exige criterio humano, con el contexto de este repo
    (OpenSpec, D#, `AGENTS.md`).
-3. **Eje 3 de la evaluación** (uso de la IA en el proceso): un sistema así, medido y documentado,
-   es la pieza más visible del arnés.
 
 ## 2. Usuarios y valor
 
@@ -133,9 +131,6 @@ la *chore* en su tarea de Linear o la actualización de la dependencia. En las d
 
 **Mínimo útil:** BH1. Ya quita al mantenedor el papel de reloj.
 
-La Entrega 3 (11-nov) **no depende** de esta épica (prioridad *should*): lo integrado para entonces se
-cuenta en `prompts.md` y el resto sigue después.
-
 ### 5.2 Visión (fuera de la primera versión)
 
 - Integrar sin el mantenedor en tipos de PR concretos (p. ej. las de archivar un change), cuando
@@ -150,7 +145,6 @@ cuenta en `prompts.md` y el resto sigue después.
 
 - **Integrar PR** en la primera versión (BE2).
 - **PR de otras personas o de forks:** el repo es público (BE6).
-- **PR de entrega** (`main` → `feature/entrega-N-JA`): son una foto de `main`, no hay nada que arreglar.
 - **Revisar código** por su cuenta: lo hace Codex.
 - Webhooks o un *runner* de GitHub propio (repo público); el despliegue gestionado de LangGraph.
 - Ejecutarse en la Raspberry Pi del instrumento.
@@ -176,7 +170,7 @@ cuenta en `prompts.md` y el resto sigue después.
 - No se ejecuta en la Raspberry Pi del instrumento.
 - Modelos de pago por uso (API o Bedrock), no la suscripción.
 - Token de GitHub limitado a este repo y sin permiso de merge.
-- Prioridad *should*: no compite con el producto en la Entrega 3 (11-nov).
+- Prioridad *should*: no compite con el producto.
 
 Las decisiones técnicas (TypeScript, LangGraph.js, contenedor, polling) no son restricciones: van al
 registro de decisiones como D# nuevas, con su porqué. Durante el desarrollo se ejecuta en una

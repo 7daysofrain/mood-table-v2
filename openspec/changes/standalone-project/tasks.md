@@ -48,7 +48,7 @@
 
   Verificar: `grep -n -E "entrega|Typeform|evaluación|course.md" docs/instructions/linear.md` no
   encuentra nada.
-- [ ] 1.7 `docs/pr-babysitter.md`: el motivo 1 (línea 47) sin el máster ni `course.md`; fuera el motivo
+- [x] 1.7 `docs/pr-babysitter.md`: el motivo 1 (línea 47) sin el máster ni `course.md`; fuera el motivo
   «Eje 3 de la evaluación» (línea 53); fuera las líneas de la Entrega 3 (136-137 y 179) y la de las PR
   de entrega (153). Si algo cita los motivos por su número, se ajusta en el mismo commit.
 
