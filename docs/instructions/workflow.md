@@ -1,7 +1,7 @@
 # Workflow · del PRD al código
 
 > **Cuándo leerlo:** antes de crear o modificar épicas, historias, tareas o specs de OpenSpec, y antes
-> de abrir una PR. Sigue la pirámide del Máster AI4Devs (módulo 4): PRD → Epic → Historia → Tarea.
+> de abrir una PR. La pirámide es PRD → Épica → Historia → Tarea.
 
 ## 1. La cadena
 
@@ -55,7 +55,8 @@ Cada dato se escribe en **un solo sitio**; en los demás, se enlaza.
 | **`docs/pr-babysitter.md`** | Qué y por qué de la épica técnica *PR Babysitter* (hace de PRD para ella) | Lo mismo que el PRD |
 | **Linear** | Backlog, jerarquía, prioridad, estimación, estado y los **criterios de aceptación de cada historia (GIVEN/WHEN/THEN)** | El contrato técnico |
 | **OpenSpec** | Contrato técnico de cada cambio: requisitos y escenarios derivados de los criterios de la historia, diseño y tareas de implementación | Prioridad ni estado del backlog |
-| **README** | Diseño del sistema y lo que exige la entrega del máster | Requisitos de producto (si discrepa del PRD, **manda el PRD**) |
+| **Documentos de diseño** ([`arquitectura.md`](../arquitectura.md), [`modelo-de-datos.md`](../modelo-de-datos.md), [`api.md`](../api.md), [`panel.md`](../panel.md), [`instalacion.md`](../instalacion.md)) | Diseño del sistema: arquitectura, modelo de datos, API, panel e instalación | Requisitos de producto (si discrepa del PRD, **manda el PRD**) |
+| **README** | La entrada al repo: qué es, arranque rápido y enlaces a la documentación | Diseño ni requisitos: los enlaza |
 | **Ficha** (`docs/idea-mood-table.md`) | Registro de decisiones con su porqué | Instrucciones de trabajo |
 
 **Documentos fuente.** El PRD y `docs/pr-babysitter.md` son los **documentos fuente** de las épicas:

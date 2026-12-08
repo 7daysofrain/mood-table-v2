@@ -1,0 +1,9 @@
+annotations:
+  issueSuppressions:
+    - analyzer: reference-broken
+      note: 'Registro histórico: se cita tal como se escribió, no es un enlace'
+      value: docs/spikes/docs/instructions/course.md
+identity:
+  bodyHash: 6f540850e3e8b27dd554cd0be715de174706546e432aa55846081b49d778091b
+  frontmatterHash: ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356
+  path: docs/spikes/moo-186-revisiones-ia-skill-map.md

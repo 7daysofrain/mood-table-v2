@@ -6,9 +6,9 @@ name: CI
 
 on:
   pull_request:
-    branches: [main, 'feature/entrega-*']
+    branches: [main]
   push:
-    branches: [main, 'feature/entrega-*']
+    branches: [main]
 
 permissions:
   contents: read

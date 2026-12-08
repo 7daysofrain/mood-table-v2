@@ -2,7 +2,7 @@
 
 **Mood Table**: a light instrument for a DJ table. A TypeScript engine without a browser paints N LED
 strips (physical over Adalight serial, virtual over WebSocket) with audio-reactive or ambient effects,
-controlled live from a web panel it serves. Final project of the AI4Devs master (LIDR) by Joseba Alonso.
+controlled live from a web panel it serves.
 Repo: `github.com/7daysofrain/mood-table-v2` (public).
 
 Read before working on product or design questions: [`docs/PRD.md`](docs/PRD.md) (source of truth for
@@ -43,14 +43,9 @@ Code conventions the tooling enforces or relies on:
 
 ## Working rules (non-negotiable)
 
-1. **Near-production product, not a PoC.** Complete before extensive: one closed, excellent flow beats
-   broad coverage. Quality may take longer than the course's ~30 h estimate.
-2. **Aim for the grade.** The three evaluation axes (idea and architecture, code quality, use of AI
-   across the process) drive decisions. Check every delivery against all its criteria before calling
-   it done.
-3. **Learning over speed.** The user takes part in ideation, creation and direction. Propose, but **do
+1. **Learning over speed.** The user takes part in ideation, creation and direction. Propose, but **do
    not take the initiative without asking first**. Always explain the *why*.
-4. **Critical thinking.** Do not agree by default. When a decision has grey areas or risks, **stop and
+2. **Critical thinking.** Do not agree by default. When a decision has grey areas or risks, **stop and
    say so**, with reasoning and alternatives.
 
 ## Instructions index (`docs/instructions/`)
@@ -62,7 +57,6 @@ Read a file **when its "When" column applies**, not all of them up front.
 | [`workflow.md`](docs/instructions/workflow.md) | PRD → epic → story → task → OpenSpec → PR chain; task = PR, step = commit; source of truth for each thing; the spike lane | Before creating or touching epics, stories, tasks, spikes or specs, and before opening a PR |
 | [`linear.md`](docs/instructions/linear.md) | Linear conventions: single project, epic = parent issue, states, labels, estimation, branches and the PR base branch, MCP permissions | Before creating or editing anything in Linear, before creating a branch, and before opening a PR |
 | [`viewer-protocol.md`](docs/instructions/viewer-protocol.md) | Byte-level format of the WebSocket messages from the engine to the panel (frames of each strip, audio source and level, audio file position) | Before touching the viewer output, the panel's connection or `packages/shared/src/viewer-protocol.ts` |
-| [`course.md`](docs/instructions/course.md) | Master's requirements: scope, evaluation axes, deliveries and their mechanics, methodology, `prompts.md` format | When preparing or checking a delivery, deciding scope, or recording prompts |
 
 Thresholds to turn into numbers in the engine spec: [`docs/umbrales-para-specs.md`](docs/umbrales-para-specs.md).
 
@@ -89,13 +83,11 @@ Thresholds to turn into numbers in the engine spec: [`docs/umbrales-para-specs.m
 ## Tools
 
 - **Cowork:** ideation, research, decisions, critical review and writing documents. Drafts go to
-  `docs/borradores/` (git-ignored) and move to the README once validated.
+  `docs/borradores/` (git-ignored) and move to `docs/` once validated.
 - **Claude Code:** everything that touches the repo *as a repo*: branches, commits, PRs, running code and
   tests, OpenSpec commands, and all implementation work.
 - **Never run git from Cowork:** its bridge cannot delete files and leaves an orphan `.git/index.lock`
   (fix: `rm .git/index.lock`).
-- **Record AI usage as you go:** when a README section or a harness milestone closes, add it to
-  `prompts.md` (format in `course.md` §5). It is a third of the grade.
 
 ## Don't
 
@@ -111,7 +103,5 @@ Not in this file: it is loaded in every session and would go stale.
 
 - **Status, order and blockers:** Linear, project *Mood Table* (priority and *blocks* relations). Read
   it through the Linear MCP before choosing what to work on.
-- **Current delivery, its deadline and its branch:** `docs/instructions/course.md` §3. Task PRs
-  target `main`; the delivery branch is only a snapshot of `main`, taken when the delivery closes
-  (`linear.md` §7).
+- **Where PRs go:** every PR targets `main`, the only integration branch (`linear.md` §7).
 - **Pending items** (docs, harness, the user's own): issues in Linear, not lists here.

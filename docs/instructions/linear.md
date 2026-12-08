@@ -133,12 +133,8 @@ change (**un paso = un commit**), y la tarea lo enlaza; no lo copia. Una *chore*
 - **Las tareas se integran en `main`.** Cada rama de tarea sale de `main` y vuelve a `main` por PR; la
   tarea pasa a *Done* al integrarse. Es la única base sobre la que SonarQube Cloud gratis enseña los datos
   de la PR (incidencias y cobertura). La rama `…-archivar-change` también sale de `main`.
-- **Rama de entrega como foto** (LIDR pide una rama por entrega: `course.md` §3). `feature/entrega-N-JA`
-  no recibe tareas: al cerrar la entrega se abre una PR `main` → `feature/entrega-N-JA`, que el usuario
-  integra con **merge commit** (no *squash* ni *rebase*), y después su contenido coincide con `main`.
-  Su enlace `…/tree/` es el del Typeform.
 - **Puertas de la PR**, que configura el usuario:
-  - en el *ruleset* «ramas de integración» (`main` y `feature/entrega-*`):
+  - en el *ruleset* «ramas de integración» (solo `main`, la única rama de integración):
     - comprobaciones requeridas: `lint`, `typecheck`, `test`, `e2e`, *SonarCloud Code Analysis* y
       `sonar-issues` (incidencias nuevas de SonarQube; solo se ejecuta en las PR contra `main`, y
       saltada cuenta como superada);
@@ -149,7 +145,7 @@ change (**un paso = un commit**), y la tarea lo enlaza; no lo copia. Una *chore*
     (D62). Si no ha revisado el último push, se pide con un comentario `@codex review`.
 - PR: `Fixes MOO-n` con el ID de la **tarea** (o del *spike*). Commits: `Refs MOO-n` (nunca `Fixes`).
 - *Linkbacks* activados también en **repos públicos**, con descripción: la PR muestra la historia de la
-  que sale (trazabilidad pública para la evaluación). *Link commits to issues* desactivado (no hace falta).
+  que sale (trazabilidad pública). *Link commits to issues* desactivado (no hace falta).
 - Automatizaciones: PR en borrador → `In Progress` · PR abierta → `In Review` · revisión pedida →
   `In Review` · PR integrada → `Done`. La historia se completa cuando se completan todas sus tareas
   (*parent auto-close*).
@@ -172,7 +168,7 @@ escritura completa, y en el MCP crear y editar son la misma herramienta (`save_i
   - `allow`: todas las lecturas (`get_*`, `list_*`, `search_documentation`, `extract_images`) y
     `save_issue` y `save_comment`: crear, editar o mover de estado historias y tareas, y comentar.
     Hasta el 23-oct estas dos estaban en `ask`. Fuera de las skills y de los cambios de estado que le
-    tocan (§2), el agente no escribe en Linear sin que se lo pidan (regla 3 de `AGENTS.md`).
+    tocan (§2), el agente no escribe en Linear sin que se lo pidan (regla 1 de `AGENTS.md`).
   - `deny`: borrados, etiquetas, proyectos, hitos, documentos, *releases*, diffs y adjuntos. Si hace falta
     alguno, se mueve a `ask` a propósito.
 - **Hook `validate-ac`** (`.claude/hooks/validate-ac.ts`, `PreToolUse` sobre `save_issue`): antes de

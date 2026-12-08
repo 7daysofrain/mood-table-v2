@@ -25,8 +25,9 @@ epic's source document.
   number you remember: users, expectations, scope (vision and out by decision), assumptions,
   constraints, open questions and glossary.
 - The sibling stories in Linear (sub-issues of the same epic), to spot dependencies and overlaps.
-- For a product epic, if needed, `readme.md` §1.3-§1.4 (the panel and how the product is tried). Do
-  **not** read the architecture, the data model (`readme.md` §2-§3) or the design decisions: they
+- For a product epic, if needed, `docs/panel.md` and `docs/instalacion.md` (the panel and how the
+  product is tried). Do **not** read the architecture (`docs/arquitectura.md`), the data model
+  (`docs/modelo-de-datos.md`), the API (`docs/api.md`) or the design decisions: they
   pull you towards design questions, which belong to the OpenSpec change, not to the story.
 
 ## What to return
@@ -57,8 +58,8 @@ Gaps that matter but are not criteria. Tag each with its destination:
 One line per candidate, with:
 - the gap, phrased as a concrete question or situation, not as a solution;
 - its **origin**: an ID of the source document (E#, A#, Q# in the PRD; BE#, BA#, BQ# in PB), a
-  constraint, a section of that document or of the README, or **(asumido)** if the documents do not
-  back it;
+  constraint, a section of that document, of `docs/panel.md` or of `docs/instalacion.md`, or
+  **(asumido)** if the documents do not back it;
 - its **impact** if ignored: alto / medio / bajo.
 
 ## Guidelines

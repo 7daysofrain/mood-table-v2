@@ -21,22 +21,21 @@ Read only these sources:
   the end of their description are your calibration: use them to calibrate absolute size, not to
   copy them. If there are none yet, say so.
 - `docs/instructions/linear.md` §4: the scale and what each card means.
-- If needed, `readme.md` §2-§3 and the epic's source document: the story's `**Épica:**` line gives
-  its prefix (`H1`, `PB`…), and the table of source documents in `docs/instructions/workflow.md` §3
-  says which document it is (the PRD or `docs/pr-babysitter.md`).
+- If needed, the design documents `docs/arquitectura.md` and `docs/modelo-de-datos.md`, and the
+  epic's source document: the story's `**Épica:**` line gives its prefix (`H1`, `PB`…), and the table
+  of source documents in `docs/instructions/workflow.md` §3 says which document it is (the PRD or
+  `docs/pr-babysitter.md`).
 
 ## What not to read
 
-The repo can be ahead of Linear: the README and other documents record the planning poker of stories
+The repo can be ahead of Linear: some of its documents record the planning poker of stories
 that are already estimated. The story you estimate may be one of them (an eval, a re-estimation), so
 its other card may be written down somewhere.
 
 - **Never look for an estimate of the story you are estimating or of its tasks**, wherever it is: the
   human card, the AI card, the final number or its `**Estimación:**` line.
 - Do not search the repo for the story's ID or its tasks' IDs.
-- Of `readme.md`, read only §2-§3: find their headings with Grep (`^## `) and read just that range
-  with `offset` and `limit`. The rest of the README records estimates.
-- Nothing outside the sources above: not `.claude/`, `prompts.md` or `openspec/`.
+- Nothing outside the sources above: not `.claude/` or `openspec/`.
 - If you come across an estimate of this story anyway, say so under the uncertainty and do not use it.
 
 ## What to return

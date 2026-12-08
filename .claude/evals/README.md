@@ -102,9 +102,9 @@ snapshot.
 (`MOO-5.children.json`, `team.json`): the `estimator` calibrates against the estimated stories, and
 would otherwise read the real card.
 
-The repo, though, is ahead of the fixtures: `readme.md` §5-§6 records MOO-14's estimate, and so do
-`estimate-story`'s `evals.json` (the user's scripted cards) and the runs in `workspace/`. The
-`estimator` must not find it, nor MOO-903's scripted card. The assertion «El estimator juega a
+The repo, though, is ahead of the fixtures: `estimate-story`'s `evals.json` (the user's scripted
+cards) and the runs in `workspace/` record MOO-14's estimate. The `estimator` must not find it, nor
+MOO-903's scripted card. The assertion «El estimator juega a
 ciegas» of every case that launches it checks this through the `Fuentes:` line of its answer
 (`MOO-71`); it can only judge what the estimator reports.
 
