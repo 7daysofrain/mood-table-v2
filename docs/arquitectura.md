@@ -309,8 +309,8 @@ mood-table-v2/
 ├── e2e/            # Tests E2E (Playwright) contra el motor real
 ├── tooling/        # Scripts del repo con sus tests: la comprobación de incidencias de SonarQube, la preparación de config/local.json para pnpm dev…
 ├── openspec/       # Specs de SDD: specs vivas, cambios en curso y archivados
-├── config/         # Configuración de cada instalación: demo.json (simulador), cloud.json (la demo pública retirada), local.json (ignorado por git) y audio/ (el tema de la demo)
-├── deploy/         # install.sh y la unidad systemd de la mesa, y demo/: lo que montaba la demo pública retirada
+├── config/         # Configuración de cada instalación: demo.json (simulador), local.json (ignorado por git) y audio/ (el tema de la demo)
+├── deploy/         # install.sh y la unidad systemd de la mesa
 ├── docs/           # PRD, diseño (arquitectura, modelo de datos, API, panel), instalación, ficha y decisiones, instrucciones de trabajo, openapi.yaml, el documento del PR Babysitter y los spikes
 ├── .github/        # CI (GitHub Actions) y Dependabot
 ├── .claude/        # Skills, subagentes, comandos de OpenSpec, hooks y evals de Claude Code
@@ -380,7 +380,7 @@ flowchart LR
 
 ### La demo pública (retirada)
 
-La demo pública se retiró el 3-dic-2026. Era una instancia EC2 de AWS con dos tiras virtuales, un fichero de audio y el estado en memoria, detrás de Caddy, montada con el mismo `install.sh` de la mesa (D30, D125). Su configuración (`config/cloud.json`), sus scripts (`deploy/demo/`) y el aviso del panel (`MOO-181`) siguen en el repositorio hasta que se quiten.
+La demo pública se retiró el 3-dic-2026. Era una instancia EC2 de AWS con dos tiras virtuales, un fichero de audio y el estado en memoria, detrás de Caddy, montada con el mismo `install.sh` de la mesa (D30, D125). Con ella se quitaron del repositorio su configuración, sus scripts y el aviso del panel (D137): para probar el instrumento sin la mesa queda el simulador.
 
 ### PR Babysitter
 

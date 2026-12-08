@@ -1,6 +1,6 @@
 /**
- * `StateStore` en memoria: no escribe nada en disco, y cada arranque es como el primero. Para la
- * demo pública y los E2E (`instrumentState: { type: 'memory' }`) y para los tests del núcleo.
+ * `StateStore` en memoria: no escribe nada en disco, y cada arranque es como el primero. Para los
+ * E2E (`instrumentState: { type: 'memory' }`) y para los tests del núcleo.
  */
 import type { InstrumentState, SavedStrip, StateStore } from '../core/state-store.ts';
 

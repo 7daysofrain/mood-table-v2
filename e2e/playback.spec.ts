@@ -258,7 +258,7 @@ test('sin fichero de audio como fuente no se puede pedir oír', async ({ page })
 
 test('el fichero tarda en llegar', async ({ page }) => {
   await withEngine(async (engine) => {
-    // La descarga de /audio tarda 1,5 s, como el fichero de la demo pública.
+    // La descarga de /audio tarda 1,5 s, como un fichero que llega por una red lenta.
     await page.route('**/audio', async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 1500));
       await route.continue();
