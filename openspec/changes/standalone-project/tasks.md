@@ -23,7 +23,7 @@
 
   Verificar: `git grep -n "entrega-" -- .github openspec/specs` no encuentra nada fuera del requisito
   que quita el delta; la CI de la PR se dispara igual.
-- [ ] 1.3 La rama de ejemplo de los tests de `isTracked` (`packages/pr-babysitter/src/core/pull-request.test.ts`)
+- [x] 1.3 La rama de ejemplo de los tests de `isTracked` (`packages/pr-babysitter/src/core/pull-request.test.ts`)
   pasa de `feature/entrega-2-JA` a `release/1.0`; `isTracked` no cambia (`design.md` decisión 4).
 
   Verificar: `pnpm test` en verde, con los dos tests de «otra rama».

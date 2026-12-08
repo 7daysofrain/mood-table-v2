@@ -49,12 +49,12 @@ describe('qué PR sigue el PR Babysitter', () => {
 
   it('no sigue una PR de Dependabot contra otra rama', () => {
     expect(
-      isTracked(pullRequest({ author: 'dependabot[bot]', baseBranch: 'feature/entrega-2-JA' }), policy),
+      isTracked(pullRequest({ author: 'dependabot[bot]', baseBranch: 'release/1.0' }), policy),
     ).toBe(false);
   });
 
   it('no sigue una PR contra otra rama', () => {
-    expect(isTracked(pullRequest({ baseBranch: 'feature/entrega-2-JA' }), policy)).toBe(false);
+    expect(isTracked(pullRequest({ baseBranch: 'release/1.0' }), policy)).toBe(false);
   });
 });
 
