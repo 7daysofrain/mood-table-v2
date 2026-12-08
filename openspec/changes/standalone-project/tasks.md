@@ -61,7 +61,7 @@
 
   Verificar: `grep -n -E "prompts|course|readme" .claude/skills/close-spike/SKILL.md` no encuentra
   nada.
-- [ ] 1.9 `/create-spike`: el DoD (`assets/dod.md`, línea 8) registra los hallazgos en la ficha, sin
+- [x] 1.9 `/create-spike`: el DoD (`assets/dod.md`, línea 8) registra los hallazgos en la ficha, sin
   «y en `prompts.md` si la IA intervino». Antes del cambio, sus evals con la versión de `main`
   (línea base); después, otra vez, y se comparan (`design.md` decisión 5).
 
