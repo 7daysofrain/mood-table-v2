@@ -172,7 +172,7 @@ escritura completa, y en el MCP crear y editar son la misma herramienta (`save_i
   - `allow`: todas las lecturas (`get_*`, `list_*`, `search_documentation`, `extract_images`) y
     `save_issue` y `save_comment`: crear, editar o mover de estado historias y tareas, y comentar.
     Hasta el 23-oct estas dos estaban en `ask`. Fuera de las skills y de los cambios de estado que le
-    tocan (§2), el agente no escribe en Linear sin que se lo pidan (regla 3 de `AGENTS.md`).
+    tocan (§2), el agente no escribe en Linear sin que se lo pidan (regla 1 de `AGENTS.md`).
   - `deny`: borrados, etiquetas, proyectos, hitos, documentos, *releases*, diffs y adjuntos. Si hace falta
     alguno, se mueve a `ask` a propósito.
 - **Hook `validate-ac`** (`.claude/hooks/validate-ac.ts`, `PreToolUse` sobre `save_issue`): antes de

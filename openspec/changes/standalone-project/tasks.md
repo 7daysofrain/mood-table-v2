@@ -27,7 +27,7 @@
   pasa de `feature/entrega-2-JA` a `release/1.0`; `isTracked` no cambia (`design.md` decisión 4).
 
   Verificar: `pnpm test` en verde, con los dos tests de «otra rama».
-- [ ] 1.4 `AGENTS.md` sin el máster: la última frase de la cabecera, las reglas 1 y 2 enteras
+- [x] 1.4 `AGENTS.md` sin el máster: la última frase de la cabecera, las reglas 1 y 2 enteras
   (`design.md` decisión 2; la 3 y la 4 pasan a ser la 1 y la 2), la fila de `course.md` del
   índice, «Record AI usage» y «Current delivery» de «Where the work stands» (se queda que las PR van
   contra `main`, con `linear.md` §7). Los borradores de Cowork pasan «to `docs/` once validated», no al
