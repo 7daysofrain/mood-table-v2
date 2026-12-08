@@ -24,11 +24,11 @@ CI runs these same scripts, so a green run locally predicts a green PR.
 | Command | Does |
 |---|---|
 | `pnpm install` | Installs everything; fails on a Node version other than 24 (`engineStrict`) |
-| `pnpm lint` | ESLint with type information, including the **boundary rule** (`specs/module-boundaries`), then ShellCheck on `deploy/*.sh` and `deploy/demo/*.sh` |
+| `pnpm lint` | ESLint with type information, including the **boundary rule** (`specs/module-boundaries`), then ShellCheck on `deploy/*.sh` |
 | `pnpm typecheck` | `tsc --noEmit` in the root and in every package |
 | `pnpm test` / `pnpm test:coverage` | Vitest across all packages; coverage goes to a single `coverage/lcov.info` |
 | `pnpm test:e2e` | Playwright E2E in Chromium against the panel build (not counted in coverage). First run `pnpm --filter @moodtable/e2e exec playwright install chromium` |
-| `pnpm exec openspec …` | The pinned OpenSpec CLI (1.14.0), not the global one |
+| `pnpm exec openspec …` | The OpenSpec CLI pinned in `package.json`, not the global one |
 | `pnpm skill-map` | Opens the map of the AI harness in [skill-map](https://github.com/crystian/skill-map)'s web UI, live as files change. Its pinned CLI, for scans and other verbs: `pnpm exec sm …` (`sm scan`, `sm check`) |
 
 Code conventions the tooling enforces or relies on:
