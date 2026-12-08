@@ -38,8 +38,8 @@ subagentes y skills siguen apuntando a secciones del README que ya no existen.
   `workflow.md` §3 se ajustan igual.
 - **Las épicas de Linear que enlazan al PRD de `feature/entrega-1-JA` pasan a enlazar a `main`**, antes
   de borrar la rama.
-- **D# nueva:** D137, «Mood Table es un proyecto personal, sin entregas». D41 queda tachada en la
-  parte de la rama de entrega, con un puntero a D137; nada se borra ni se renumera.
+- **D# nueva:** D138, «Mood Table es un proyecto personal, sin entregas». D41 queda tachada en la
+  parte de la rama de entrega, con un puntero a D138; nada se borra ni se renumera.
 
 ## Capabilities
 
@@ -74,7 +74,7 @@ Ninguna.
 ## Impact
 
 - **Documentación y arnés:** `AGENTS.md`, `docs/instructions/{workflow,linear}.md`,
-  `docs/pr-babysitter.md`, `docs/idea-mood-table.md` (D137 y D41), `.claude/agents/{estimator,poke-holes}.md`,
+  `docs/pr-babysitter.md`, `docs/idea-mood-table.md` (D138 y D41), `.claude/agents/{estimator,poke-holes}.md`,
   `.claude/skills/{close-spike,create-spike,refine-story}/`, `.claude/evals/README.md` y los ficheros
   `.sm` de skill-map que les corresponden.
 - **Specs:** `quality-gates`, `instrument-control` y `pr-tracking` (solo trazas en las dos últimas).

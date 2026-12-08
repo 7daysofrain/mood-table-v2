@@ -115,11 +115,11 @@ en ese momento. El tag lleva un nombre distinto al de la rama para que no haya u
 mientras existen los dos. Las entregas 1 y 2 no llevan tag (decidido el 8-dic): sus commits ya están
 en `main`.
 
-### 7. D137 y D41
+### 7. D138 y D41
 
-**D137 (nueva):** «Mood Table es un proyecto personal, independiente del máster (3-dic): sin entregas,
+**D138 (nueva):** «Mood Table es un proyecto personal, independiente del máster (3-dic): sin entregas,
 sin ramas de entrega ni `prompts.md`, y el arnés no trabaja para la nota. El rumbo es un producto de
-producción, no uno casi de producción. Lo entregado queda en el tag `lidr-final-project`». **D41** se tacha en la parte de la rama de entrega y apunta a D137; la parte de
+producción, no uno casi de producción. Lo entregado queda en el tag `lidr-final-project`». **D41** se tacha en la parte de la rama de entrega y apunta a D138; la parte de
 integrar las tareas en `main` sigue vigente. Ninguna se borra ni se renumera.
 
 ## Risks / Trade-offs
