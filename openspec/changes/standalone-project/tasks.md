@@ -34,7 +34,7 @@
   README.
 
   Verificar: `grep -n -i -E "master|course|grade|prompts|PoC|README once" AGENTS.md` no encuentra nada.
-- [ ] 1.5 `docs/instructions/workflow.md`: la línea 4 sin la pirámide del máster (se queda la cadena
+- [x] 1.5 `docs/instructions/workflow.md`: la línea 4 sin la pirámide del máster (se queda la cadena
   PRD → Épica → Historia → Tarea), y la fila **README** de la tabla del §3 deja de guardar «Diseño del
   sistema y lo que exige la entrega del máster»: el diseño pasa a una fila de los documentos de
   `docs/` (`arquitectura.md`, `modelo-de-datos.md`, `api.md`, `panel.md`, `instalacion.md`) y el README
