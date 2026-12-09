@@ -14,7 +14,7 @@ mantenedor o Dependabot. Una PR en borrador, de otra persona u otro bot, o contr
 generar ningún aviso. El aviso de que el sistema sigue una PR SHALL decir cómo detener su seguimiento.
 
 > Traza: `MOO-73`, criterios *el sistema avisa de que sigue una PR* y *una PR en borrador no genera
-> avisos*; non-goals de la historia (PR de otras personas, de forks y de entrega). Decir cómo
+> avisos*; non-goals de la historia (PR de otras personas y de forks). Decir cómo
 > detenerla: `MOO-74`, decidido por el usuario al explorar el change (27-oct) para que la etiqueta se
 > pueda descubrir, `design.md` decisión 3. Las de Dependabot: `MOO-200`, criterio *una PR de
 > Dependabot se atiende como una del mantenedor*; PB §5.1. Otros bots, fuera: decidido al escribir el

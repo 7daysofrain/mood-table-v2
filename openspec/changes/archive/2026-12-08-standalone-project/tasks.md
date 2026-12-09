@@ -96,7 +96,7 @@
   no hay commit.
 
   Verificar: `pnpm exec sm check` termina sin errores.
-- [ ] 1.15 La PR: `pnpm lint`, `pnpm typecheck`, `pnpm test` y `pnpm test:e2e` en verde; la descripción
+- [x] 1.15 La PR: `pnpm lint`, `pnpm typecheck`, `pnpm test` y `pnpm test:e2e` en verde; la descripción
   lleva `Fixes MOO-213`, el resultado de las tres evals y el cambio de la aserción de `/refine-story`.
 
   Verificar: las comprobaciones de la PR en verde y Codex sin hallazgos abiertos.

@@ -131,26 +131,6 @@ como superada cuando no se ejecuta, porque la PR no va contra `main`.
 - **WHEN** se intenta integrar
 - **THEN** GitHub no permite la integración
 
-### Requirement: Las PR de las tareas van contra main y la rama de entrega es una foto de main
-Las PR de las tareas, las de archivado de OpenSpec y las de Dependabot SHALL ir contra `main`.
-Una rama de entrega (`feature/entrega-*`) MUST recibir trabajo solo mediante una PR desde `main` al
-cerrar la entrega. Esa PR pasa las mismas comprobaciones, y al integrarla el contenido de la rama de
-entrega coincide con el de `main`.
-
-> Traza: `MOO-42` («Cierre de una entrega», «El agente sabe a qué rama va una tarea»).
-
-#### Scenario: Cierre de una entrega
-- **GIVEN** `main` con el trabajo de la entrega integrado
-- **WHEN** se abre la PR de `main` a `feature/entrega-N-JA`
-- **THEN** pasa las mismas comprobaciones obligatorias que cualquier otra PR a una rama de integración
-- **AND** al integrarla no hay diferencias de contenido entre `feature/entrega-N-JA` y `main`
-- **AND** el enlace `…/tree/feature/entrega-N-JA` de esa rama es el que se envía en el Typeform
-
-#### Scenario: El agente sabe a qué rama va una tarea
-- **GIVEN** una sesión nueva de Claude Code sin el contexto de esta tarea
-- **WHEN** se le pregunta a qué rama va la PR de una tarea
-- **THEN** responde `main`, citando `linear.md` §7
-
 ### Requirement: Una PR contra main con incidencias nuevas de SonarQube queda en rojo
 Cada PR contra `main` SHALL tener una comprobación de incidencias nuevas, que espera a que termine
 el análisis de SonarQube Cloud. Si la PR tiene alguna incidencia abierta, la comprobación MUST quedar
@@ -283,3 +263,15 @@ resultado MUST conservar lo necesario para ver por qué.
 - **GIVEN** una PR con un E2E que falla
 - **WHEN** termina la CI
 - **THEN** el informe de los E2E, con la traza del navegador del E2E que ha fallado, se puede descargar desde la ejecución de la CI
+
+### Requirement: Las PR van contra main
+Las PR de las tareas, las de archivado de OpenSpec y las de Dependabot SHALL ir contra `main`, la
+única rama de integración.
+
+> Traza: `MOO-42` («El agente sabe a qué rama va una tarea»), que pasa del requisito anterior sin la
+> rama de entrega. `MOO-213` (change `standalone-project`) quita la rama de entrega: D138.
+
+#### Scenario: El agente sabe a qué rama va una tarea
+- **GIVEN** una sesión nueva de Claude Code sin el contexto de esta tarea
+- **WHEN** se le pregunta a qué rama va la PR de una tarea
+- **THEN** responde `main`, citando `linear.md` §7
