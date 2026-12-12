@@ -38,7 +38,7 @@
   - un 401, un 5xx o un fallo de red dan `null`, se dejan en el log y no se guardan: la petición
     siguiente vuelve a pedirla;
   - sin `SONAR_TOKEN`, da `null` sin pedir nada.
-- [ ] 1.3 El módulo `adapters/sonar-rules.ts`. Todavía no lo usa nadie.
+- [x] 1.3 El módulo `adapters/sonar-rules.ts`. Todavía no lo usa nadie.
   Verificar: los tests de 1.2 en verde; `pnpm lint` y `pnpm typecheck` en verde.
 - [ ] 1.4 **(test en rojo)** La descripción en el triaje:
   - **`adapters/findings.test.ts`:** cada incidencia lleva la descripción de su regla, o `null` si no
