@@ -29,6 +29,7 @@ export const sonar: SonarFinding = {
   line: 12,
   message: 'Extract this nested ternary operation into an independent statement.',
   code: '12 >> const x = a ? b : c ? d : e;',
+  ruleDescription: null,
 };
 
 export const codex: ReviewerFinding = {

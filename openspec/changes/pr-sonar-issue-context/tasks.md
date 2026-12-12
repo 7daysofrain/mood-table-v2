@@ -40,7 +40,7 @@
   - sin `SONAR_TOKEN`, da `null` sin pedir nada.
 - [x] 1.3 El módulo `adapters/sonar-rules.ts`. Todavía no lo usa nadie.
   Verificar: los tests de 1.2 en verde; `pnpm lint` y `pnpm typecheck` en verde.
-- [ ] 1.4 **(test en rojo)** La descripción en el triaje:
+- [x] 1.4 **(test en rojo)** La descripción en el triaje:
   - **`adapters/findings.test.ts`:** cada incidencia lleva la descripción de su regla, o `null` si no
     llega; las demás fuentes no cambian.
   - **`adapters/decision-model.test.ts`:** el `state` de una incidencia lleva `rule_description`

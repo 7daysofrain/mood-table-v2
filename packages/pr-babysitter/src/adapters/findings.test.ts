@@ -15,7 +15,8 @@
  * - `annotations-165-sonar-issues.json` (20-nov): las anotaciones de `sonar-issues` en la PR de
  *   prueba #165, con tres incidencias. Se sirven como las del mismo *check run* cuando un test lo
  *   pide, y el código de cada fichero lo escribe el test.
- * El código de un fichero en el último push no se ha grabado: lo escribe el test.
+ * El código de un fichero en el último push no se ha grabado: lo escribe el test. La descripción
+ * de cada regla la da un SonarCloud falso (`sonar-rules.test.ts` prueba el de verdad).
  */
 import { describe, expect, it } from 'vitest';
 
@@ -26,6 +27,7 @@ import { readCheckContext } from './check-context.ts';
 import { parseCodexFinding } from './codex-review.ts';
 import { createFindings } from './findings.ts';
 import { createGitHubReader } from './github.ts';
+import type { SonarRules } from './sonar-rules.ts';
 
 const REVIEWER = 'chatgpt-codex-connector[bot]';
 /** El último push de la #88, con el comentario P2 de `tracking.ts:109`. */
@@ -79,6 +81,24 @@ const numbered = (n: number) =>
 /** El *check run* de `sonar-issues` en `check-runs-failed.json`. */
 const SONAR_ISSUES_JOB = 121264937094;
 
+/** Las reglas con descripción en el SonarCloud falso: las demás no la tienen. */
+const RULE_DESCRIPTIONS: Record<string, string> = {
+  'typescript:S6959': 'Descripción de S6959',
+  'typescript:S9382': 'Descripción de S9382',
+};
+
+/** Un SonarCloud falso, con las reglas que se le piden. */
+function sonarRules(descriptions: Record<string, string> = RULE_DESCRIPTIONS) {
+  const requested: string[] = [];
+  const rules: SonarRules = {
+    description(rule) {
+      requested.push(rule);
+      return Promise.resolve(descriptions[rule] ?? null);
+    },
+  };
+  return { rules, requested };
+}
+
 /** Responde a una petición por su ruta, sin la *query*; `undefined` deja la grabada. */
 type Route = (call: Call & { path: string }) => Response | Promise<Response> | undefined;
 
@@ -86,7 +106,11 @@ type Route = (call: Call & { path: string }) => Response | Promise<Response> | u
  * Un GitHub falso con las respuestas grabadas; `override` responde antes que ellas. La comprobación
  * que lista las incidencias de SonarQube es `sonar-issues`, si no se dice otra.
  */
-function github(override: Route = () => undefined, sonarIssuesCheck = 'sonar-issues') {
+function github(
+  override: Route = () => undefined,
+  sonarIssuesCheck = 'sonar-issues',
+  sonar = sonarRules(),
+) {
   const { fetch, calls } = fakeFetch(async (call) => {
     const path = new URL(call.url).pathname;
     const answer = await override({ ...call, path });
@@ -117,8 +141,9 @@ function github(override: Route = () => undefined, sonarIssuesCheck = 'sonar-iss
     reviewer: { login: REVIEWER, name: 'Codex', parse: parseCodexFinding },
     github: reader,
     sonarIssuesCheck,
+    sonarRules: sonar.rules,
   });
-  return { findings, reader, calls };
+  return { findings, reader, calls, requestedRules: sonar.requested };
 }
 
 function reviewerFindings(findings: Finding[]) {
@@ -398,6 +423,7 @@ describe('las incidencias de SonarQube (change pr-sonar-issue-triage, decisión 
         line: 156,
         message: 'Add an initial value to this "reduce()" call.',
         code: expect.stringContaining('>>  156 | línea 156') as string,
+        ruleDescription: 'Descripción de S6959',
       },
       expect.objectContaining({ rule: 'typescript:S9382', file: 'tooling/ci/prueba-await.ts', line: 4 }),
       expect.objectContaining({
@@ -413,6 +439,33 @@ describe('las incidencias de SonarQube (change pr-sonar-issue-triage, decisión 
     );
     expect(sonarReads).toHaveLength(3);
     for (const call of sonarReads) expect(new URL(call.url).searchParams.get('ref')).toBe(PUSH_88);
+  });
+
+  it('cada incidencia lleva la descripción de su regla, o ninguna si no llega (change pr-sonar-issue-context)', async () => {
+    const { findings, requestedRules } = github(withSonarAnnotations);
+
+    const { findings: read } = await findings.read(88, PUSH_88, ['sonar-issues']);
+
+    expect(
+      read
+        .filter((finding) => finding.source === 'sonarIssue')
+        .map(({ rule, ruleDescription }) => ({ rule, ruleDescription })),
+    ).toEqual([
+      { rule: 'typescript:S6959', ruleDescription: 'Descripción de S6959' },
+      { rule: 'typescript:S9382', ruleDescription: 'Descripción de S9382' },
+      { rule: 'typescript:S3358', ruleDescription: null },
+    ]);
+    expect(requestedRules).toEqual(['typescript:S6959', 'typescript:S9382', 'typescript:S3358']);
+  });
+
+  it('las demás fuentes no llevan descripción ni la piden', async () => {
+    const { findings, requestedRules } = github();
+
+    const { findings: read } = await findings.read(88, PUSH_88, ['sonar-issues']);
+
+    expect(read.length).toBeGreaterThan(0);
+    for (const finding of read) expect(finding).not.toHaveProperty('ruleDescription');
+    expect(requestedRules).toEqual([]);
   });
 
   it('tría las 10 anotadas aunque sus mensajes pasen del corte del contexto', async () => {
