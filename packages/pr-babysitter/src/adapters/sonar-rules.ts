@@ -11,8 +11,9 @@
  * - **Se guarda por regla mientras el proceso vive**, también la de una regla sin descripción. Un
  *   fallo (red, 401, 5xx, o SonarCloud que no responde en 10 s) no se guarda ni se reintenta: se
  *   deja en el log y la incidencia se tría sin descripción. Sin el límite de tiempo, un SonarCloud
- *   colgado pararía el triaje del push.
+ *   colgado pararía el triaje del push. Una respuesta que no tiene la forma esperada es otro fallo.
  */
+import * as z from 'zod';
 
 export interface SonarRulesOptions {
   /** La raíz de SonarCloud, p. ej. `https://sonarcloud.io`. */
@@ -32,10 +33,14 @@ export interface SonarRules {
   description(rule: string): Promise<string | null>;
 }
 
-interface DescriptionSection {
-  key: string;
-  content: string;
-}
+/** Lo que se lee de `api/rules/show`: sin token, `descriptionSections` no viene. */
+const ruleSchema = z.object({
+  rule: z.object({
+    descriptionSections: z.array(z.object({ key: z.string(), content: z.string() })).optional(),
+  }),
+});
+
+type DescriptionSection = { key: string; content: string };
 
 /** Las secciones que van enteras, en este orden. */
 const WHOLE = ['introduction', 'root_cause'];
@@ -61,10 +66,8 @@ export function createSonarRules({
       signal: AbortSignal.timeout(timeoutMs),
     });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const body = (await response.json()) as {
-      rule?: { descriptionSections?: DescriptionSection[] };
-    };
-    return describe(body.rule?.descriptionSections ?? []);
+    const { rule: read } = ruleSchema.parse(await response.json());
+    return describe(read.descriptionSections ?? []);
   }
 
   return {

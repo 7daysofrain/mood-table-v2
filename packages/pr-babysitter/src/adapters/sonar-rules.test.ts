@@ -166,6 +166,7 @@ describe('se guarda por regla mientras el proceso vive (change pr-sonar-issue-co
 describe('si SonarCloud falla (change pr-sonar-issue-context, decisión 1)', () => {
   const failures: [string, () => Response | Promise<Response>][] = [
     ['un 401', () => text('', 401)],
+    ['una respuesta sin la forma esperada', () => json('{"errors":[]}')],
     ['un 5xx', () => json('{"errors":[{"msg":"An error occurred"}]}', 503)],
     [
       'un fallo de red',
