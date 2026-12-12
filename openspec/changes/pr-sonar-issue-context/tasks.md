@@ -61,7 +61,7 @@
   11 de la #209 como un push) van a `design.md`, en una sección «Resultado de la medición», y el script
   a un commit propio.
   Verificar: la puerta de `design.md` decisión 4. Si no pasa, ver *Puerta de la medición* arriba.
-- [ ] 1.7 Documentación, con el resultado de 1.6 en D139:
+- [x] 1.7 Documentación, con el resultado de 1.6 en D139:
   - `docs/arquitectura.md`: §2 «PR Babysitter» (el módulo nuevo del adaptador de los hallazgos y lo que
     recibe el modelo por incidencia), §4 «PR Babysitter» (`SONAR_TOKEN`, `SONAR_ORGANIZATION` y
     `SONAR_URL`) y §5 «En el PR Babysitter» (el token nuevo, de solo lectura, y que la descripción de la
