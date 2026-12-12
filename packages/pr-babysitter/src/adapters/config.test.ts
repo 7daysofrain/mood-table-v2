@@ -51,9 +51,37 @@ describe('la configuración del entorno', () => {
         triageRuleChecks: ['lint', 'typecheck', 'SonarCloud Code Analysis'],
         triageSonarIssuesCheck: 'sonar-issues',
         rerunChecks: ['test', 'e2e'],
+        sonar: { url: 'https://sonarcloud.io', organization: '7daysofrain', token: null },
         fix: null,
       },
     });
+  });
+
+  it('lee SonarCloud: el token del babysitter, la organización y la URL (change pr-sonar-issue-context)', () => {
+    expect(
+      loadConfig({
+        ...env,
+        SONAR_TOKEN: ' sonar-token ',
+        SONAR_ORGANIZATION: 'otra',
+        SONAR_URL: 'https://sonar.example.com',
+      }),
+    ).toMatchObject({
+      config: {
+        sonar: { url: 'https://sonar.example.com', organization: 'otra', token: 'sonar-token' },
+      },
+    });
+  });
+
+  it('SONAR_TOKEN vacío es como no tenerlo: las incidencias van sin descripción', () => {
+    expect(loadConfig({ ...env, SONAR_TOKEN: '' })).toMatchObject({
+      config: { sonar: { token: null } },
+    });
+  });
+
+  it('SONAR_URL tiene que ser una URL', () => {
+    const result = loadConfig({ ...env, SONAR_URL: 'sonarcloud' });
+
+    expect(!result.ok && result.error.split('\n').slice(1)).toEqual(['- SONAR_URL: no es una URL']);
   });
 
   it('lee el nombre de la comprobación que lista las incidencias nuevas de SonarQube, sin espacios alrededor', () => {

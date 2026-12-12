@@ -2255,8 +2255,13 @@ describe('si la PR causa el primer fallo de una relanzable, no se relanza (chang
   });
 });
 
-/** Una incidencia de SonarQube con su código. */
-function sonarIssue(file: string, line: number, code: string | null = `>> ${line} | x`): Finding {
+/** Una incidencia de SonarQube con su código y la descripción de su regla. */
+function sonarIssue(
+  file: string,
+  line: number,
+  code: string | null = `>> ${line} | x`,
+  ruleDescription: string | null = 'Nested ternaries make code harder to read.',
+): Finding {
   return {
     source: 'sonarIssue',
     rule: 'typescript:S3358',
@@ -2266,6 +2271,7 @@ function sonarIssue(file: string, line: number, code: string | null = `>> ${line
     line,
     message: 'Extract this nested ternary operation into an independent statement.',
     code,
+    ruleDescription,
   };
 }
 
@@ -2565,6 +2571,40 @@ describe('cada incidencia nueva de SonarQube se tría como un hallazgo propio', 
       },
     });
     expect(triage.posted.summaries[0]?.text).toContain('no se ha podido leer su código');
+  });
+
+  it('una incidencia sin la descripción de su regla llega al modelo y sale con su clase, y su hallazgo lo dice (change pr-sonar-issue-context)', async () => {
+    const withoutDescription = sonarIssue('tooling/ci/b.ts', 4, undefined, null);
+    const triage = recordingTriage([withoutDescription]);
+
+    const state = await followTriage(triage, failing);
+
+    expect(triage.asked.map(({ finding }) => finding)).toEqual([withoutDescription]);
+    expect(state.values).toMatchObject({
+      triage: {
+        findings: [
+          {
+            finding: { source: 'sonarIssue', ruleDescription: null },
+            verdict: { class: 'valid' },
+          },
+        ],
+      },
+    });
+  });
+
+  it('la descripción de la regla llega al estado del hilo con el hallazgo', async () => {
+    const issue = sonarIssue('tooling/ci/b.ts', 4);
+    const triage = recordingTriage([issue]);
+
+    const state = await followTriage(triage, failing);
+
+    expect(state.values).toMatchObject({
+      triage: {
+        findings: [
+          { finding: { ruleDescription: 'Nested ternaries make code harder to read.' } },
+        ],
+      },
+    });
   });
 
   it('la comprobación de incidencias sin ninguna legible exige criterio sin preguntar al modelo', async () => {

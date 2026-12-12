@@ -1,7 +1,8 @@
 /**
  * Adaptador del modelo de decisión (change pr-shadow-triage, decisiones 3 y 5; change
  * pr-check-triage, decisión 3; change pr-reviewer-scope, decisiones 1 y 2; change
- * pr-sonar-issue-triage, decisión 3; change pr-unresolved-threads, decisión 3): pregunta por un
+ * pr-sonar-issue-triage, decisión 3; change pr-unresolved-threads, decisión 3; change
+ * pr-sonar-issue-context, decisión 2): pregunta por un
  * hallazgo lo que toca a su fuente (si una comprobación que falla la causa esta PR; si el arreglo de
  * un comentario del revisor cae dentro del alcance de la PR y si es trabajo de otra tarea, y, si es
  * de un push anterior, también si el último push ya lo arregla; o si la regla de una incidencia de
@@ -228,7 +229,8 @@ function probability(answers: Record<string, Answer>, key: string): number {
 /** El hallazgo tal como lo lee el modelo en el `state`. */
 function wire(finding: Finding) {
   if (finding.source === 'sonarIssue') {
-    // El formato que se probó al refinar `MOO-148`. Sin código no se pregunta (`hasContext`).
+    // El formato que se probó al refinar `MOO-148`. Sin código no se pregunta (`hasContext`). La
+    // descripción de la regla, solo si la hay (change pr-sonar-issue-context, decisión 2).
     return {
       source: 'sonarqube',
       rule: finding.rule,
@@ -237,6 +239,7 @@ function wire(finding: Finding) {
       line: finding.line,
       message: finding.message,
       code: finding.code,
+      ...(finding.ruleDescription === null ? {} : { rule_description: finding.ruleDescription }),
     };
   }
   if (finding.source === 'check') {

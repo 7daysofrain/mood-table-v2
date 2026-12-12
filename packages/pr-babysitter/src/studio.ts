@@ -82,8 +82,9 @@ const findings: Findings = {
     return Promise.resolve({
       // Con descripción: sin ella, el comentario del revisor exigiría criterio por regla.
       context: { title: `PR #${pullRequestNumber}`, description: 'La PR de ejemplo de studio.ts.' },
-      // Sin incidencias de SonarQube: cada comprobación es un hallazgo.
-      sonarIssues: null,
+      // Una incidencia de SonarQube de ejemplo, con una descripción falsa de su regla (change
+      // pr-sonar-issue-context): la comprobación de ejemplo que la listaría no está entre las de abajo.
+      sonarIssues: { total: 1, triaged: 1 },
       findings: [
         {
           source: 'reviewer',
@@ -110,6 +111,17 @@ const findings: Findings = {
           text: 'Escrito por studio.ts.',
           diffHunk: '@@ -2 +2 @@',
           earlierPush: { sha: '0000000000000000000000000000000000000000', code: '>>    2 | ejemplo' },
+        },
+        {
+          source: 'sonarIssue',
+          rule: 'typescript:S3358',
+          ruleName: 'Ternary operators should not be nested',
+          severity: 'normal',
+          file: 'src/core/triage.ts',
+          line: 3,
+          message: 'Extract this nested ternary operation into an independent statement.',
+          code: '>>    3 | const x = a ? b : c ? d : e;',
+          ruleDescription: 'Una descripción de ejemplo de la regla, escrita por studio.ts.',
         },
         ...failedChecks.map((name, i) => ({
           source: 'check' as const,
@@ -141,8 +153,8 @@ const findings: Findings = {
  * En lugar de preguntar al modelo, tarda un segundo y da una respuesta distinta por fuente, para ver
  * las ramas `preguntarModelo` en paralelo y las tres clases: el comentario del revisor es de otra
  * tarea (P1 0,10 y P2 0,90), así que no aplica y el resumen dice que se capturaría; el de un push
- * anterior ya está arreglado (0,91), así que no aplica; las comprobaciones, por turnos, real (0,90)
- * y exige criterio (0,50). El primer fallo de una relanzable no lo causa la PR (0,12): se relanza y
+ * anterior ya está arreglado (0,91), así que no aplica; la incidencia de SonarQube y las
+ * comprobaciones, por turnos, real (0,90) y exige criterio (0,50). El primer fallo de una relanzable no lo causa la PR (0,12): se relanza y
  * el resumen dice que se capturaría (change pr-first-failure-triage).
  */
 const CHECK_PROBABILITIES = [0.9, 0.5];

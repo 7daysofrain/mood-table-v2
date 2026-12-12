@@ -82,6 +82,7 @@ const sonarIssue: Finding = {
   line: 58,
   message: 'Unexpected `await` inside a loop.',
   code: '   57 |     for (;;) {\n>>   58 |       await sleep(POLL_INTERVAL_MS);',
+  ruleDescription: null,
 };
 
 function model(respond: (call: Call) => Response | Promise<Response>) {
@@ -313,6 +314,30 @@ describe('la pregunta de una incidencia de SonarQube (change pr-sonar-issue-tria
     expect(questions[KEY]?.criteria.false).toMatch(/A comment saying it is intentional is not enough/);
     // Genéricos: no nombran ninguna regla.
     expect(JSON.stringify(questions[KEY]?.criteria)).not.toMatch(/await|S\d{4}/);
+  });
+
+  it('sin la descripción de su regla, el state no la lleva', async () => {
+    const { decisionModel, calls } = model(answer);
+
+    await decisionModel.ask(context, sonarIssue, 'rule');
+
+    expect(sent(calls[0]).state[KEY]).not.toHaveProperty('rule_description');
+  });
+
+  it('con la descripción de su regla, el state la lleva, y la pregunta y sus criterios no cambian (change pr-sonar-issue-context)', async () => {
+    const { decisionModel, calls } = model(answer);
+    const ruleDescription =
+      'This rule raises an issue when a Promise is awaited inside a loop body.\n\nExceptions …';
+
+    await decisionModel.ask(context, sonarIssue, 'rule');
+    await decisionModel.ask(context, { ...sonarIssue, ruleDescription }, 'rule');
+    const [without, withDescription] = calls.map(sent);
+
+    expect(withDescription?.state[KEY]).toEqual({
+      ...without?.state[KEY],
+      rule_description: ruleDescription,
+    });
+    expect(withDescription?.questions).toEqual(without?.questions);
   });
 
   it('una incidencia de fichero se nombra sin línea', async () => {

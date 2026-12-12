@@ -378,6 +378,7 @@ describe('las incidencias de SonarQube (change pr-sonar-issue-triage, decisión 
     line: 58,
     message: 'Unexpected `await` inside a loop.',
     code: '>>   58 | await x;',
+    ruleDescription: null,
   };
   const sonarCheck: Finding = { ...e2e, name: 'sonar-issues' };
 
