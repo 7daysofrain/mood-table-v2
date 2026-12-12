@@ -185,3 +185,82 @@ como mucho.
    con el resultado): el fichero, medido (V2 y V3).
 
 Para volver atrás, se revierte la PR. Sin `SONAR_TOKEN`, el triaje funciona sin descripción.
+
+## Resultado de la medición
+
+Medido el 12-dic contra Clef (`clef:27b`, nube de Ollama) con el script de `.spikes/moo-198/`
+(commits `5e56e81`, `67f5026` y `ecc6d07` de la PR #247), que monta cada fila con `createFindings`,
+`createSonarRules` y `createDecisionModel` de la rama. Las anotaciones de `sonar-issues` las escribe
+el script por fila, con su contrato, porque las de las PR viejas ya no se pueden leer; el código y la
+PR salen de GitHub.
+
+### V0 frente a V1 (`MOO-217`): pasa la puerta
+
+| | V0 (hoy) | V1 (descripción) |
+|---|---|---|
+| En *exige criterio*, en cada una de las 3 pasadas | 21 | 18 |
+| Con la clase de su etiqueta | 11 | 14 |
+| Tokens de las 32 filas, por pasada | 92.664 | 104.722 |
+| Las 11 de la #209 como un push | 0,0077 $ | 0,0085 $ |
+
+- **Sale de *exige criterio*:** S9382 en `decision-model.ts:83` y en `job.ts:139` (de la #229), a *no
+  aplica*; S3358 en `main.ts:110`, a *real*. Ninguna que salía con su etiqueta vuelve a la franja.
+- **Las 8 *no aplica* salen con su etiqueta.** Las 18 que siguen en *exige criterio* son todas
+  *real*: el modelo no se atreve a confirmar lo que se ve en la misma línea (S7747, S8786, S2925).
+- **S4782** (`driver.ts:86`) y **S8476** (`github-app.ts:70`) siguen en *exige criterio*.
+- **S8476 baja a 0,18 con etiqueta *real*:** por la definición de esta decisión (p ≤ 0,20) sería un
+  error con confianza, pero la regla de severidad alta la deja en *exige criterio*, que es lo que pide
+  la historia. Se da por buena (decidido por el usuario, 12-dic). El riesgo queda en D139: una regla
+  de seguridad de severidad media se descartaría.
+- **Las 3 pasadas dan la misma p en cada fila:** el ruido de unos 0,07 de D124 ya no aparece, así que
+  repetir pasadas no aporta.
+- **V0 no reproduce las p del triaje real de la #209** (`worker.ts:30`: 0,27 entonces, 0,16 ahora;
+  `main.ts:110`: 0,84 y 0,75); las filas de D124 sí (`driver.ts:54`: 0,397 y 0,40). V0 y V1 se
+  midieron a la vez, así que la comparación vale.
+
+### V3, prueba previa a `MOO-218`: no mejora
+
+Una pasada con el fichero entero (numerado, con `>>` en su línea) y la descripción, con un apaño en el
+script, sin la función de `sonar-issues.ts`: 19 en *exige criterio* frente a 18 de V1. Gana S5976 en
+`server.test.ts` (0,71 → 0,82) y pierde dos que estaban en el borde: S9382 en `decision-model.ts:83`
+(0,18 → 0,22) y S7718 en `sqlite-state-store.ts` (0,84 → 0,79). Los 18 *reales* se mueven unas
+centésimas sin dirección, y las 11 de la #209 suben a 0,0121 $. El límite no está en el contexto sino
+en la pregunta y sus criterios (D118) o en el propio modelo: es lo que mide `MOO-197`. `MOO-218` se
+cierra con este resultado, sin implementarse (decidido por el usuario, 12-dic).
+
+### Por fila (pasada 1; en V0 y V1 las otras dos dan lo mismo)
+
+| PR | Regla | Dónde | Etiqueta | V0 | V1 | V3 |
+|---|---|---|---|---|---|---|
+| #69 | S7747 | `driver.ts:54` | *real* | 0.40 criterio | 0.39 criterio | 0.34 criterio |
+| #69 | S7747 | `driver.ts:110` | *real* | 0.51 criterio | 0.42 criterio | 0.36 criterio |
+| #69 | S9382 | `driver.ts:111` | *real* | 0.52 criterio | 0.56 criterio | 0.60 criterio |
+| #69 | S9382 | `driver.ts:116` | *real* | 0.55 criterio | 0.63 criterio | 0.59 criterio |
+| #83 | S7763 | `commands.ts:18` | *real* | 0.93 real | 0.92 real | 0.92 real |
+| #96 | S2871 | `strip-requests.ts:22` | *real* | 0.75 criterio | 0.47 criterio | 0.51 criterio |
+| #96 | S2925 | `controls.spec.ts:119` | *real* | 0.58 criterio | 0.46 criterio | 0.38 criterio |
+| #96 | S6819 | `ControlList.tsx:89` | *real* | 0.57 criterio | 0.54 criterio | 0.58 criterio |
+| #101 | S1994 | `triage.ts:169` | *real* | 0.37 criterio | 0.27 criterio | 0.31 criterio |
+| #101 | S8786 | `codex-review.ts:132` | *real* | 0.51 criterio | 0.57 criterio | 0.53 criterio |
+| #101 | S8786 | `triage.ts:149` | *real* | 0.50 criterio | 0.59 criterio | 0.48 criterio |
+| #101 | S9382 | `decision-model.ts:83` | *no aplica* | 0.44 criterio | 0.18 no aplica | 0.22 criterio |
+| #116 | S2925 | `effects.spec.ts:183` | *real* | 0.75 criterio | 0.73 criterio | 0.74 criterio |
+| #119 | S5976 | `server.test.ts:642` | *real* | 0.79 criterio | 0.71 criterio | 0.82 real |
+| #122 | S7718 | `sqlite-state-store.ts:82` | *real* | 0.93 real | 0.84 real | 0.79 criterio |
+| #124 | S6759 | `Zone.tsx:19` | *real* | 0.86 real | 0.95 real | 0.96 real |
+| #148 | S8786 | `check-context.ts:159` | *real* | 0.43 criterio | 0.45 criterio | 0.41 criterio |
+| #164 | S6959 | `sonar-issues.ts:156` | *real* | 0.80 criterio | 0.75 criterio | 0.77 criterio |
+| #166 | S8786 | `sonar-issues.ts:44` | *real* | 0.55 criterio | 0.54 criterio | 0.47 criterio |
+| #172 | S9382 | `github.ts:443` | *no aplica* | 0.08 no aplica | 0.04 no aplica | 0.04 no aplica |
+| #209 | S9382 | `worker.ts:30` | *no aplica* | 0.16 no aplica | 0.06 no aplica | 0.05 no aplica |
+| #209 | S9382 | `worker.ts:45` | *no aplica* | 0.15 no aplica | 0.07 no aplica | 0.05 no aplica |
+| #209 | S9382 | `worker.ts:52` | *no aplica* | 0.16 no aplica | 0.08 no aplica | 0.09 no aplica |
+| #209 | S9382 | `job.ts:108` | *no aplica* | 0.14 no aplica | 0.09 no aplica | 0.05 no aplica |
+| #209 | S5332 | `server.ts:50` | *no aplica* | 0.11 no aplica | 0.19 no aplica | 0.14 no aplica |
+| #209 | S4782 | `driver.ts:86` | *real* | 0.58 criterio | 0.56 criterio | 0.61 criterio |
+| #209 | S7044 | `github-app.ts:70` | *real* | 0.31 criterio | 0.39 criterio | 0.34 criterio |
+| #209 | S8476 | `github-app.ts:70` | *real* | 0.22 criterio | 0.18 criterio | 0.16 criterio |
+| #209 | S3863 | `prompt.ts:6` | *real* | 0.95 real | 0.94 real | 0.95 real |
+| #209 | S3863 | `prompt.ts:7` | *real* | 0.96 real | 0.95 real | 0.96 real |
+| #209 | S3358 | `main.ts:110` | *real* | 0.75 criterio | 0.86 real | 0.88 real |
+| #229 | S9382 | `job.ts:139` | *no aplica* | 0.30 criterio | 0.11 no aplica | 0.07 no aplica |

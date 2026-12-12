@@ -53,7 +53,7 @@
   `findings.ts` con `sonar-rules.ts`; `decision-model.ts`; la configuración en `config.ts` y
   `.env.example`; el montaje en `main.ts` y `studio.ts` (en Studio, una descripción falsa).
   Verificar: los tests de 1.4 en verde, y todos los demás; `pnpm lint` y `pnpm typecheck` en verde.
-- [ ] 1.6 **Medición V0 frente a V1** (`design.md` decisión 4): un script en `.spikes/moo-198/` que
+- [x] 1.6 **Medición V0 frente a V1** (`design.md` decisión 4): un script en `.spikes/moo-198/` que
   parte de `.spikes/moo-76/sonar.ts` (commit `34604d1`) y monta las 32 filas con `findings` y
   `createDecisionModel` de la rama: V0 sin `SONAR_TOKEN` (como en `main`) y V1 con él; 3 pasadas por
   variante contra Clef. Las filas y los resultados (por fila: la p de cada pasada y la clase; por
