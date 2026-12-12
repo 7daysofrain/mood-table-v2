@@ -26,7 +26,7 @@
 - [x] 1.1 D139 en `docs/idea-mood-table.md` §10: la descripción de la regla, de SonarCloud con un token
   propio y de solo lectura del babysitter; matiza D114 y D117 (`design.md` decisiones 1 y 2).
   Verificar: cita este change y `MOO-198`, y es el siguiente número libre.
-- [ ] 1.2 **(test en rojo)** La descripción de una regla, en `adapters/sonar-rules.test.ts` (nuevo),
+- [x] 1.2 **(test en rojo)** La descripción de una regla, en `adapters/sonar-rules.test.ts` (nuevo),
   con las respuestas de `api/rules/show` de S9382, S5332 y S7044 grabadas como fixtures:
   - pide `api/rules/show` con la regla, la organización y `Authorization: Bearer`;
   - da la introducción, la causa y los párrafos de «Exceptions» de cualquier sección, en ese orden y en
