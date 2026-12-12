@@ -78,7 +78,7 @@
 
   Cerrar la PR sin integrar. Verificar: lo visto queda anotado en la PR de la tarea, con la URL de las
   trazas.
-- [ ] 1.9 Borrar `.spikes/moo-198/` antes de integrar; la PR enlaza el commit de 1.6.
+- [x] 1.9 Borrar `.spikes/moo-198/` antes de integrar; la PR enlaza el commit de 1.6.
   Verificar: `git ls-files .spikes/moo-198` no da nada.
 
 ## 2. MOO-218 · infra
