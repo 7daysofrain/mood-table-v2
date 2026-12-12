@@ -30,12 +30,17 @@ function sonarCloud() {
   });
 }
 
-function rules(fetch: typeof globalThis.fetch, token: string | null = 'sonar-token') {
+function rules(
+  fetch: typeof globalThis.fetch,
+  token: string | null = 'sonar-token',
+  timeoutMs?: number,
+) {
   const logged: string[] = [];
   const sonarRules = createSonarRules({
     url: 'https://sonarcloud.io',
     organization: '7daysofrain',
     token,
+    timeoutMs,
     fetch,
     log: (line) => logged.push(line),
   });
@@ -184,5 +189,17 @@ describe('si SonarCloud falla (change pr-sonar-issue-context, decisión 1)', () 
     failing = false;
     await expect(sonarRules.description('typescript:S9382')).resolves.not.toBeNull();
     expect(calls).toHaveLength(2);
+  });
+
+  it('si no responde a tiempo, no da descripción y se deja en el log', async () => {
+    // Un SonarCloud colgado: solo acaba cuando se cancela la petición.
+    const hung: typeof globalThis.fetch = (_input, init) =>
+      new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => reject(init.signal?.reason as Error));
+      });
+    const { sonarRules, logged } = rules(hung, 'sonar-token', 20);
+
+    await expect(sonarRules.description('typescript:S9382')).resolves.toBeNull();
+    expect(logged).toHaveLength(1);
   });
 });

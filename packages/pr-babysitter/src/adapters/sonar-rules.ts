@@ -9,8 +9,9 @@
  *   sección**, en texto plano: el resto de `how_to_fix` es código de ejemplo por *framework*, y
  *   `resources`, enlaces.
  * - **Se guarda por regla mientras el proceso vive**, también la de una regla sin descripción. Un
- *   fallo (red, 401, 5xx) no se guarda ni se reintenta: se deja en el log y la incidencia se tría
- *   sin descripción.
+ *   fallo (red, 401, 5xx, o SonarCloud que no responde en 10 s) no se guarda ni se reintenta: se
+ *   deja en el log y la incidencia se tría sin descripción. Sin el límite de tiempo, un SonarCloud
+ *   colgado pararía el triaje del push.
  */
 
 export interface SonarRulesOptions {
@@ -20,6 +21,8 @@ export interface SonarRulesOptions {
   /** El token de solo lectura del babysitter; `null` si no se ha configurado. */
   token: string | null;
   log: (line: string) => void;
+  /** Cuánto se espera la respuesta de SonarCloud. Por defecto, 10 s. */
+  timeoutMs?: number;
   /** Para los tests; por defecto, el `fetch` de Node. */
   fetch?: typeof globalThis.fetch;
 }
@@ -44,6 +47,7 @@ export function createSonarRules({
   organization,
   token,
   log,
+  timeoutMs = 10_000,
   fetch = globalThis.fetch,
 }: SonarRulesOptions): SonarRules {
   const descriptions = new Map<string, Promise<string | null>>();
@@ -52,7 +56,10 @@ export function createSonarRules({
     const endpoint = new URL('/api/rules/show', url);
     endpoint.searchParams.set('key', rule);
     endpoint.searchParams.set('organization', organization);
-    const response = await fetch(endpoint, { headers: { authorization: `Bearer ${token}` } });
+    const response = await fetch(endpoint, {
+      headers: { authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(timeoutMs),
+    });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const body = (await response.json()) as {
       rule?: { descriptionSections?: DescriptionSection[] };
