@@ -83,39 +83,44 @@
 
 ## 2. MOO-218 · infra
 
-- [ ] 2.1 D140 en `docs/idea-mood-table.md` §10: el fichero entero de cada incidencia, con un límite de
+> **Cerrada por la puerta de la medición (12-dic), sin código:** antes de implementar, una prueba previa
+> de V3 con un apaño en el script de 1.6 (commit `ecc6d07` de la PR #247) no mejoró el triaje
+> (`design.md`, «Resultado de la medición»). El usuario decidió cerrarla con ese resultado: no hay
+> commits de código que revertir, y los pasos de código, documentación y prueba a mano se saltan.
+
+- [x] 2.1 *(con el resultado de la prueba previa de V3: D140 nace* Obsoleta*)* D140 en `docs/idea-mood-table.md` §10: el fichero entero de cada incidencia, con un límite de
   seguridad de 100 KB y, por encima, la cabecera y la ventana; matiza D118 (`design.md` decisión 3).
   Verificar: cita este change y `MOO-198`.
-- [ ] 2.2 **(test en rojo)** El código de una incidencia, en `adapters/sonar-issues.test.ts`:
+- [x] 2.2 *(saltado: sin código)* **(test en rojo)** El código de una incidencia, en `adapters/sonar-issues.test.ts`:
   - un fichero de hasta 100 KB va entero, numerado y con `>>` en la línea de la incidencia, y con
     `codeScope: 'file'`; una incidencia del fichero entero, sin marca;
   - uno de más de 100 KB da la cabecera (las primeras líneas de comentario o en blanco) y debajo la
     ventana de 25 antes a 15 después, con `codeScope: 'window'`; sin cabecera, solo la ventana;
   - una línea fuera del fichero, o un fichero que no llega, siguen dando `code: null`;
   - `around` no cambia: el código del último push de un comentario del revisor sigue siendo la ventana.
-- [ ] 2.3 La función nueva en `adapters/sonar-issues.ts`. Todavía no la usa nadie.
+- [x] 2.3 *(saltado: sin código)* La función nueva en `adapters/sonar-issues.ts`. Todavía no la usa nadie.
   Verificar: los tests de 2.2 en verde; `pnpm lint` y `pnpm typecheck` en verde.
-- [ ] 2.4 **(test en rojo)** El código en el triaje:
+- [x] 2.4 *(saltado: sin código)* **(test en rojo)** El código en el triaje:
   - **`adapters/findings.test.ts`:** cada incidencia lleva el código de la función nueva y su
     `codeScope`.
   - **`core/graph.test.ts`:** una incidencia en un fichero de más de 100 KB llega al modelo falso y sale
     con su clase, no *exige criterio*; su hallazgo tiene `codeScope: 'window'`.
-- [ ] 2.5 La implementación: `codeScope` en el hallazgo `sonarIssue` (`core/triage.ts`) y `findings.ts`
+- [x] 2.5 *(saltado: sin código)* La implementación: `codeScope` en el hallazgo `sonarIssue` (`core/triage.ts`) y `findings.ts`
   con la función nueva. El límite, una constante del adaptador.
   Verificar: los tests de 2.4 en verde, y todos los demás; `pnpm lint` y `pnpm typecheck` en verde.
-- [ ] 2.6 **Medición V2 frente a V3** (y frente a la variante integrada en la sección 1): el script de
+- [x] 2.6 *(hecho como prueba previa de V3, una pasada y sin V2: las pasadas de 1.6 salieron idénticas)* **Medición V2 frente a V3** (y frente a la variante integrada en la sección 1): el script de
   1.6, recuperado de su commit, con el límite a 0 para V2 (siempre cabecera y ventana) y a 100 KB para
   V3. Los resultados, a «Resultado de la medición» de `design.md`, y el script a un commit propio.
   Verificar: la puerta de `design.md` decisión 4. Si gana V2, el límite se queda en 0 y la spec,
   `design.md` decisión 3 y D140 se corrigen antes de seguir. Si no pasa ninguna, ver *Puerta de la
   medición* arriba.
-- [ ] 2.7 Documentación, con el resultado de 2.6 en D140:
+- [x] 2.7 *(saltado: no cambia la ventana)* Documentación, con el resultado de 2.6 en D140:
   - `docs/umbrales-para-specs.md`: el límite de 100 KB en lugar de la ventana de 25 antes y 15 después,
     con su fuente;
   - `docs/arquitectura.md` §2 «PR Babysitter», si describe la ventana.
 
   Verificar: los documentos no contradicen la spec.
-- [ ] 2.8 Prueba a mano, con el babysitter en local y LangSmith, contra una PR de prueba contra `main`
+- [x] 2.8 *(saltado: sin código)* Prueba a mano, con el babysitter en local y LangSmith, contra una PR de prueba contra `main`
   con una incidencia nueva de SonarQube en un fichero cuyo porqué está lejos de la línea (p. ej., un
   `await` en un bucle con el comentario en la cabecera):
   - el resumen del push trae la incidencia con su clase;
@@ -125,7 +130,7 @@
 
   Cerrar la PR sin integrar. Verificar: lo visto queda anotado en la PR de la tarea, con la URL de la
   traza.
-- [ ] 2.9 Borrar `.spikes/moo-198/` antes de integrar; la PR enlaza el commit de 2.6.
+- [x] 2.9 *(no hay `.spikes/moo-198/` en esta rama)* Borrar `.spikes/moo-198/` antes de integrar; la PR enlaza el commit de 2.6.
   Verificar: `git ls-files .spikes/moo-198` no da nada.
 
 ## Workflow follow-up
