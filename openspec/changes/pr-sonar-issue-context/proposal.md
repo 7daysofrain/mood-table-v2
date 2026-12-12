@@ -21,9 +21,10 @@ contexto y medirlo antes de decidir si hace falta un segundo modelo (`MOO-197`, 
   (`root_cause`) y los párrafos de excepciones, en texto plano, leídos de SonarCloud
   (`api/rules/show`) con un token de solo lectura propio del sistema. SonarCloud no la da sin
   autenticar (comprobado el 12-dic). Se guarda por regla mientras el proceso vive.
-- **El fichero entero llega en lugar de la ventana de 40 líneas**, con la línea de la incidencia
+- ~~**El fichero entero llega en lugar de la ventana de 40 líneas**, con la línea de la incidencia
   marcada, hasta un límite de seguridad de 100 KB. Por encima, la cabecera del fichero y la ventana
-  de hoy.
+  de hoy.~~ **Descartado al medirlo (12-dic):** no mejora el triaje (D140, `design.md`, «Resultado de
+  la medición»).
 - **Lo que falta no cambia la clase:** si SonarCloud no da la descripción, o el fichero pasa del
   límite, la incidencia se tría con lo que sí se ha reunido, como hoy, y el hallazgo registra qué
   faltó. Sin el código, sigue saliendo *exige criterio* sin preguntar, como hoy.
