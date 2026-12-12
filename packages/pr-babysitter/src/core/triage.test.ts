@@ -64,6 +64,7 @@ function sonarIssue(overrides: Partial<Extract<Finding, { source: 'sonarIssue' }
     line: 58,
     message: 'Unexpected `await` inside a loop.',
     code: '>>   58 |       await sleep(POLL_INTERVAL_MS, undefined, { signal });',
+    ruleDescription: null,
     ...overrides,
   };
 }

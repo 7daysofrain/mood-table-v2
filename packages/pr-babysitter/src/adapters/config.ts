@@ -65,6 +65,14 @@ const envSchema = z.object({
     .transform((name) => name.trim()),
   // Separadas por comas. Sin ningún nombre (`,`), no se relanza ninguna.
   RERUN_CHECKS: z.string().default('test,e2e').transform(names),
+  // SonarCloud, para la descripción de la regla de cada incidencia (change pr-sonar-issue-context,
+  // decisión 1; D139). El token es opcional: sin él (o vacío), las incidencias van sin descripción.
+  SONAR_TOKEN: z
+    .string()
+    .optional()
+    .transform((token) => token?.trim() || null),
+  SONAR_ORGANIZATION: z.string().trim().min(1).default('7daysofrain'),
+  SONAR_URL: z.url('no es una URL').default('https://sonarcloud.io'),
   // El fixer del compose (change pr-fixer, decisión 4). Sin él, el sistema no arregla.
   FIXER_URL: z.url('no es una URL').optional(),
   // La vuelta atrás del arreglo (decisión 11): con `false`, avisa en vez de arreglar.
@@ -145,6 +153,12 @@ export interface Config {
    */
   rerunChecks: string[];
   /**
+   * SonarCloud, de donde sale la descripción de la regla de cada incidencia (change
+   * pr-sonar-issue-context, decisión 1; D139): su URL, la organización y el token de solo lectura
+   * del babysitter, propio y no el de la CI. `token` es `null` sin `SONAR_TOKEN`: no se pide nada.
+   */
+  sonar: { url: string; organization: string; token: string | null };
+  /**
    * El arreglo (change pr-fixer, decisiones 3, 8 y 11): dónde está el *fixer*, si se arregla, el tope
    * de gasto de cada PR en dólares y cuánto se espera un trabajo desde que se pide. `null` sin
    * `FIXER_URL`: el sistema no arregla.
@@ -216,6 +230,11 @@ export function loadConfig(env: Record<string, string | undefined>): ConfigResul
       triageRuleChecks: vars.TRIAGE_RULE_CHECKS,
       triageSonarIssuesCheck: vars.TRIAGE_SONAR_ISSUES_CHECK,
       rerunChecks: vars.RERUN_CHECKS,
+      sonar: {
+        url: vars.SONAR_URL,
+        organization: vars.SONAR_ORGANIZATION,
+        token: vars.SONAR_TOKEN,
+      },
       fix:
         vars.FIXER_URL === undefined
           ? null

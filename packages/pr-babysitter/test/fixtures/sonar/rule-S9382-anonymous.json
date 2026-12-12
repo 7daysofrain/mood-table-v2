@@ -1,0 +1,9 @@
+{
+  "rule": {
+    "key": "typescript:S9382",
+    "repo": "typescript",
+    "name": "Promises should not be awaited sequentially in a loop",
+    "severity": "MINOR",
+    "lang": "ts"
+  }
+}
