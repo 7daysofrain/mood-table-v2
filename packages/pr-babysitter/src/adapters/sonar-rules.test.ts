@@ -94,6 +94,18 @@ describe('qué parte de la descripción (change pr-sonar-issue-context, decisió
     expect(description).not.toMatch(/[ \t]{2,}| \n|\n /);
   });
 
+  it('un HTML con muchos `<` sin cerrar no tarda (S8786)', async () => {
+    // Con `[^>]*` en las etiquetas, este texto tardaba unos 3 s: cada `<` recorría el resto.
+    const unclosed = '<p '.repeat(40_000);
+    const { fetch } = fakeFetch(() =>
+      json(JSON.stringify({ rule: { descriptionSections: [{ key: 'introduction', content: unclosed }] } })),
+    );
+    const started = performance.now();
+    await rules(fetch).sonarRules.description('typescript:S9382');
+
+    expect(performance.now() - started).toBeLessThan(500);
+  });
+
   it('añade los párrafos de «Exceptions» de otra sección, sin su código de ejemplo', async () => {
     const { fetch } = sonarCloud();
     const description = await rules(fetch).sonarRules.description('typescript:S5332');

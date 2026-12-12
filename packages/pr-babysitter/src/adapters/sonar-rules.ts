@@ -122,9 +122,10 @@ const ENTITIES: Record<string, string> = {
 /** El texto de un HTML: sin etiquetas, con las entidades resueltas y los espacios juntos. */
 function plain(html: string): string {
   return html
-    // Un bloque separa palabras; una etiqueta de línea (`<code>`, `<a>`), no.
-    .replace(/<\/?(?:p|li|ul|ol|h[1-6]|pre|br|div|table|tr|td|th)\b[^>]*>/gi, ' ')
-    .replace(/<[^>]*>/g, '')
+    // Un bloque separa palabras; una etiqueta de línea (`<code>`, `<a>`), no. Una etiqueta acaba en el
+    // primer `<` o `>`: con `[^>]*`, un HTML con muchos `<` sin cerrar costaría tiempo cuadrático.
+    .replace(/<\/?(?:p|li|ul|ol|h[1-6]|pre|br|div|table|tr|td|th)\b[^<>]*>/gi, ' ')
+    .replace(/<[^<>]*>/g, '')
     .replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (entity, name: string) => {
       if (name.startsWith('#x') || name.startsWith('#X')) {
         return String.fromCodePoint(Number.parseInt(name.slice(2), 16));
