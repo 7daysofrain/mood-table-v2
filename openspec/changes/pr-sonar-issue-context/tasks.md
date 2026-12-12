@@ -68,7 +68,7 @@
     regla sale de SonarCloud).
 
   Verificar: los documentos no contradicen la spec.
-- [ ] 1.8 Prueba a mano, con el babysitter en local, `SONAR_TOKEN` en el `.env` y LangSmith, contra una
+- [x] 1.8 Prueba a mano, con el babysitter en local, `SONAR_TOKEN` en el `.env` y LangSmith, contra una
   PR de prueba contra `main` con una incidencia nueva de SonarQube (p. ej., un ternario anidado):
   - el resumen del push trae la incidencia con su clase;
   - en LangSmith, el hilo de la PR tiene la rama `preguntarModelo` de la incidencia, con la descripción
