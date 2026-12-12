@@ -13,13 +13,15 @@
  *   decisión 2).
  * - **De la comprobación que lista las incidencias nuevas de SonarQube:** cada incidencia que
  *   anota, con el código de alrededor de su línea (`sonar-issues.ts`; change pr-sonar-issue-triage,
- *   decisión 5). La comprobación solo es un hallazgo si no anota ninguna legible.
+ *   decisión 5) y la descripción de su regla (`sonar-rules.ts`; change pr-sonar-issue-context,
+ *   decisión 1). La comprobación solo es un hallazgo si no anota ninguna legible.
  */
 import type { Findings } from '../core/ports.ts';
 import type { CheckFinding, Finding, SonarIssueCount } from '../core/triage.ts';
 import { type CheckContextGitHub, readCheckContext } from './check-context.ts';
 import type { ReviewThread } from './github.ts';
 import { around, readSonarIssues, type SonarIssuesGitHub } from './sonar-issues.ts';
+import type { SonarRules } from './sonar-rules.ts';
 
 /** El revisor: su cuenta, su nombre y cómo se lee uno de sus comentarios. */
 export interface FindingsReviewer {
@@ -37,6 +39,8 @@ export interface FindingsOptions {
   reviewer: FindingsReviewer;
   /** El nombre de la comprobación que lista las incidencias nuevas de SonarQube. */
   sonarIssuesCheck: string;
+  /** La descripción de la regla de cada incidencia; `null` si no llega. */
+  sonarRules: SonarRules;
   github: CheckContextGitHub &
     SonarIssuesGitHub & {
       getPullRequest(pullRequestNumber: number): Promise<{ title: string; body: string }>;
@@ -44,7 +48,12 @@ export interface FindingsOptions {
     };
 }
 
-export function createFindings({ reviewer, sonarIssuesCheck, github }: FindingsOptions): Findings {
+export function createFindings({
+  reviewer,
+  sonarIssuesCheck,
+  sonarRules,
+  github,
+}: FindingsOptions): Findings {
   /**
    * Los hallazgos de una comprobación que falla: ella misma, o cada incidencia que anota si es la de
    * las incidencias de SonarQube, con cuántas trae y cuántas se trían.
@@ -60,8 +69,16 @@ export function createFindings({ reviewer, sonarIssuesCheck, github }: FindingsO
       const annotations = run?.app === 'github-actions' ? await github.annotations(run.id) : null;
       const read = annotations ? await readSonarIssues(github, sha, annotations) : null;
       if (read) {
+        // Cada regla, una vez mientras el proceso vive, aunque tenga varias incidencias.
+        const descriptions = await Promise.all(
+          read.issues.map(({ rule }) => sonarRules.description(rule)),
+        );
         return {
-          findings: read.issues.map((issue) => ({ source: 'sonarIssue', ...issue })),
+          findings: read.issues.map((issue, index) => ({
+            source: 'sonarIssue',
+            ...issue,
+            ruleDescription: descriptions[index] ?? null,
+          })),
           count: { total: read.total, triaged: read.issues.length },
         };
       }

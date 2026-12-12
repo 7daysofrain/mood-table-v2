@@ -101,6 +101,12 @@ export const findingSchema = z.discriminatedUnion('source', [
     message: z.string(),
     /** Las líneas de alrededor en el commit del push, numeradas. */
     code: z.string().nullable(),
+    /**
+     * La descripción de su regla en texto plano: introducción, causa y excepciones (change
+     * pr-sonar-issue-context, decisiones 1 y 2). `null` si SonarCloud no la da: en la traza, es lo
+     * que dice que faltó.
+     */
+    ruleDescription: z.string().nullable(),
   }),
 ]);
 

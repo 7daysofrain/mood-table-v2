@@ -49,7 +49,7 @@
     `SONAR_URL` (`https://sonarcloud.io`) por defecto.
   - **`core/graph.test.ts`:** una incidencia sin descripción llega al modelo falso y sale con su clase,
     no *exige criterio*; su hallazgo, en el estado del hilo, tiene `ruleDescription: null`.
-- [ ] 1.5 La implementación: `ruleDescription` en el hallazgo `sonarIssue` (`core/triage.ts`);
+- [x] 1.5 La implementación: `ruleDescription` en el hallazgo `sonarIssue` (`core/triage.ts`);
   `findings.ts` con `sonar-rules.ts`; `decision-model.ts`; la configuración en `config.ts` y
   `.env.example`; el montaje en `main.ts` y `studio.ts` (en Studio, una descripción falsa).
   Verificar: los tests de 1.4 en verde, y todos los demás; `pnpm lint` y `pnpm typecheck` en verde.

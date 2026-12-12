@@ -22,6 +22,7 @@ import { createFixerClient } from './adapters/fixer-client.ts';
 import { createAppTokenProvider } from './adapters/app-token.ts';
 import { createGitHubReader } from './adapters/github.ts';
 import { createLinearNotifier } from './adapters/linear.ts';
+import { createSonarRules } from './adapters/sonar-rules.ts';
 import { createTriageSummaries } from './adapters/triage-summary.ts';
 import { createDriver, runDriver } from './core/driver.ts';
 
@@ -81,6 +82,9 @@ const driver = createDriver({
   findings: createFindings({
     reviewer: { login: config.githubReviewer, name: 'Codex', parse: parseCodexFinding },
     sonarIssuesCheck: config.triageSonarIssuesCheck,
+    // La descripción de la regla de cada incidencia, de SonarCloud con el token del babysitter
+    // (change pr-sonar-issue-context, decisión 1; D139). Sin token, las incidencias van sin ella.
+    sonarRules: createSonarRules({ ...config.sonar, log }),
     github,
   }),
   decisionModel: createDecisionModel({
