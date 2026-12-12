@@ -124,4 +124,14 @@ describe('la cola de trabajos (design.md decisión 4)', () => {
       await rm(dir, { recursive: true, force: true });
     }
   });
+
+  it('un trabajo encolado antes de la descripción de la regla sigue, sin ella (change pr-sonar-issue-context)', () => {
+    const store = new JobStore(':memory:');
+    // Como lo guardaba la versión de antes: sin el campo.
+    const before: Record<string, unknown> = { ...sonar };
+    delete before.ruleDescription;
+    store.enqueue({ ...fixJob(), findings: [before as unknown as typeof sonar] });
+
+    expect(store.next()?.findings).toEqual([{ ...sonar, ruleDescription: null }]);
+  });
 });
