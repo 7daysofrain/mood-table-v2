@@ -23,7 +23,7 @@
 
 ## 1. MOO-217 · infra
 
-- [ ] 1.1 D139 en `docs/idea-mood-table.md` §10: la descripción de la regla, de SonarCloud con un token
+- [x] 1.1 D139 en `docs/idea-mood-table.md` §10: la descripción de la regla, de SonarCloud con un token
   propio y de solo lectura del babysitter; matiza D114 y D117 (`design.md` decisiones 1 y 2).
   Verificar: cita este change y `MOO-198`, y es el siguiente número libre.
 - [ ] 1.2 **(test en rojo)** La descripción de una regla, en `adapters/sonar-rules.test.ts` (nuevo),
