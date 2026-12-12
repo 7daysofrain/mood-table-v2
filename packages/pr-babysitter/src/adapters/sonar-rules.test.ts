@@ -2,7 +2,8 @@
  * La descripción de la regla de una incidencia de SonarQube (change pr-sonar-issue-context,
  * decisiones 1 y 2), con respuestas de `api/rules/show` de SonarCloud en `test/fixtures/sonar/`,
  * grabadas el 12-dic: `rule-S9382.json`, `rule-S5332.json` y `rule-S7044.json` con el token del
- * babysitter, y `rule-S9382-anonymous.json` sin token, que no trae la descripción.
+ * babysitter, y `rule-S9382-anonymous.json` sin token, que no trae la descripción. Recortadas a la
+ * clave, el nombre, la severidad, el lenguaje y `descriptionSections`.
  */
 import { readFile } from 'node:fs/promises';
 
