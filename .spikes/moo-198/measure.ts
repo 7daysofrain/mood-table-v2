@@ -127,6 +127,14 @@ const model = createDecisionModel({
   apiKey: env.DECISION_MODEL_API_KEY!,
 });
 
+function whole(text: string, line: number): string {
+  return text
+    .replace(/\r?\n$/, '')
+    .split(/\r?\n/)
+    .map((content, index) => `${index + 1 === line ? '>>' : '  '} ${String(index + 1).padStart(4)} | ${content}`)
+    .join('\n');
+}
+
 /** El triaje de una fila como en producción: `findings.read` con su anotación y sin hilos. */
 async function read(issue: Issue) {
   const annotation: CheckAnnotation = {
@@ -145,6 +153,11 @@ async function read(issue: Issue) {
   });
   const { context, findings: [finding] } = await findings.read(issue.pr, issue.sha, ['sonar-issues']);
   if (finding?.source !== 'sonarIssue') throw new Error(`Sin incidencia: ${issue.file}:${issue.line}`);
+  // Apaño de V3, antes de MOO-218: el fichero entero, numerado y con `>>` en su línea.
+  if (variant === 'V3') {
+    const text = await reader.fileAt(issue.sha, issue.file);
+    if (text !== null) finding.code = whole(text, issue.line);
+  }
   return { context, finding };
 }
 
