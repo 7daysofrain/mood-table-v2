@@ -91,6 +91,10 @@ más sobre los 3.900 de D124.
 
 ### 3. El fichero entero, con un límite de seguridad de 100 KB
 
+> **Descartada (12-dic), sin implementarse:** la prueba previa de V3 no mejora el triaje («Resultado de
+> la medición»), y `MOO-218` se cierra con ese resultado, sin código ni la medición de V2 frente a V3.
+> El código de una incidencia sigue siendo la ventana de D118. D140 queda *Obsoleta*.
+
 `sonar-issues.ts` gana una función nueva para el código de una incidencia (`around` se queda como
 está, para el revisor):
 
@@ -182,7 +186,8 @@ como mucho.
 2. **`MOO-217`:** la descripción, medida (V0 frente a V1). Si pasa la puerta, el mantenedor pone
    `SONAR_TOKEN` en el `.env` del contenedor de casa y lo recrea desde `main`.
 3. **`MOO-218`, en una rama que sale de `main`** después de integrar `MOO-217` (con el código o solo
-   con el resultado): el fichero, medido (V2 y V3).
+   con el resultado): el fichero, medido (V2 y V3). **Hecho (12-dic) solo con el resultado:** la
+   prueba previa de V3 no mejora y el contenedor no cambia.
 
 Para volver atrás, se revierte la PR. Sin `SONAR_TOKEN`, el triaje funciona sin descripción.
 
