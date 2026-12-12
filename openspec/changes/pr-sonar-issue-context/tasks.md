@@ -83,7 +83,7 @@
 
 ## 2. MOO-218 · infra
 
-- [ ] 2.1 D140 en `docs/idea-mood-table.md` §10: el fichero entero de cada incidencia, con un límite de
+- [x] 2.1 *(con el resultado de la prueba previa de V3: D140 nace* Obsoleta*)* D140 en `docs/idea-mood-table.md` §10: el fichero entero de cada incidencia, con un límite de
   seguridad de 100 KB y, por encima, la cabecera y la ventana; matiza D118 (`design.md` decisión 3).
   Verificar: cita este change y `MOO-198`.
 - [ ] 2.2 **(test en rojo)** El código de una incidencia, en `adapters/sonar-issues.test.ts`:
