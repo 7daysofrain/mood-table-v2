@@ -125,7 +125,10 @@ Spanish**, using the glossary of the epic's source document.
    on the worktree's branch (the same reason as `/capture`'s capturer, D112). It returns a verdict
    (lista, con fallos or partir), the talla and, when they apply, the fallos or the proposed split.
 
-9. **Gate 2 (final, brief).** Show, in one-line bullets:
+9. **Gate 2 (final, brief).** If the verdict is **partir**, show only the verdict and the proposed
+   stories, then stop: the criteria would be rewritten in the new stories, so listing them is noise.
+   Nothing is saved, and the user creates the new stories with `/create-story` and refines each one.
+   Otherwise, show, in one-line bullets:
    - each criterion by its scenario title;
    - the non-goals added, and the relations and open questions you propose;
    - the verdict of `verify-story`, with its fallos or its split, and the talla.
@@ -134,8 +137,6 @@ Spanish**, using the glossary of the epic's source document.
    - **lista**: wait for approval.
    - **con fallos**: say which ones you would fix and how, in one line each, and let the user decide
      (fix them, or approve as is).
-   - **partir**: show the proposed stories and stop. Nothing is saved: the user creates the new
-     stories with `/create-story` and refines each one.
 
    If the user changes anything at this gate (including fixing a fallo), apply it and run step 8's
    subagent again on the new draft, once per change, and show its new verdict. Nothing is written to

@@ -61,10 +61,10 @@ con fallos: fixing a story that is going to be split is wasted work.
 
 ```
 Veredicto: <lista | con fallos | partir>
-Talla: <XS | S | M | L | XL> · <motivo en una línea>
-Fallos: <una viñeta por fallo: qué, dónde (escenario o sección) y por qué; o "ninguno">
+Talla: <XS | S | M | L | XL> · <motivo en una línea: qué la hace de ese tamaño, no cuántos criterios tiene>
+Fallos: <una viñeta por fallo: qué, dónde (escenario o sección) y por qué; o "ninguno", que es también lo que va con partir>
 Partir: <si el veredicto es partir, una viñeta por historia propuesta con su comportamiento observable; si no, "no">
-Fuentes: <cada fichero que has leído>
+Fuentes: <cada fichero que has leído, con su ruta desde la raíz del repo>
 ```
 
 ## Guidelines
