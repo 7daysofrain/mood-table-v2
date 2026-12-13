@@ -139,6 +139,10 @@ en su propia descripción. Un *spike* no lleva tareas: es una sola PR (`workflow
     **revisión automática de Codex** (*Automatic review*) en cada PR que no es borrador y en cada push
     (D62). Si no ha revisado el último push, se pide con un comentario `@codex review`.
 - PR: `Fixes MOO-n` con el ID de la **historia** (o de la tarea de una épica técnica, o del *spike*).
+- **Excepción: la PR del PRD de una épica nueva** (`/create-prd`). Su rama no lleva el ID de la épica
+  (`7daysofrain/prd-<nombre>`) y la PR dice `Related to MOO-n`, que la enlaza sin mover su estado:
+  con el ID en la rama o con `Fixes`, integrarla cerraría la épica, que solo se cierra con sus hijas
+  (§2), y con `Refs` pasaría a *In Review*.
   Commits: `Refs MOO-n` (nunca `Fixes`).
 - *Linkbacks* activados también en **repos públicos**, con descripción: la PR muestra la historia de la
   que sale (trazabilidad pública). *Link commits to issues* desactivado (no hace falta).
