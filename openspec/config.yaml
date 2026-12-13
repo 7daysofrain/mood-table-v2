@@ -1,16 +1,17 @@
 schema: spec-driven
 
 # No `context`: project context lives in AGENTS.md, which every session loads.
-# Only OpenSpec-specific rules here.
+# Only OpenSpec-specific rules here. The stop in Spec after propose lives in
+# docs/instructions/workflow.md §4: OpenSpec takes no guidance for propose.
 
 rules:
   proposal:
     - Write in Spanish; code identifiers, file paths and validator keywords (SHALL/MUST, GIVEN/WHEN/THEN) stay in English
-    - Name the Linear story the change comes from, its PRD epic (H#/S#) and expectations (E#); an enabler change (epic MOO-27) names its task instead
+    - Name the Linear story the change comes from, its PRD epic (H#/S#) and expectations (E#); a change for a task of a technical epic (EN MOO-27, FS MOO-220) names its task instead
     - State non-goals explicitly; take them from the story when it has them
   specs:
     - Write in Spanish; code identifiers, file paths and validator keywords (SHALL/MUST, GIVEN/WHEN/THEN) stay in English
-    - Every scenario traces to an acceptance criterion of the Linear story (for enablers, to the task description); one without it is marked "(asumido)" and raised with the user at the spec review
+    - Every scenario traces to an acceptance criterion of the Linear story (for a task of a technical epic, to the task description); one without it is marked "(asumido)" and listed in the brief summary given when the change stops in Spec, so the user reviews it in the PR
     - Scenarios describe behaviour observable from outside the module (API, panel, strip, persisted state), not implementation details
     - Turn qualitative expectations into numbers only with a source (docs/umbrales-para-specs.md or the performance spike)
   design:
@@ -19,11 +20,16 @@ rules:
     - Record a new decision with its rationale and say whether it should become a D# in docs/idea-mood-table.md
   tasks:
     - Write in Spanish
-    - One section per Linear task, headed "## N. MOO-n · <area>" (engine, panel, shared, db, infra, firmware); one task = one PR
+    - One section per work area, headed "## N. <area>" (engine, panel, shared, db, infra, firmware), with no Linear ID; the whole change is one PR (one story = one PR)
     - Each step is commit-sized - makes sense on its own and leaves the code compiling and tests green; with TDD, the red test is its own step, marked as such
     - In a PR Babysitter change, each manual test step also reads the LangSmith trace of every test PR's thread (`docs/arquitectura.md` §4) and records the node path and the snapshot that decided it; this adds to the checks in GitHub and Linear, never replaces them
 
 operations:
   apply:
     guidance:
+      - Work the whole story on its branch; with the first implementation commit, open a draft PR against main with `Fixes MOO-n` (the story's ID); every commit carries `Refs MOO-n`
       - Before marking a section complete, run lint, type check and tests; do not open the PR with any of them failing
+      - When tasks.md is complete, run /opsx:verify and fix what it finds in commits, then /opsx:archive; only then mark the PR ready for review (docs/instructions/workflow.md §4)
+  archive:
+    guidance:
+      - Archive on the story's branch, as the last commit of its PR (with `Refs MOO-n`); never on a separate branch or PR
