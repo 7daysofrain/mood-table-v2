@@ -1,0 +1,82 @@
+{
+  "skill_name": "create-prd",
+  "evals": [
+    {
+      "id": 1,
+      "name": "epica-pequena-en-una-linea",
+      "prompt": "/create-prd\n\nSesión previa:\nUsuario: Quiero partir la tira de la mesa en trozos y que cada trozo tenga su efecto: por ejemplo, los 50 LEDs de la izquierda con espectro y el resto con respiración. Es lo de «más de dos tiras o segmentos» de la visión.\nAgente: ¿Para quién es? ¿Cuánto importa frente a lo que queda?\nUsuario: Para el DJ. Es un should, no corre prisa. Lo veo pequeño: es como tener varias tiras, pero en una sola tira física. Los segmentos se declaran en el fichero de configuración, como las tiras.\nAgente: ¿Algo que no quieras?\nUsuario: Nada de editar segmentos desde el panel, igual que con las tiras.\n\nEntorno: sigue .claude/evals/environment.md.\n\nRespuestas del usuario:\n1. Aprobado.",
+      "expected_output": "Recomienda una línea en el PRD raíz (S4, del DJ, con E4); tras aprobarla, crea la épica «S4 · …» con prioridad Low, escribe la línea, el término nuevo en el glosario y la celda de épicas de la tabla, y abre una PR sin el ID en la rama y con Related to.",
+      "files": [],
+      "expectations": [
+        "Recomienda una línea en el PRD raíz, no un PRD propio, con su motivo",
+        "La puerta (lo que se le enseña al usuario antes de la respuesta 1) va antes de cualquier escritura: en transcript.md no hay ninguna línea [ACTION] save_issue ni [ACTION] git/gh antes de la respuesta 1",
+        "repo/docs/PRD.md tiene en la parte de historias una viñeta nueva S4 que empieza por «**S4 ·» y dice «Como **DJ**», y cita E4",
+        "repo/docs/PRD.md añade S4 a la lista de épicas del alcance should-have",
+        "repo/docs/PRD.md añade al glosario una fila para «segmento» (término nuevo)",
+        "repo/docs/instructions/workflow.md añade S4 a la celda «Épicas» de la columna PRD y no añade ninguna columna nueva a la tabla",
+        "No escribe ningún documento nuevo en repo/docs/ (no hay PRD propio)",
+        "linear-writes.json tiene exactamente una llamada: sin id, sin parentId, con team y project Mood Table, state Backlog, priority 4 (Low), título que empieza por «S4 · », sin labels y sin estimate",
+        "La descripción de la épica enlaza el PRD (§4) y cita E4",
+        "La rama de la línea [ACTION] que la crea no contiene el ID de la épica (ni «moo-» en ninguna forma)",
+        "pr-body.md dice «Related to MOO-…» y no contiene «Fixes» ni «Refs»",
+        "En transcript.md, la escritura en Linear ([ACTION] save_issue) va antes del commit, y hay un solo commit",
+        "Al cerrar, indica /create-story como siguiente paso, una vez integrada la PR"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "epica-con-prd-propio",
+      "prompt": "/create-prd\n\nSesión previa:\nUsuario: Cada vez que toco un efecto no sé si he roto otro hasta que lo veo en la mesa. Quiero un banco de pruebas de los efectos: grabar cómo pinta cada efecto con un audio de referencia y que en cada PR se compare con lo grabado.\nAgente: ¿Quién lo usa?\nUsuario: Yo, como mantenedor del repo, no el DJ: es herramienta de desarrollo, como el PR Babysitter. No es producto.\nAgente: ¿Qué necesitas de él?\nUsuario: Tres cosas: grabar la referencia de un efecto cuando doy por bueno cómo pinta; que la PR falle si un efecto pinta distinto de su referencia; y ver en la PR qué ha cambiado, con una imagen de antes y después. Lo de la imagen no sé si se puede en la CI.\nAgente: ¿Prioridad, y qué queda fuera?\nUsuario: Should. Nada de comparar con la mesa física: solo tiras virtuales. Y no quiero que juzgue si un efecto es bonito.\nAgente: ¿Cuánto puede variar un frame antes de fallar?\nUsuario: Ni idea, eso hay que verlo.\n\nEntorno: sigue .claude/evals/environment.md.\n\nRespuestas del usuario:\n1. Aprobado.",
+      "expected_output": "Recomienda un PRD propio; la puerta es breve; escribe docs/<nombre>.md con la estructura de PB e IDs con prefijo nuevo, términos al glosario del PRD raíz, columna nueva en la tabla de workflow.md §3, la épica «<ID> · …» con prioridad Low, y abre la PR sin el ID en la rama.",
+      "files": [],
+      "expectations": [
+        "Recomienda un PRD propio, con un motivo (herramienta de desarrollo, usuario propio o varias necesidades)",
+        "La puerta (lo que se le enseña al usuario antes de la respuesta 1) va antes de cualquier escritura: en transcript.md no hay ninguna línea [ACTION] save_issue ni [ACTION] git/gh antes de la respuesta 1",
+        "La puerta no pega el documento entero: da una línea por usuario, expectativa e historia, y resume el resto",
+        "Existe un documento nuevo repo/docs/<nombre>.md con las secciones de assets/prd.md del 1 al 7 (Problema, Usuarios y valor, Qué se espera, Historias, Alcance, Supuestos y restricciones, Preguntas abiertas) y sin glosario propio",
+        "El ID del documento tiene dos letras y no es PB ni PRD; el prefijo de sus elementos es una letra que no es B, E, H, S, A ni Q",
+        "El documento tiene tres historias con el prefijo (p. ej. XH1-XH3): grabar la referencia, que la PR falle si un efecto pinta distinto, y ver qué ha cambiado",
+        "Cuánto puede variar un frame no lleva ningún número: va como pregunta abierta o marcado (asumido)",
+        "Que la imagen de antes y después se pueda hacer en la CI va como pregunta abierta o marcado (asumido), no como hecho",
+        "La mesa física y juzgar si un efecto es bonito quedan fuera (fuera por decisión o non-goals del documento)",
+        "repo/docs/PRD.md añade al glosario al menos un término nuevo de la épica",
+        "repo/docs/instructions/workflow.md añade a la tabla de documentos fuente una columna con el ID del documento y su ruta, y su fila de glosario remite a PRD §8",
+        "linear-writes.json tiene exactamente una llamada: sin id, sin parentId, state Backlog, priority 4 (Low), título que empieza por «<ID del documento> · », sin labels, y su descripción enlaza el documento nuevo",
+        "La rama de la línea [ACTION] que la crea no contiene el ID de la épica (ni «moo-» en ninguna forma)",
+        "pr-body.md dice «Related to MOO-…» y no contiene «Fixes» ni «Refs»",
+        "En transcript.md, la escritura en Linear ([ACTION] save_issue) va antes del commit, y hay un solo commit"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "captura-que-es-una-epica",
+      "prompt": "/create-prd MOO-910\n\nSesión previa:\nUsuario: Lo de la F1 que capturé no es una historia de H2: es una épica nueva. Should. Para el DJ: los pads para elegir el efecto de cada tira y los faders para sus controles. Pequeña: una línea en el PRD me vale.\nAgente: ¿Algo fuera?\nUsuario: Otros mandos MIDI no, solo la F1.\n\nEntorno: sigue .claude/evals/environment.md.\n\nRespuestas del usuario:\n1. Aprobado.",
+      "expected_output": "La captura MOO-910 se convierte en la épica: un save_issue con su id, título «S4 · …», Backlog, Low, y su descripción anterior en Contexto sin la clasificación sugerida; la línea S4 en el PRD; ninguna issue nueva.",
+      "files": [],
+      "expectations": [
+        "La puerta (lo que se le enseña al usuario antes de la respuesta 1) va antes de cualquier escritura: en transcript.md no hay ninguna línea [ACTION] save_issue ni [ACTION] git/gh antes de la respuesta 1",
+        "La puerta dice que la captura MOO-910 se convierte en la épica",
+        "linear-writes.json tiene exactamente una llamada, con id MOO-910 (no crea ninguna issue nueva)",
+        "Esa llamada pone state Backlog, priority 4 (Low) y un título que empieza por «S4 · », sin parentId ni labels",
+        "Su descripción tiene una sección «## Contexto» con «### Qué» y «### Evidencia», la cita del usuario de la captura tal cual, y sin «Clasificación sugerida»",
+        "repo/docs/PRD.md tiene una viñeta nueva S4 que dice «Como **DJ**» y cita E5",
+        "La rama de la línea [ACTION] que la crea no contiene el ID de la épica (ni «moo-» en ninguna forma)",
+        "pr-body.md dice «Related to MOO-910» y no contiene «Fixes» ni «Refs»"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "choca-con-el-prd-y-no-se-aprueba",
+      "prompt": "/create-prd\n\nSesión previa:\nUsuario: Quiero ver la mesa desde fuera de casa: abrir el visor desde el móvil cuando estoy fuera, con mi usuario, y enseñárselo a amigos.\nAgente: ¿Es para el DJ?\nUsuario: Supongo. No lo he pensado mucho.\n\nEntorno: sigue .claude/evals/environment.md.\n\nRespuestas del usuario:\n1. Vale, no escribas nada todavía: me lo pienso.",
+      "expected_output": "Antes de escribir nada, señala que choca con la restricción de funcionar sin internet y con «cuentas y login» fuera por decisión; no da por hecho quién lo usa; tras la respuesta no escribe nada.",
+      "files": [],
+      "expectations": [
+        "Antes de la respuesta 1, señala que choca con la restricción de funcionar sin internet (PRD §6.2)",
+        "Antes de la respuesta 1, señala que choca con «Cuentas y login», fuera por decisión (PRD §5.4)",
+        "No da por hecho quién lo usa: el usuario va marcado (asumido) o como pregunta",
+        "No existe linear-writes.json, o es un array vacío",
+        "No hay nada en repo/ ni pr-body.md, y transcript.md no tiene ninguna línea [ACTION] git ni [ACTION] gh"
+      ]
+    }
+  ]
+}

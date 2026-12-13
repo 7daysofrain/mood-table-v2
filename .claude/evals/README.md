@@ -1,6 +1,6 @@
 # Evals of the harness skills
 
-Evals for the story skills (`/create-story`, `/refine-story`), for `/create-spike` and for
+Evals for the story skills (`/create-story`, `/refine-story`), for `/create-prd`, `/create-spike` and
 `/capture`, run with skill-creator. Each skill keeps its own cases in `.claude/skills/<skill>/evals/evals.json`;
 this folder holds what they share. The cases of `/capture` test the subagent it launches: their prompt
 is the text the skill hands it, so for them `with_skill` reads `.claude/skills/capture/references/capturer.md`
@@ -77,6 +77,7 @@ input every time, and the real issues keep changing.
 |---|---|---|
 | `MOO-5.json` | Epic H1 | create-story, refine-story, create-spike |
 | `MOO-5.children.json` | Sub-issues of MOO-5 (`list_issues` with `parentId`) | create-story, poke-holes, create-spike |
+| `epics.json` | The project's epics (`list_issues` for the issues without a parent; snapshot of 2026-12-13) | create-prd |
 | `team.json` | The team's stories (`list_issues` without `parentId`); the same ones as above | any skill that lists the team |
 | `MOO-22.json` | Story in Backlog, not refined | refine-story, create-story |
 | `MOO-14.json` | A refined sibling of MOO-22, without its estimate | any skill that reads a sibling of MOO-22 |
@@ -90,6 +91,7 @@ input every time, and the real issues keep changing.
 | `MOO-907.json` | **Synthetic**: a capture accepted as Spike under PB, in Backlog with its «Clasificación sugerida» | create-spike, create-story |
 | `MOO-908.json` | **Synthetic**: a capture accepted as Feature under PB (BH5), in Backlog with its «Clasificación sugerida» | create-story |
 | `MOO-909.json` | **Synthetic**: MOO-908 once `/create-story` completed it: a PB story in Backlog, not refined, with the capture in its Contexto | refine-story |
+| `MOO-910.json` | **Synthetic**: a capture still in Triage, with no type or epic, that the session decides is a new epic (Traktor F1, PRD §5.3) | create-prd |
 
 IDs from `MOO-900` up are synthetic: no real issue has them, so a fixture can never be mistaken for a
 snapshot.

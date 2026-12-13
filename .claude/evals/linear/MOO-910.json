@@ -1,0 +1,22 @@
+{
+  "id": "MOO-910",
+  "title": "Tocar la mesa con la Traktor F1",
+  "description": "## Qué\n\n> tengo la traktor f1 en casa cogiendo polvo y quiero tocar la mesa con ella: los pads para elegir el efecto de cada tira y los faders para sus controles, sin tener que mirar el portátil\n\n## Evidencia\n\n- `docs/PRD.md` §5.3: «Traktor F1 como mando» es el primero de la visión, fuera del MVP.\n- `docs/PRD.md` §6.2: en el MVP se toca desde un portátil, una solución provisional (E5).\n\n## Clasificación sugerida\n\n- **Tipo:** Feature · el DJ toca el instrumento con un mando nuevo.\n- **Épica:** «H2 · Tocar los parámetros en vivo» · cambia cómo se modulan los efectos en directo.",
+  "priority": {
+    "value": 0,
+    "name": "No priority"
+  },
+  "status": "Triage",
+  "statusType": "triage",
+  "labels": [],
+  "parentId": null,
+  "project": "Mood Table",
+  "team": "Mood Table",
+  "gitBranchName": "7daysofrain/moo-910-tocar-la-mesa-con-la-traktor-f1",
+  "relations": {
+    "blocks": [],
+    "blockedBy": [],
+    "relatedTo": [],
+    "duplicateOf": null
+  }
+}
