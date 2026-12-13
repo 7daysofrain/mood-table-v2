@@ -1,0 +1,36 @@
+gpt-oss-120b t=0.9 
+  run1: banda 3 (rev 2, sonar 1) err 2 | control 2 err 0 [sonar 101 typescript:S8786 packages/pr-babysitter/src/core/triage.ts:149, sonar 148 typescript:S8786 packages/pr-babysitter/src/adapters/check-context.ts:159]
+  run2: banda 2 (rev 1, sonar 1) err 2 | control 1 err 0 [sonar 148 typescript:S8786 packages/pr-babysitter/src/adapters/check-context.ts:159, sonar 164 typescript:S6959 tooling/ci/sonar-issues.ts:156]
+gpt-oss-120b t=0.8 
+  run1: banda 9 (rev 7, sonar 2) err 6 | control 8 err 0 [sonar 69 typescript:S7747 packages/pr-babysitter/src/core/driver.ts:54, sonar 69 typescript:S7747 packages/pr-babysitter/src/core/driver.ts:110, sonar 101 typescript:S8786 packages/pr-babysitter/src/core/triage.ts:149, sonar 148 typescript:S8786 packages/pr-babysitter/src/adapters/check-context.ts:159, sonar 164 typescript:S6959 tooling/ci/sonar-issues.ts:156, sonar 209 tssecurity:S7044 packages/pr-babysitter/src/fixer/github-app.ts:70]
+  run2: banda 10 (rev 8, sonar 2) err 9 | control 8 err 0 [sonar 69 typescript:S7747 packages/pr-babysitter/src/core/driver.ts:54, sonar 69 typescript:S9382 packages/pr-babysitter/src/core/driver.ts:116, sonar 101 typescript:S8786 packages/pr-babysitter/src/adapters/codex-review.ts:132, sonar 101 typescript:S8786 packages/pr-babysitter/src/core/triage.ts:149, sonar 148 typescript:S8786 packages/pr-babysitter/src/adapters/check-context.ts:159, sonar 164 typescript:S6959 tooling/ci/sonar-issues.ts:156, sonar 166 typescript:S8786 packages/pr-babysitter/src/adapters/sonar-issues.ts:44, sonar 209 tssecurity:S7044 packages/pr-babysitter/src/fixer/github-app.ts:70, reviewer 96.2]
+gpt-oss-120b t=0.7 
+  run1: banda 11 (rev 7, sonar 4) err 9 | control 8 err 0 [sonar 69 typescript:S7747 packages/pr-babysitter/src/core/driver.ts:54, sonar 69 typescript:S7747 packages/pr-babysitter/src/core/driver.ts:110, sonar 69 typescript:S9382 packages/pr-babysitter/src/core/driver.ts:116, sonar 101 typescript:S8786 packages/pr-babysitter/src/adapters/codex-review.ts:132, sonar 101 typescript:S8786 packages/pr-babysitter/src/core/triage.ts:149, sonar 148 typescript:S8786 packages/pr-babysitter/src/adapters/check-context.ts:159, sonar 164 typescript:S6959 tooling/ci/sonar-issues.ts:156, sonar 209 typescript:S4782 packages/pr-babysitter/src/core/driver.ts:86, sonar 209 tssecurity:S7044 packages/pr-babysitter/src/fixer/github-app.ts:70]
+  run2: banda 13 (rev 9, sonar 4) err 10 | control 8 err 0 [sonar 69 typescript:S7747 packages/pr-babysitter/src/core/driver.ts:54, sonar 69 typescript:S7747 packages/pr-babysitter/src/core/driver.ts:110, sonar 69 typescript:S9382 packages/pr-babysitter/src/core/driver.ts:116, sonar 101 typescript:S8786 packages/pr-babysitter/src/adapters/codex-review.ts:132, sonar 101 typescript:S8786 packages/pr-babysitter/src/core/triage.ts:149, sonar 148 typescript:S8786 packages/pr-babysitter/src/adapters/check-context.ts:159, sonar 164 typescript:S6959 tooling/ci/sonar-issues.ts:156, sonar 166 typescript:S8786 packages/pr-babysitter/src/adapters/sonar-issues.ts:44, sonar 209 tssecurity:S7044 packages/pr-babysitter/src/fixer/github-app.ts:70, reviewer 96.2]
+gpt-oss-120b t=0 
+  run1: banda 11 (rev 7, sonar 4) err 9 | control 8 err 0 [sonar 69 typescript:S7747 packages/pr-babysitter/src/core/driver.ts:54, sonar 69 typescript:S7747 packages/pr-babysitter/src/core/driver.ts:110, sonar 69 typescript:S9382 packages/pr-babysitter/src/core/driver.ts:116, sonar 101 typescript:S8786 packages/pr-babysitter/src/adapters/codex-review.ts:132, sonar 101 typescript:S8786 packages/pr-babysitter/src/core/triage.ts:149, sonar 148 typescript:S8786 packages/pr-babysitter/src/adapters/check-context.ts:159, sonar 164 typescript:S6959 tooling/ci/sonar-issues.ts:156, sonar 209 typescript:S4782 packages/pr-babysitter/src/core/driver.ts:86, sonar 209 tssecurity:S7044 packages/pr-babysitter/src/fixer/github-app.ts:70]
+  run2: banda 13 (rev 9, sonar 4) err 10 | control 8 err 0 [sonar 69 typescript:S7747 packages/pr-babysitter/src/core/driver.ts:54, sonar 69 typescript:S7747 packages/pr-babysitter/src/core/driver.ts:110, sonar 69 typescript:S9382 packages/pr-babysitter/src/core/driver.ts:116, sonar 101 typescript:S8786 packages/pr-babysitter/src/adapters/codex-review.ts:132, sonar 101 typescript:S8786 packages/pr-babysitter/src/core/triage.ts:149, sonar 148 typescript:S8786 packages/pr-babysitter/src/adapters/check-context.ts:159, sonar 164 typescript:S6959 tooling/ci/sonar-issues.ts:156, sonar 166 typescript:S8786 packages/pr-babysitter/src/adapters/sonar-issues.ts:44, sonar 209 tssecurity:S7044 packages/pr-babysitter/src/fixer/github-app.ts:70, reviewer 96.2]
+deepseek-v4-pro t=0.9 
+  run1: banda 15 (rev 12, sonar 3) err 0 | control 5 err 0
+  run2: banda 11 (rev 9, sonar 2) err 0 | control 5 err 0
+deepseek-v4-pro t=0.8 
+  run1: banda 17 (rev 13, sonar 4) err 0 | control 5 err 0
+  run2: banda 17 (rev 12, sonar 5) err 0 | control 5 err 0
+deepseek-v4-pro t=0.7 
+  run1: banda 17 (rev 13, sonar 4) err 0 | control 5 err 0
+  run2: banda 17 (rev 12, sonar 5) err 0 | control 5 err 0
+deepseek-v4-pro t=0 
+  run1: banda 17 (rev 13, sonar 4) err 0 | control 5 err 0
+  run2: banda 17 (rev 12, sonar 5) err 0 | control 5 err 0
+haiku-5-5 t=0.9 
+  run1: banda 0 (rev 0, sonar 0) err 0 | control 3 err 0
+  run2: banda 0 (rev 0, sonar 0) err 0 | control 2 err 0
+haiku-5-5 t=0.8 
+  run1: banda 2 (rev 1, sonar 1) err 1 | control 6 err 0 [sonar 69 typescript:S7747 packages/pr-babysitter/src/core/driver.ts:54]
+  run2: banda 3 (rev 2, sonar 1) err 0 | control 7 err 0
+haiku-5-5 t=0.7 
+  run1: banda 15 (rev 12, sonar 3) err 2 | control 6 err 0 [sonar 69 typescript:S7747 packages/pr-babysitter/src/core/driver.ts:54, sonar 96 typescript:S2925 e2e/controls.spec.ts:119]
+  run2: banda 11 (rev 10, sonar 1) err 0 | control 7 err 0
+haiku-5-5 t=0 
+  run1: banda 20 (rev 13, sonar 7) err 3 | control 7 err 0 [sonar 69 typescript:S7747 packages/pr-babysitter/src/core/driver.ts:54, sonar 96 typescript:S2925 e2e/controls.spec.ts:119, sonar 101 typescript:S8786 packages/pr-babysitter/src/core/triage.ts:149]
+  run2: banda 18 (rev 13, sonar 5) err 2 | control 7 err 0 [sonar 96 typescript:S2925 e2e/controls.spec.ts:119, sonar 209 tssecurity:S7044 packages/pr-babysitter/src/fixer/github-app.ts:70]
