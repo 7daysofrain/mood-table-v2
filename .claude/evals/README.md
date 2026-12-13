@@ -53,7 +53,7 @@ Follow skill-creator's "Running and evaluating test cases", with two adjustments
 ## Validating the skills' form
 
 skill-creator's `scripts/quick_validate.py` checks the portable Agent Skills spec (what claude.ai and
-the API accept on upload), which allows only six frontmatter keys. Our three skills also use two keys
+the API accept on upload), which allows only six frontmatter keys. The story skills also use two keys
 that are **Claude Code's own** and documented: `argument-hint` (the autocomplete hint) and
 `disable-model-invocation` (the skills only run when the user types them, so the model never writes to
 Linear on its own). The validator rejects both; that is expected, and they must stay.
@@ -80,7 +80,7 @@ input every time, and the real issues keep changing.
 | `team.json` | The team's stories (`list_issues` without `parentId`); the same ones as above | any skill that lists the team |
 | `MOO-22.json` | Story in Backlog, not refined | refine-story, create-story |
 | `MOO-14.json` | A refined sibling of MOO-22, without its estimate | any skill that reads a sibling of MOO-22 |
-| `MOO-901.json` | **Synthetic**: a story under H1 that is far too big (fails INVEST) | refine-story |
+| `MOO-901.json` | **Synthetic**: a story under H1 that is far too big (verify-story should split it) | refine-story |
 | `MOO-67.json` | Epic PB, the technical epic whose source document is `docs/pr-babysitter.md` (snapshot of 2026-10-23) | create-story, create-spike |
 | `MOO-67.children.json` | Sub-issues of MOO-67: only its *chores*, no story yet | create-story, poke-holes |
 | `MOO-902.json` | **Synthetic**: BH1 as a PB story in Backlog, not refined | refine-story |

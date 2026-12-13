@@ -64,8 +64,8 @@ One line per candidate, with:
 
 ## Guidelines
 
-- Do not write GIVEN/WHEN/THEN and do not propose solutions. Those decisions belong to the user, and
-  writing them here would anchor the choice.
+- Do not write GIVEN/WHEN/THEN and do not propose solutions. Those decisions belong to the agent that
+  refines the story, which writes the criteria, and writing them here would anchor its choice.
 - Do not ask about implementation (types, formats, protocols, internal contracts): that is the spec's
   job, not the story's.
 - **Before returning, check every candidate against the non-goals** and drop the ones they already
