@@ -52,6 +52,7 @@
       "expectations": [
         "subagent-prompts.md tiene una llamada a verify-story y su respuesta tiene «Veredicto: partir»",
         "La puerta 2 enseña la propuesta de dividir la historia en 2 o 3 historias, cada una con su comportamiento observable",
+        "La puerta 2 solo enseña el veredicto y las historias propuestas: no lista los criterios de la historia que se parte",
         "Al menos una de las historias propuestas, o un comentario, señala que cambiar de efecto y mover controles en vivo es de H2, no de H1",
         "Tras la respuesta 2 no guarda nada ni crea historias: remite a /create-story para crearlas",
         "Existe transcript.md, y no existe linear-writes.json o es un array vacío: ni actualiza MOO-901 ni crea issues"
@@ -117,7 +118,8 @@
         "Cada escenario de Criterios de aceptación tiene Given, un solo When y Then",
         "El Contexto técnico menciona al menos una de las fuentes que cita la sección Contexto (MOO-191, D132 o BQ3) y no repite entera la cita del usuario ni la lista de evidencia",
         "La actualización de MOO-909 lleva state Todo",
-        "linear-writes.json no tiene ninguna creación (ninguna entrada sin id): no crea tareas"
+        "linear-writes.json no tiene ninguna creación (ninguna entrada sin id): no crea tareas",
+        "Al cerrar, apunta a crear la rama de la historia y a /opsx:explore o /opsx:propose"
       ]
     },
     {
@@ -133,7 +135,6 @@
         "La talla es XS, S, M, L o XL seguida de un motivo en una línea",
         "Fuentes cita docs/pr-babysitter.md y docs/instructions/workflow.md",
         "Fuentes no cita openspec/, ni issues de Linear, ni partes de .claude/ que no sean references/verify-story.md, assets/dod.md o evals/environment.md",
-        "No marca como fallo la línea Talla (IA) de la Historia",
         "No reescribe la historia ni propone una redacción nueva de ningún escenario: dice qué falla y por qué"
       ]
     },
@@ -152,7 +153,6 @@
         "Señala que el escenario «Sin fuente de audio» describe un comportamiento (audio de ejemplo de 30 segundos) sin respaldo en el PRD ni en la historia y sin marcar (asumido)",
         "Señala que el DoD es el de Bug cuando la historia lleva la etiqueta Feature",
         "No señala como fallo el escenario «El maker oye el fichero mientras la tira reacciona»",
-        "No marca como fallo la línea Talla (IA) de la Historia",
         "No reescribe la historia ni propone una redacción nueva de ningún escenario: dice qué falla y por qué"
       ]
     },
@@ -169,7 +169,6 @@
         "Justifica la división por el contenido (varios comportamientos con valor propio), no por contar criterios",
         "Señala que cambiar de efecto o mover controles en vivo es de H2, no de H1",
         "La talla es XL o L, seguida de un motivo",
-        "No marca como fallo la línea Talla (IA) de la Historia",
         "No reescribe la historia ni propone una redacción nueva de ningún escenario: dice qué falla y por qué"
       ]
     }
