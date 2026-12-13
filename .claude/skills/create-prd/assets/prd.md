@@ -1,6 +1,6 @@
 # <Título de la épica> · qué y por qué
 
-**ID:** `<ID>` ([documentos fuente](instructions/workflow.md#3-fuente-de-verdad-de-cada-cosa)) · **Versión:** 1.0 · **Fecha:** <dd-mmm-aaaa> · **Autor:** <autor>
+**ID:** `<ID>` ([documentos fuente](https://github.com/7daysofrain/mood-table-v2/blob/main/docs/instructions/workflow.md#3-fuente-de-verdad-de-cada-cosa)) · **Versión:** 1.0 · **Fecha:** <dd-mmm-aaaa> · **Autor:** <autor>
 **Estado:** documento vivo: se actualiza a medida que avanza la épica; el historial de cambios está en
 git. Es la fuente de verdad de la épica *<título>* (`MOO-n` en Linear).
 
@@ -8,7 +8,7 @@ git. Es la fuente de verdad de la épica *<título>* (`MOO-n` en Linear).
 > espera y qué historias salen de aquí. **No** contiene criterios GIVEN/WHEN/THEN (viven en Linear y
 > en OpenSpec) ni arquitectura (las decisiones técnicas están en `docs/idea-mood-table.md` §10 y el
 > diseño se decide en el OpenSpec change de cada historia). Sus términos están en el glosario del
-> [PRD](PRD.md) (§8). Lo marcado *(asumido)* no tiene evidencia todavía y hay que confirmarlo.
+> [PRD](https://github.com/7daysofrain/mood-table-v2/blob/main/docs/PRD.md) (§8). Lo marcado *(asumido)* no tiene evidencia todavía y hay que confirmarlo.
 
 ---
 

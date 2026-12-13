@@ -5,8 +5,8 @@ allí. Los enlaces van a `main`.
 
 **Épica** de la historia **<H# | S#>** del PRD (<must-have | should-have>). Se descompone en historias (sub-issues) al refinar.
 
-* Historia: [PRD §4](<https://github.com/7daysofrain/mood-table-v2/blob/main/docs/PRD.md#4-historias-de-usuario>)
-* Expectativas: <E#, …> ([PRD §3](<https://github.com/7daysofrain/mood-table-v2/blob/main/docs/PRD.md#3-qu%C3%A9-se-espera-del-producto>))
+* Historia: [PRD §4](https://github.com/7daysofrain/mood-table-v2/blob/main/docs/PRD.md#4-historias-de-usuario)
+* Expectativas: <E#, …> ([PRD §3](https://github.com/7daysofrain/mood-table-v2/blob/main/docs/PRD.md#3-qu%C3%A9-se-espera-del-producto))
 * Proceso: `docs/instructions/workflow.md` · Convenciones: `docs/instructions/linear.md`
 
 ## Épica con PRD propio

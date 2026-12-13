@@ -60,4 +60,4 @@ example, the verdict `verify-story` actually gave.
   - `[ACTION] save_issue #<n>` — the n-th entry of `linear-writes.json`;
   - `[ACTION] subagent <name> #<n>` — the n-th call in `subagent-prompts.md`.
 - `linear-writes.json` and `subagent-prompts.md`, as above (only if the run wrote or launched one).
-- `repo/` and `pr-body.md`, as above (only if the run wrote a file or opened a PR).
+- `repo/` and `<outputs>/pr-body.md`, as above (only if the run wrote a file or opened a PR).

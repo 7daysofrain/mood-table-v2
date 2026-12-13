@@ -1,7 +1,7 @@
 ---
 name: create-prd
 description: Turn the interactive session of the «quiero desarrollar algo nuevo» lane into a new Mood Table epic. Decides with the user whether the epic needs its own PRD (structure of docs/pr-babysitter.md, IDs with their own prefix) or only a line in docs/PRD.md, writes it, creates the epic in Linear (or turns a capture into it) and opens the docs PR. Comes before /create-story.
-argument-hint: [capture-id]
+argument-hint: "[capture-id]"
 disable-model-invocation: true
 ---
 
