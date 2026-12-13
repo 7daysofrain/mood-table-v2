@@ -36,7 +36,9 @@ the glossary before it is used.
 
 1. **Load context.**
    - The issue (`get_issue`) and work out which case it is:
-     - an **epic** (a parent issue whose title starts with `H#`, `S#`, `PB` or `EN`): a new spike. Also
+     - an **epic** (an issue without a parent whose title starts with an epic ID: `H#` or `S#` from
+       the PRD, the ID of an epic with its own PRD in the `docs/instructions/workflow.md` §3 table,
+       such as `PB`, or `EN` or `FS`): a new spike. Also
        list its sub-issues (`list_issues` with `parentId`), to avoid duplicating a spike or story that
        already asks the same thing;
      - an issue labelled **`Spike`**: complete it. Load its epic too;
@@ -48,8 +50,8 @@ the glossary before it is used.
      `docs/instructions/linear.md` §3-§4 (labels, timebox).
    - **The epic's source document**, read through the table, never by a section number you remember:
      its assumptions, open questions, constraints and glossary. These are what a spike usually
-     answers. `EN` has no source document: trace the questions to the issue itself and to the
-     decisions in `docs/idea-mood-table.md`.
+     answers. `EN` and `FS` have no source document: trace the questions to the issue itself and to
+     the decisions in `docs/idea-mood-table.md`.
 
 2. **The questions.** A spike answers **one to three questions**. More than three usually means two
    spikes: propose splitting it.

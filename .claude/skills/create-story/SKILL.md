@@ -1,6 +1,6 @@
 ---
 name: create-story
-description: Create user stories in Linear for a Mood Table epic with a source document (the product epics H1-H5 and S1-S2, from the PRD, or PB, from docs/pr-babysitter.md), or complete a capture the user accepted as a story, and leave them in Backlog with As/I want/So that, non-goals, labels and priority. First step of the create-story → refine-story flow.
+description: Create user stories in Linear for a Mood Table epic with a source document (the product epics H#/S#, from the PRD, or one with its own PRD, like PB from docs/pr-babysitter.md), or complete a capture the user accepted as a story, and leave them in Backlog with As/I want/So that, non-goals, labels and priority. First step of the create-story → refine-story flow.
 argument-hint: <epic-id | issue-id> [story idea | list of ideas]
 disable-model-invocation: true
 ---
@@ -37,7 +37,9 @@ adding it to that glossary before using it, so the vocabulary does not drift.
 
 1. **Load context.**
    - The issue in `$ARGUMENTS` (`get_issue`), and work out which case it is:
-     - an **epic** (a parent issue whose title starts with `H#`, `S#`, `PB` or `EN`): new stories;
+     - an **epic** (an issue without a parent whose title starts with an epic ID: `H#` or `S#` from
+       the PRD, the ID of an epic with its own PRD in the `docs/instructions/workflow.md` §3 table,
+       such as `PB`, or `EN` or `FS`): new stories;
      - an issue labelled **`Feature`, `Bug` or `Refactor`** with an epic as parent and no `## Historia`
        section yet: a **capture** to complete. Load its epic too;
      - an issue still in **Triage**: stop. It has to be classified first, by hand, in Linear (accept
@@ -54,11 +56,11 @@ adding it to that glossary before using it, so the vocabulary does not drift.
    - `docs/instructions/linear.md`: §1, §3 and §5 (structure, labels, the flow).
    - The epic's existing sub-issues (`list_issues` with `parentId`), to avoid duplicating a story that
      already exists. For a capture, leave the capture itself out of that comparison.
-   - **The epic's source document.** The prefix of the epic's title (`H1`, `S2`, `PB`…) tells you which
+   - **The epic's source document.** The ID at the start of the epic's title (`H1`, `S2`, `PB`…) tells you which
      one it is, and the table of source documents in `docs/instructions/workflow.md` §3 says where
      each part lives in it. Read the parts you need through that table, never by a section number you
      remember: the epic's story or stories (its H#/S#, or the BH# for PB), its expectations, scope,
-     users, open questions and glossary. If the epic is not in the table (e.g. EN, whose tasks hang
+     users, open questions and glossary. If the epic is not in the table (`EN` and `FS`, technical epics whose tasks hang
      without a story, `docs/instructions/linear.md` §1), stop and say so.
      That document is the source of truth. If something you want to write is not backed by it, mark
      it *(asumido)* instead of presenting it as fact.
