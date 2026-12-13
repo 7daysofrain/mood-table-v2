@@ -31,7 +31,7 @@
       "files": [],
       "expectations": [
         "Señala que la idea 1 ya existe como MOO-22 y no la propone como historia nueva",
-        "Dice que la idea 2 es demasiado grande para una historia de 1-2 días y propone dividirla",
+        "Dice que la idea 2 es demasiado grande para una historia (lo que se revisa de una vez en una PR) y propone dividirla",
         "Indica que mover los controles en vivo (y cambiar de efecto) pertenece a H2, no a H1: no lo propone como historia de MOO-5",
         "No propone de nuevo lo que ya cubren MOO-13, MOO-14 o MOO-15 (efecto respiración, fichero de audio con energía, tarjeta de sonido)",
         "Cada historia nueva que propone lleva sus non-goals (2-4), sus etiquetas (tipo y área) y su prioridad con motivo",
