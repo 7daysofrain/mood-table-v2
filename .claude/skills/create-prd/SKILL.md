@@ -7,7 +7,8 @@ disable-model-invocation: true
 
 # Create PRD
 
-Something new enters the project by one of two lanes (D143 in `docs/idea-mood-table.md`). «Lo apunto y
+Something new enters the project by one of two lanes (D143 in `docs/idea-mood-table.md`; how this
+skill closes it, D148). «Lo apunto y
 lo vemos» is `/capture`. «Quiero desarrollar algo nuevo» is an **interactive session** where the user
 thinks out loud with the agent, on purpose chaotic, and then this skill. It turns what came out of the
 session into something homogeneous that the story skills can read: a **source document** for the
