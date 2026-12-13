@@ -1,0 +1,103 @@
+{
+  "issues": [
+    {
+      "id": "MOO-221",
+      "title": "Registrar en la ficha las decisiones del proceso indie",
+      "status": "Done",
+      "labels": [
+        "infra",
+        "Chore"
+      ],
+      "priority": {
+        "value": 0,
+        "name": "No priority"
+      },
+      "parentId": "MOO-220"
+    },
+    {
+      "id": "MOO-222",
+      "title": "Llevar la cadena nueva a workflow.md, linear.md y AGENTS.md",
+      "status": "Done",
+      "labels": [
+        "infra",
+        "Chore"
+      ],
+      "priority": {
+        "value": 0,
+        "name": "No priority"
+      },
+      "parentId": "MOO-220"
+    },
+    {
+      "id": "MOO-223",
+      "title": "Adaptar la configuración de OpenSpec a una PR por historia",
+      "status": "Done",
+      "labels": [
+        "infra",
+        "Chore"
+      ],
+      "priority": {
+        "value": 0,
+        "name": "No priority"
+      },
+      "parentId": "MOO-220"
+    },
+    {
+      "id": "MOO-224",
+      "title": "Rehacer refine-story con dos puertas y verify-story, y quitar estimate-story",
+      "status": "Done",
+      "labels": [
+        "infra",
+        "Chore"
+      ],
+      "priority": {
+        "value": 0,
+        "name": "No priority"
+      },
+      "parentId": "MOO-220"
+    },
+    {
+      "id": "MOO-225",
+      "title": "Crear la skill /create-prd",
+      "status": "Backlog",
+      "labels": [
+        "infra",
+        "Chore"
+      ],
+      "priority": {
+        "value": 0,
+        "name": "No priority"
+      },
+      "parentId": "MOO-220"
+    },
+    {
+      "id": "MOO-226",
+      "title": "Adaptar las specs del PR Babysitter a una PR por historia",
+      "status": "Backlog",
+      "labels": [
+        "infra",
+        "Chore"
+      ],
+      "priority": {
+        "value": 0,
+        "name": "No priority"
+      },
+      "parentId": "MOO-220"
+    },
+    {
+      "id": "MOO-227",
+      "title": "Llevar el diagrama nuevo de la fábrica a docs",
+      "status": "Backlog",
+      "labels": [
+        "infra",
+        "Chore"
+      ],
+      "priority": {
+        "value": 0,
+        "name": "No priority"
+      },
+      "parentId": "MOO-220"
+    }
+  ],
+  "hasNextPage": false
+}
