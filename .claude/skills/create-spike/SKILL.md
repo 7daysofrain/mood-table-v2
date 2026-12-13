@@ -9,8 +9,8 @@ disable-model-invocation: true
 
 Entry of the **spike lane** (`docs/instructions/workflow.md` §7): **`/create-spike` → experiment →
 `/close-spike`**. A spike is **a question with a timebox**, not a behaviour. That is why it does not go
-through `/create-story`, `/refine-story` and `/estimate-story`: a happy path, GIVEN/WHEN/THEN, INVEST
-and planning poker are tools for behaviour, and forcing a question through them wastes the user's time
+through `/create-story` and `/refine-story`: a happy path, GIVEN/WHEN/THEN and `verify-story` are
+tools for behaviour, and forcing a question through them wastes the user's time
 on something that is meant to be quick.
 
 A spike reaches this skill from one of two places:

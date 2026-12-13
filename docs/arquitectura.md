@@ -332,7 +332,7 @@ mood-table-v2/
 **Carpetas fuera de los workspaces:**
 
 - `openspec/`: las specs que guían cada cambio (Spec-Driven Development).
-- `.claude/` y `AGENTS.md`: la configuración del agente de código. Donde existe un estándar se usa: las instrucciones del proyecto van en **`AGENTS.md`**, que leen distintas herramientas (Claude Code lo recibe a través de un `CLAUDE.md` que lo importa). Donde no existe, se usa la ubicación de la herramienta: las skills (`create-story`, `refine-story`, `estimate-story`, `create-spike`, `close-spike` y `capture`), los subagentes (`estimator` y `poke-holes`), los comandos de OpenSpec, los hooks y las evals van en `.claude/`, que es donde Claude Code los busca. El firmware propio (should-have) no se ha empezado: no hay carpeta `firmware/`.
+- `.claude/` y `AGENTS.md`: la configuración del agente de código. Donde existe un estándar se usa: las instrucciones del proyecto van en **`AGENTS.md`**, que leen distintas herramientas (Claude Code lo recibe a través de un `CLAUDE.md` que lo importa). Donde no existe, se usa la ubicación de la herramienta: las skills (`create-story`, `refine-story`, `create-spike`, `close-spike` y `capture`), el subagente `poke-holes` (los que solo usa una skill, `capturer` y `verify-story`, viven en su carpeta), los comandos de OpenSpec, los hooks y las evals van en `.claude/`, que es donde Claude Code los busca. El firmware propio (should-have) no se ha empezado: no hay carpeta `firmware/`.
 
 ## 4. Infraestructura y despliegue
 
