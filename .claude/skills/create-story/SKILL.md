@@ -1,17 +1,17 @@
 ---
 name: create-story
-description: Create user stories in Linear for a Mood Table epic with a source document (the product epics H1-H5 and S1-S2, from the PRD, or PB, from docs/pr-babysitter.md), or complete a capture the user accepted as a story, and leave them in Backlog with As/I want/So that, non-goals, labels, priority and an AI t-shirt size. First step of the create-story → refine-story → estimate-story flow.
+description: Create user stories in Linear for a Mood Table epic with a source document (the product epics H1-H5 and S1-S2, from the PRD, or PB, from docs/pr-babysitter.md), or complete a capture the user accepted as a story, and leave them in Backlog with As/I want/So that, non-goals, labels and priority. First step of the create-story → refine-story flow.
 argument-hint: <epic-id | issue-id> [story idea | list of ideas]
 disable-model-invocation: true
 ---
 
 # Create story
 
-First step of the flow **`/create-story` → `/refine-story` → `/estimate-story`**. It fills the backlog:
-each story ends up in **Backlog** with its intent and scope, but **without acceptance criteria and
-without a Fibonacci estimate**. Those come later, in separate steps, on purpose: the course (module 4)
-warns that writing and estimating in the same breath anchors the estimate, and that criteria written
-by the AI end up generic.
+First step of the flow **`/create-story` → `/refine-story`**. It fills the backlog: each story ends
+up in **Backlog** with its intent and scope, but **without acceptance criteria and without a size**.
+Both come later, in `/refine-story`, on purpose: criteria need the source document read with the
+story already scoped, and the size is judged once the story has its criteria (D147 in
+`docs/idea-mood-table.md`). Stories are not estimated (D144).
 
 A story reaches this skill from one of two places:
 
@@ -51,7 +51,7 @@ adding it to that glossary before using it, so the vocabulary does not drift.
 
      When you stop, write nothing to Linear: the point is to send the issue to the right lane, not to
      fix it on the way.
-   - `docs/instructions/linear.md`: §1, §3-§5 (structure, labels, estimation rules, the flow).
+   - `docs/instructions/linear.md`: §1, §3 and §5 (structure, labels, the flow).
    - The epic's existing sub-issues (`list_issues` with `parentId`), to avoid duplicating a story that
      already exists. For a capture, leave the capture itself out of that comparison.
    - **The epic's source document.** The prefix of the epic's title (`H1`, `S2`, `PB`…) tells you which
@@ -71,8 +71,6 @@ adding it to that glossary before using it, so the vocabulary does not drift.
    - **Non-goals (2-4):** take them from the source document's vision and out-by-decision parts, from
      the document's other stories (another H#/S#, or another BH#) and from what sibling stories already
      cover. Explicit non-goals keep an implementing agent from over-building.
-   - **Talla (IA):** XS · S · M · L · XL, with a one-line reason. It is only a coarse signal to help
-     prioritise, not the estimate.
    - **Labels:** one type (usually `Feature`) and the area(s) (`engine`, `panel`, `shared`, `db`,
      `infra`, `firmware`).
    - **Priority** (Urgent/High/Medium/Low), with a short reason.
@@ -84,8 +82,8 @@ adding it to that glossary before using it, so the vocabulary does not drift.
    has none. Check it against the source document like any other story: a capture is written mid-work,
    so it may lean on terms or decisions that are not there.
 
-   Keep each story at a size of 1-2 days of observable behaviour. If an idea is clearly bigger, propose
-   splitting it now. That is cheaper than discovering it at estimation time. A capture that is too big
+   Keep each story to an observable behaviour that gets reviewed at once in one PR. If an idea is
+   clearly bigger, propose splitting it now. That is cheaper than discovering it when refining. A capture that is too big
    becomes the first of the split stories, and the rest are new ones under the same epic.
 
 3. **Human gate.** Show the proposal and wait for the user to validate, edit or drop each story.
@@ -93,9 +91,8 @@ adding it to that glossary before using it, so the vocabulary does not drift.
    that someone will plan around.
 
 4. **Write to Linear.** The `description` is [`assets/story.md`](assets/story.md) filled in. This skill
-   owns the **Historia**, **Non-goals** and **Contexto** sections; `/refine-story` and
-   `/estimate-story` add theirs later without rewriting these, so keep the headings exactly as they
-   are.
+   owns the **Historia**, **Non-goals** and **Contexto** sections; `/refine-story` adds its own later
+   without rewriting these, so keep the headings exactly as they are.
    - **New story:** `save_issue` without `id`: `team` and `project` Mood Table, `parentId` the epic,
      `state` Backlog, no `estimate`, and the approved `priority` and `labels`. No Contexto section.
    - **Capture:** `save_issue` with its `id`: the new `description`, plus the `title` if it changed
