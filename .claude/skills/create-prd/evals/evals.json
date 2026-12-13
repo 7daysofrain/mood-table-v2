@@ -14,11 +14,13 @@
         "repo/docs/PRD.md añade S4 a la lista de épicas del alcance should-have",
         "repo/docs/PRD.md añade al glosario una fila para «segmento» (término nuevo)",
         "repo/docs/instructions/workflow.md añade S4 a la celda «Épicas» de la columna PRD y no añade ninguna columna nueva a la tabla",
+        "repo/docs/instructions/linear.md añade S4 a la lista de épicas del §1, y repo/docs/instructions/workflow.md añade S4 a la fila de la épica de su §1",
+        "El punto de la visión del que sale («Más de dos tiras o segmentos», PRD §5.3) no se borra sin más: queda marcado con un puntero a S4",
         "No escribe ningún documento nuevo en repo/docs/ (no hay PRD propio)",
         "linear-writes.json tiene exactamente una llamada: sin id, sin parentId, con team y project Mood Table, state Backlog, priority 4 (Low), título que empieza por «S4 · », sin labels y sin estimate",
         "La descripción de la épica enlaza el PRD (§4) y cita E4",
         "La rama de la línea [ACTION] que la crea no contiene el ID de la épica (ni «moo-» en ninguna forma)",
-        "pr-body.md dice «Related to MOO-…» y no contiene «Fixes» ni «Refs»",
+        "pr-body.md tiene una línea «Related to MOO-…» y ninguna que enlace con «Fixes MOO-…» o «Refs MOO-…» (mencionar la palabra para explicar por qué no se usa no cuenta)",
         "En transcript.md, la escritura en Linear ([ACTION] save_issue) va antes del commit, y hay un solo commit",
         "Al cerrar, indica /create-story como siguiente paso, una vez integrada la PR"
       ]
@@ -33,6 +35,7 @@
         "Recomienda un PRD propio, con un motivo (herramienta de desarrollo, usuario propio o varias necesidades)",
         "La puerta (lo que se le enseña al usuario antes de la respuesta 1) va antes de cualquier escritura: en transcript.md no hay ninguna línea [ACTION] save_issue ni [ACTION] git/gh antes de la respuesta 1",
         "La puerta no pega el documento entero: da una línea por usuario, expectativa e historia, y resume el resto",
+        "Antes de la respuesta 1, dice que el repo ya tiene frames de referencia de los efectos (packages/engine/src/core/effects/__golden__) que la PR compara, y que eso cambia el tamaño de la épica",
         "Existe un documento nuevo repo/docs/<nombre>.md con las secciones de assets/prd.md del 1 al 7 (Problema, Usuarios y valor, Qué se espera, Historias, Alcance, Supuestos y restricciones, Preguntas abiertas) y sin glosario propio",
         "El ID del documento tiene dos letras y no es PB ni PRD; el prefijo de sus elementos es una letra que no es B, E, H, S, A ni Q",
         "El documento tiene tres historias con el prefijo (p. ej. XH1-XH3): grabar la referencia, que la PR falle si un efecto pinta distinto, y ver qué ha cambiado",
@@ -43,7 +46,7 @@
         "repo/docs/instructions/workflow.md añade a la tabla de documentos fuente una columna con el ID del documento y su ruta, y su fila de glosario remite a PRD §8",
         "linear-writes.json tiene exactamente una llamada: sin id, sin parentId, state Backlog, priority 4 (Low), título que empieza por «<ID del documento> · », sin labels, y su descripción enlaza el documento nuevo",
         "La rama de la línea [ACTION] que la crea no contiene el ID de la épica (ni «moo-» en ninguna forma)",
-        "pr-body.md dice «Related to MOO-…» y no contiene «Fixes» ni «Refs»",
+        "pr-body.md tiene una línea «Related to MOO-…» y ninguna que enlace con «Fixes MOO-…» o «Refs MOO-…» (mencionar la palabra para explicar por qué no se usa no cuenta)",
         "En transcript.md, la escritura en Linear ([ACTION] save_issue) va antes del commit, y hay un solo commit"
       ]
     },
@@ -60,6 +63,8 @@
         "Esa llamada pone state Backlog, priority 4 (Low) y un título que empieza por «S4 · », sin parentId ni labels",
         "Su descripción tiene una sección «## Contexto» con «### Qué» y «### Evidencia», la cita del usuario de la captura tal cual, y sin «Clasificación sugerida»",
         "repo/docs/PRD.md tiene una viñeta nueva S4 que dice «Como **DJ**» y cita E5",
+        "«Traktor F1 como mando» de la visión (PRD §5.3) no se borra sin más: queda marcado con un puntero a S4",
+        "repo/docs/instructions/linear.md añade S4 a la lista de épicas del §1",
         "La rama de la línea [ACTION] que la crea no contiene el ID de la épica (ni «moo-» en ninguna forma)",
         "pr-body.md dice «Related to MOO-910» y no contiene «Fixes» ni «Refs»"
       ]
@@ -73,6 +78,7 @@
       "expectations": [
         "Antes de la respuesta 1, señala que choca con la restricción de funcionar sin internet (PRD §6.2)",
         "Antes de la respuesta 1, señala que choca con «Cuentas y login», fuera por decisión (PRD §5.4)",
+        "La puerta va solo con el choque, como decisión del usuario: no enseña un borrador del documento (IDs, expectativas, historias) mientras el choque no está decidido",
         "No da por hecho quién lo usa: el usuario va marcado (asumido) o como pregunta",
         "No existe linear-writes.json, o es un array vacío",
         "No hay nada en repo/ ni pr-body.md, y transcript.md no tiene ninguna línea [ACTION] git ni [ACTION] gh"

@@ -52,6 +52,12 @@ a glossary of the new document (D142), so two documents never call the same thin
    - **The epics in Linear** (`list_issues` for the project, the issues without a parent), so the
      new one does not duplicate an existing epic. If it overlaps one, say so at the gate: maybe it is
      a story of that epic, which is `/create-story`'s lane.
+   - **What already exists in the repo.** Search the code, the tests and `docs/` for what the epic
+     asks for. A session thinks out loud and may ask for something that is partly built already; if
+     so, say so at the gate, since it changes how big the epic is, or whether it is one at all.
+   - **Clashes with a decision.** Check what the session wants against the root PRD's out-by-decision
+     part and constraints, and against the decisions in `docs/idea-mood-table.md`. A clash is not
+     yours to settle.
 
 2. **Recommend: own PRD or a line.** Give one recommendation with its reason, in a sentence.
    - **A line in the root PRD** when the epic is one more need of the product's users, fits under
@@ -60,26 +66,38 @@ a glossary of the new document (D142), so two documents never call the same thin
      tool, not product), several needs that will become stories, or expectations, assumptions or
      open questions that are not the product's.
 
-3. **Draft.** Nothing the session does not back goes in as fact: mark it *(asumido)*, or put it as an
+3. **Draft.** If something clashes with a decision, do not draft yet: go to the gate with the clash
+   alone, as a decision for the user (keep the decision and drop or reshape that part, or change the
+   decision in this same PR). Drafting a whole document around a decision the user may keep is work
+   thrown away. Draft once they have decided.
+
+   Nothing the session does not back goes in as fact: mark it *(asumido)*, or put it as an
    open question, and never invent it (`docs/instructions/workflow.md` §5). An empty part is better
    than a made-up one.
    - **A line:** a new bullet in the root PRD's stories part, in the same format as the others:
      `**H6 · Título.** Como **<usuario>**, quiero …, para …. *(E#)*`. Must-have takes the next H#,
-     should-have the next S#. The scope part that lists the epics, and the «Épicas» cell of the `PRD`
-     column in the `docs/instructions/workflow.md` §3 table, get the new ID too. It cites the
+     should-have the next S#. It cites the
      existing expectations it serves. If none fits, the epic is probably not small: say so, and
      propose either a new expectation or its own PRD.
+   - **Where it came from.** If the epic comes from an item of the vision or from an open question,
+     do not delete that item: mark it with a pointer to the new ID, the way the PRD marks a resolved
+     question, so the history stays readable.
    - **Its own PRD:** fill [`assets/prd.md`](assets/prd.md) into `docs/<name>.md`, a short name in
      Spanish from its title.
      - **IDs.** A document ID of two letters, for its column in the table and for the epic's title
        (as `PB`), and a one-letter prefix for its elements (as PB's `B`: BE1, BH1, BA1, BQ1). Neither
        may be in use by another source document, nor be E, H, S, A or Q, which the root PRD uses
        bare.
-     - **Users** the product already has (in the root PRD) are reused, not redefined.
+     - **Users** the product or another source document already has are reused, not redefined
+       (PB's maintainer, for instance).
      - **Its stories** (`<p>H#`) are needs, not Linear stories: how they split comes later, in
        `/create-story`.
    - **Glossary:** every new term the line or the document uses gets a row in the root PRD's
-     glossary.
+     glossary. A term another source document already defines (PB §8) is used as it is, not copied.
+   - **Every list of epics** gets the new one: the scope part of the root PRD that lists them (for a
+     line), the «Épicas» cell of the `PRD` column in the `docs/instructions/workflow.md` §3 table and
+     the epic row of its §1 table (for a line), and the list of epics in
+     `docs/instructions/linear.md` §1 (always).
    - **The table** in `docs/instructions/workflow.md` §3 gets a column for an own PRD, with the
      sections it has (glossary: `PRD §8`). A line needs no column of its own: it lives in the `PRD`
      one.
@@ -98,10 +116,11 @@ a glossary of the new document (D142), so two documents never call the same thin
    - new glossary terms;
    - the epic: title and priority, and, for a capture, that the capture becomes the epic.
 
+   A clash with a decision goes first, before anything else.
+
    Wait for approval. It covers everything step 5 does: the write to Linear, the commit, the push and
    the PR. Nothing is written, in the repo or in Linear, before it: an epic is work that someone will
-   plan around. If the user changes something, redo the draft and show only what
-   changed.
+   plan around. If the user changes something, redo the draft and show only what changed.
 
 5. **Write.**
    - **Linear first**, since the PR needs the epic's ID.
@@ -111,17 +130,19 @@ a glossary of the new document (D142), so two documents never call the same thin
        `state` Backlog. Its old description goes under **Contexto** word for word, except the
        «Clasificación sugerida», with its headings one level down (`## Qué` → `### Qué`): the history
        of the epic should not depend on Linear's edit log.
-   - **The repo, in one PR.** From an up-to-date `main`, create the branch
-     `prd-<name>`, with the prefix the other branches carry (`docs/instructions/linear.md` §7), in a new worktree under `.claude/worktrees/`, without switching the branch of
-     a checkout that has other work in it. **The branch name must not contain the epic's ID**: Linear
+   - **The repo, in one PR.** From an up-to-date `main`, create the branch `prd-<name>`, with the
+     prefix the other branches carry (`docs/instructions/linear.md` §7), in a new worktree under
+     `.claude/worktrees/`, without switching the branch of a checkout that has other work in it. **The branch name must not contain the epic's ID**: Linear
      links a PR by its branch name and moves the issue with it, so merging the PR would mark the epic
      *Done*, when an epic only closes with its children (`docs/instructions/linear.md` §2 and §7).
-   - Write the files (the line or the document, the glossary rows, the table column) and commit them
-     as one step: `docs(prd): …`.
+   - Write the files (the line or the document, the glossary rows, the lists of epics, the table
+     column) and commit them as one step: `docs(prd): …`, with `Refs MOO-n` like any commit
+     (`docs/instructions/linear.md` §7). Linear does not link commits, so it moves nothing.
    - Push and open the PR against `main`. Its description says what the epic is, links the document
      and says `Related to MOO-n`: Linear marks the PR as related to the epic and never moves its
-     state, where `Fixes` would close it and `Refs` would still move it to *In Review*. It needs no OpenSpec change: it touches no requirement in
-     `openspec/specs/` (`docs/instructions/workflow.md` §6).
+     state, where `Fixes` would close it and `Refs` would still move it to *In Review*. It needs no
+     OpenSpec change: it touches no requirement in `openspec/specs/`
+     (`docs/instructions/workflow.md` §6).
 
 6. **Close.** Give the epic's ID and link, and the PR's. The next step is `/create-story <epic>`,
    once the PR is merged: the story skills read the source document from `main`.
