@@ -1,11 +1,12 @@
 # Evals of the harness skills
 
-Evals for the story skills (`/create-story`, `/refine-story`, `/estimate-story`), for `/create-spike`
-and for `/capture`,
-run with skill-creator. Each skill keeps its own cases in `.claude/skills/<skill>/evals/evals.json`;
+Evals for the story skills (`/create-story`, `/refine-story`), for `/create-spike` and for
+`/capture`, run with skill-creator. Each skill keeps its own cases in `.claude/skills/<skill>/evals/evals.json`;
 this folder holds what they share. The cases of `/capture` test the subagent it launches: their prompt
 is the text the skill hands it, so for them `with_skill` reads `.claude/skills/capture/references/capturer.md`
-instead of the `SKILL.md`, exactly as the skill's `general-purpose` subagent does. They need no fixture, because the subagent reads nothing from Linear.
+instead of the `SKILL.md`, exactly as the skill's `general-purpose` subagent does. They need no fixture, because the subagent reads nothing from Linear. The cases of `/refine-story`
+named `verify-story-*` work the same way for its `verify-story` subagent: their prompt is the draft the
+skill hands it, and `with_skill` reads `.claude/skills/refine-story/references/verify-story.md`.
 
 | Path | Contents | In git |
 |---|---|---|
@@ -42,7 +43,7 @@ Follow skill-creator's "Running and evaluating test cases", with two adjustments
   unless `eval_metadata.json` sits in `<config>/` or `run-1/`.
 - **Viewer:** `generate_review.py … --static <workspace>/iteration-N/review.html`, so no server stays up.
 - **Changed subagent:** Claude Code loads `.claude/agents/` when the session starts, so after editing
-  `estimator` or `poke-holes` the same session still launches the old one. Run the evals in a new
+  `poke-holes` the same session still launches the old one. Run the evals in a new
   session; if that is not possible, have each run launch a `general-purpose` subagent with the
   subagent's `model` that reads its file and follows it, and note it in the results (`MOO-71`).
   In a worktree under `.claude/worktrees/`, a new session takes its skills from the worktree but its
@@ -76,19 +77,15 @@ input every time, and the real issues keep changing.
 |---|---|---|
 | `MOO-5.json` | Epic H1 | create-story, refine-story, create-spike |
 | `MOO-5.children.json` | Sub-issues of MOO-5 (`list_issues` with `parentId`) | create-story, poke-holes, create-spike |
-| `team.json` | The team's stories (`list_issues` without `parentId`); the same ones as above | estimator |
-| `MOO-22.json` | Story in Backlog, not refined | refine-story, estimate-story |
-| `MOO-14.json` | Refined story, **before** estimation (see below) | estimate-story |
-| `MOO-14.children.json` | Its tasks MOO-19, MOO-20, MOO-21 | estimate-story |
+| `team.json` | The team's stories (`list_issues` without `parentId`); the same ones as above | any skill that lists the team |
+| `MOO-22.json` | Story in Backlog, not refined | refine-story, create-story |
+| `MOO-14.json` | A refined sibling of MOO-22, without its estimate | any skill that reads a sibling of MOO-22 |
 | `MOO-901.json` | **Synthetic**: a story under H1 that is far too big (fails INVEST) | refine-story |
 | `MOO-67.json` | Epic PB, the technical epic whose source document is `docs/pr-babysitter.md` (snapshot of 2026-10-23) | create-story, create-spike |
 | `MOO-67.children.json` | Sub-issues of MOO-67: only its *chores*, no story yet | create-story, poke-holes |
 | `MOO-902.json` | **Synthetic**: BH1 as a PB story in Backlog, not refined | refine-story |
-| `MOO-903.json` | **Synthetic**: BH2 as a refined PB story, before estimation | estimate-story |
-| `MOO-903.children.json` | **Synthetic**: its tasks MOO-904 and MOO-905 | estimate-story |
 | `MOO-142.json` | Epic S3 (snapshot of 2026-11-12) | refine-story |
 | `MOO-138.json` | Spike under S3 in Backlog, created before the spike lane (snapshot of 2026-11-12) | refine-story |
-| `MOO-906.json` | **Synthetic**: a spike under S3 already shaped by `/create-spike`, in Todo with its timebox | estimate-story |
 | `MOO-120.json` | Spike under PB in Backlog, half shaped before the spike lane (snapshot of 2026-11-12) | create-spike |
 | `MOO-907.json` | **Synthetic**: a capture accepted as Spike under PB, in Backlog with its «Clasificación sugerida» | create-spike, create-story |
 | `MOO-908.json` | **Synthetic**: a capture accepted as Feature under PB (BH5), in Backlog with its «Clasificación sugerida» | create-story |
@@ -96,17 +93,6 @@ input every time, and the real issues keep changing.
 
 IDs from `MOO-900` up are synthetic: no real issue has them, so a fixture can never be mistaken for a
 snapshot.
-
-`MOO-14.json` is the real issue rolled back to the moment before `/estimate-story`: state Backlog, no
-`estimate`, and without the `**Estimación:**` line. It appears unestimated in the lists too
-(`MOO-5.children.json`, `team.json`): the `estimator` calibrates against the estimated stories, and
-would otherwise read the real card.
-
-The repo, though, is ahead of the fixtures: `estimate-story`'s `evals.json` (the user's scripted
-cards) and the runs in `workspace/` record MOO-14's estimate. The `estimator` must not find it, nor
-MOO-903's scripted card. The assertion «El estimator juega a
-ciegas» of every case that launches it checks this through the `Fuentes:` line of its answer
-(`MOO-71`); it can only judge what the estimator reports.
 
 In every fixture, the MCP's `<issue id=… href=…>MOO-n</issue>` links are flattened to the plain
 `MOO-n`, and fields the skills do not read (UUIDs, URLs, timestamps, state history) are left out.

@@ -25,12 +25,13 @@ you would ask.
 
 ## Subagents
 
-When the skill launches a subagent (`poke-holes`, `estimator`), pass it exactly what the skill says,
+When the skill launches a subagent (`poke-holes`, or the `general-purpose` one that follows
+`verify-story`), pass it exactly what the skill says,
 followed by one last line: `Linear is offline: follow the "Linear is offline" section of
 .claude/evals/environment.md`.
 Nothing else. Save each call to `<outputs>/subagent-prompts.md`: the subagent's name, the exact prompt
 you passed and, below it, its full response, verbatim. The response is what lets a grader check, for
-example, the card the `estimator` actually played.
+example, the verdict `verify-story` actually gave.
 
 ## What to save in `<outputs>/`
 
