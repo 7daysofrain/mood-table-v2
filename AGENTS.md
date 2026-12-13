@@ -72,8 +72,8 @@ Thresholds to turn into numbers in the engine spec: [`docs/umbrales-para-specs.m
 - **Third-party skills** live in `.agents/skills/`, symlinked from `.claude/skills/` and recorded in
   `skills-lock.json`. Don't edit them by hand: add, update or remove them with `npx skills`, and
   keep their list in `.skillmapignore` in sync (they stay out of the skill-map scan).
-- **The story skills, `/create-spike` and `/capture` have evals** (`create-story`, `refine-story`,
-  `create-spike`, and `capture` for the subagent it launches: each in its `evals/`,
+- **The story skills, `/create-prd`, `/create-spike` and `/capture` have evals** (`create-story`,
+  `refine-story`, `create-prd`, `create-spike`, and `capture` for the subagent it launches: each in its `evals/`,
   shared fixtures in `.claude/evals/`). Before changing one of them or its subagent, run its
   evals against the current version (skill-creator's improve loop), so a regression shows up before
   the PR. How: [`.claude/evals/README.md`](.claude/evals/README.md).

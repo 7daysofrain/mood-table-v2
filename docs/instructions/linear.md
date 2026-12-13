@@ -39,7 +39,7 @@
 
 | Estado | Significa | Quién lo mueve |
 |---|---|---|
-| Triage | **Captura** sin clasificar: una necesidad apuntada a mitad de trabajo con `/capture` (§5), sin tipo ni épica | La crea el subagente `capturer`; se clasifica a mano |
+| Triage | **Captura** sin clasificar: una necesidad apuntada a mitad de trabajo con `/capture` (§5), sin tipo ni épica | La crea el subagente `capturer`; se clasifica a mano, o `/create-prd` la convierte en una épica nueva |
 | Backlog | Idea o historia sin refinar | Manual |
 | Todo | Refinada (aprobada en la puerta final de `/refine-story`: criterios, non-goals y talla) **o en definición**: rama local creada y OpenSpec change en exploración o redacción, todavía sin commit. Un *spike*, planteado: preguntas y *timebox* | `/refine-story`; el agente, al crear la rama, si venía de `Backlog` (tareas de las épicas técnicas); `/create-spike` |
 | Spec | Su OpenSpec change está **commiteado y subido** en su rama, y la sesión que lo propuso se ha detenido (D146): se puede implementar sin más puertas humanas (incluso por un agente autónomo) | El agente, al subir el commit del change |
@@ -109,8 +109,8 @@ aceptarla (con su etiqueta de tipo y su épica, pasa a `Backlog`), marcarla como
 descartarla. La captura se convierte en la issue: conserva su ID, su historial y sus enlaces. Un
 *spike* sigue desde ella con `/create-spike <id>`; una historia (`Feature`, `Bug` o `Refactor`),
 con `/create-story <id>`, que la completa en vez de crear otra issue, y una épica nueva, por la
-sesión interactiva y `/create-prd` (`workflow.md` §1). En español se dice «clasificar capturas», no «triaje»,
-que en el glosario de PB es otra cosa.
+sesión interactiva y `/create-prd <id>`, que convierte la captura en la épica (`workflow.md` §1).
+En español se dice «clasificar capturas», no «triaje», que en el glosario de PB es otra cosa.
 
 ## 6. Tareas (sub-issues de una épica técnica)
 
@@ -139,6 +139,10 @@ en su propia descripción. Un *spike* no lleva tareas: es una sola PR (`workflow
     **revisión automática de Codex** (*Automatic review*) en cada PR que no es borrador y en cada push
     (D62). Si no ha revisado el último push, se pide con un comentario `@codex review`.
 - PR: `Fixes MOO-n` con el ID de la **historia** (o de la tarea de una épica técnica, o del *spike*).
+- **Excepción: la PR del PRD de una épica nueva** (`/create-prd`). Su rama no lleva el ID de la épica
+  (`7daysofrain/prd-<nombre>`) y la PR dice `Related to MOO-n`, que la enlaza sin mover su estado:
+  con el ID en la rama o con `Fixes`, integrarla cerraría la épica, que solo se cierra con sus hijas
+  (§2), y con `Refs` pasaría a *In Review*.
   Commits: `Refs MOO-n` (nunca `Fixes`).
 - *Linkbacks* activados también en **repos públicos**, con descripción: la PR muestra la historia de la
   que sale (trazabilidad pública). *Link commits to issues* desactivado (no hace falta).

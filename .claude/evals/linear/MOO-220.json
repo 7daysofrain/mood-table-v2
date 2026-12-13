@@ -1,0 +1,15 @@
+{
+  "id": "MOO-220",
+  "title": "FS · Fábrica de software para un proyecto indie",
+  "description": "**Épica técnica.** Adapta la fábrica de software (el camino de la idea al merge) a un proyecto de una sola persona: el proceso heredado del máster está pensado para un equipo y tiene pasos que ya no aportan. No sale del PRD ni lleva PRD propio: su qué y su porqué son las D# que registra la primera tarea, más el diagrama. Como `EN`, **cuelga tareas directamente, sin historias**.\n\n**Principio:** el proceso automático que aporta valor se queda; el proceso que no aporta, se quita.\n\n**Decisiones (13-dic, en conversación):**\n\n1. **PRD por épica, solo si hace falta.** `docs/PRD.md` se queda como está. Una épica nueva con contenido propio tiene su PRD (estructura de `docs/pr-babysitter.md`, IDs con prefijo, términos nuevos al glosario del PRD raíz); una pequeña es una línea en el PRD.\n2. **Intent en dos ramas.** «Lo apunto y lo vemos» → `/capture` → clasificar la captura (sin skill). «Quiero desarrollar algo nuevo» → sesión interactiva → `/create-prd`, que decide si hace falta PRD propio y lo escribe (o la línea en el PRD) → `/create-story`. Una captura que resulta ser una épica nueva entra por la sesión.\n3. **Refinamiento con dos puertas.** El agente escribe el happy path; puerta 1: happy path + «asumido» + «mira esto», muy breve. Poke-holes automático y sin tope; el agente elige los criterios (casos reales, observables, sin contexto técnico, sin extremos rebuscados salvo daño real). Sin números en ningún sitio. Un subagente `verify-story`, a ciegas, dice si hay fallos, si hay que partirla o si está lista; su veredicto va en la puerta 2 (final). **Sin estimación**: fuera `/estimate-story` y el estimador.\n4. **Una historia = una PR.** Las tareas dejan de ser sub-issues de Linear: son secciones del `tasks.md`, y cada paso, un commit. `/opsx:verify` y `/opsx:archive` van como últimos commits de la misma PR (sin PR de archivado). El usuario verifica de punta a punta e integra.\n5. **Parada en Spec.** Tras el propose, el change se commitea y se sube en la rama de la historia, la historia pasa a *Spec* y la sesión se detiene, con un resumen breve de lo asumido. Deja abierta la puerta al desarrollo desatendido; no se construye ahora.\n\n**Diagrama:** borrador en `docs/borradores/fabrica-de-software-indie.svg` (local, fuera de git); pasa al oficial en la última tarea.\n\n* A 13-dic no hay historias refinadas con tareas pendientes; los *spikes* en *Todo* siguen su vía, que no cambia.\n* Proceso: `docs/instructions/workflow.md` · Convenciones: `docs/instructions/linear.md`",
+  "priority": {
+    "value": 2,
+    "name": "High"
+  },
+  "status": "Backlog",
+  "statusType": "backlog",
+  "labels": [],
+  "parentId": null,
+  "project": "Mood Table",
+  "team": "Mood Table"
+}
