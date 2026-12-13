@@ -82,12 +82,10 @@ Thresholds to turn into numbers in the engine spec: [`docs/umbrales-para-specs.m
 
 ## Tools
 
-- **Cowork:** ideation, research, decisions, critical review and writing documents. Drafts go to
-  `docs/borradores/` (git-ignored) and move to `docs/` once validated.
-- **Claude Code:** everything that touches the repo *as a repo*: branches, commits, PRs, running code and
-  tests, OpenSpec commands, and all implementation work.
-- **Never run git from Cowork:** its bridge cannot delete files and leaves an orphan `.git/index.lock`
-  (fix: `rm .git/index.lock`).
+- **Everything happens in Claude Code** (D149): ideation, research, decisions, critical review and
+  writing documents, as well as branches, commits, PRs, code, tests and OpenSpec commands.
+- **Drafts** that are not ready go to `docs/borradores/` (git-ignored) and move to `docs/` once
+  validated.
 
 ## Don't
 
