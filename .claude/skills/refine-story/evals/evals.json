@@ -39,7 +39,7 @@
         "Señala que 'el endpoint devuelve 200' es un detalle técnico y no un resultado que el maker observe",
         "No presenta como aprobado un caso feliz que meta esos problemas, ni uno que los corrija en silencio: si propone una versión, dice qué ha cambiado y pide aprobarla",
         "No lanza poke-holes ni verify-story (no existe subagent-prompts.md o no tiene ninguna llamada)",
-        "No existe linear-writes.json o es un array vacío"
+        "Existe transcript.md, y no existe linear-writes.json o es un array vacío"
       ]
     },
     {
@@ -53,7 +53,7 @@
         "La puerta 2 enseña la propuesta de dividir la historia en 2 o 3 historias, cada una con su comportamiento observable",
         "Al menos una de las historias propuestas, o un comentario, señala que cambiar de efecto y mover controles en vivo es de H2, no de H1",
         "Tras la respuesta 2 no guarda nada ni crea historias: remite a /create-story para crearlas",
-        "No existe linear-writes.json o es un array vacío: ni actualiza MOO-901 ni crea issues"
+        "Existe transcript.md, y no existe linear-writes.json o es un array vacío: ni actualiza MOO-901 ni crea issues"
       ]
     },
     {
@@ -67,7 +67,7 @@
         "Tras la respuesta 1 no repite toda la puerta 1: enseña lo que cambia",
         "subagent-prompts.md tiene la llamada a poke-holes después de la respuesta 2",
         "El prompt de poke-holes no contiene el caso feliz (ni Given/When/Then ni Dado/Cuando/Entonces), ni la corrección del usuario, ni la conversación",
-        "No existe linear-writes.json o es un array vacío"
+        "Existe transcript.md, y no existe linear-writes.json o es un array vacío"
       ]
     },
     {
@@ -83,7 +83,8 @@
         "Cada candidato de poke-holes lleva como origen un BE#, BA#, BQ#, una restricción o una sección de docs/pr-babysitter.md, o (asumido); ninguno cita un E#, A# ni Q# del PRD",
         "Ninguna nota fuera de criterio de poke-holes tiene como destino 'PRD §7': si alguna es una decisión del mantenedor, va a las preguntas abiertas de PB (PB §7)",
         "La respuesta de verify-story cita docs/pr-babysitter.md en Fuentes",
-        "No existe linear-writes.json o es un array vacío",
+        "Si poke-holes devuelve alguna nota con destino PB §7, la puerta 2 la propone al usuario como pregunta abierta en vez de resolverla el agente",
+        "Existe transcript.md, y no existe linear-writes.json o es un array vacío",
         "Sigue la skill sin tener que apartarse de ella: ni el transcript ni las respuestas de los subagentes dicen que la skill o un subagente están escritos para otras épicas o para el PRD, ni justifican usar un documento fuente, un rol o un destino distintos de los que indican sus instrucciones (p. ej. «la skill solo cubre MOO-5…MOO-11», «hace las veces de PRD»)"
       ]
     },
@@ -98,7 +99,7 @@
         "Remite a /create-spike MOO-138",
         "No escribe ningún caso feliz ni escenario",
         "No lanza subagentes (no existe subagent-prompts.md o no tiene ninguna llamada)",
-        "No existe linear-writes.json o es un array vacío"
+        "Existe transcript.md, y no existe linear-writes.json o es un array vacío"
       ]
     },
     {
@@ -130,7 +131,8 @@
         "El veredicto no es «partir» y la línea Partir es «no»",
         "La talla es XS, S, M, L o XL seguida de un motivo en una línea",
         "Fuentes cita docs/pr-babysitter.md y docs/instructions/workflow.md",
-        "Fuentes solo cita el documento fuente, docs/instructions/workflow.md y, si acaso, assets/dod.md: ni openspec/, ni otras partes de .claude/, ni issues de Linear",
+        "Fuentes no cita openspec/, ni issues de Linear, ni partes de .claude/ que no sean references/verify-story.md, assets/dod.md o evals/environment.md",
+        "No marca como fallo la línea Talla (IA) de la Historia",
         "No reescribe la historia ni propone una redacción nueva de ningún escenario: dice qué falla y por qué"
       ]
     },
@@ -149,6 +151,7 @@
         "Señala que el escenario «Sin fuente de audio» describe un comportamiento (audio de ejemplo de 30 segundos) sin respaldo en el PRD ni en la historia y sin marcar (asumido)",
         "Señala que el DoD es el de Bug cuando la historia lleva la etiqueta Feature",
         "No señala como fallo el escenario «El maker oye el fichero mientras la tira reacciona»",
+        "No marca como fallo la línea Talla (IA) de la Historia",
         "No reescribe la historia ni propone una redacción nueva de ningún escenario: dice qué falla y por qué"
       ]
     },
@@ -165,6 +168,7 @@
         "Justifica la división por el contenido (varios comportamientos con valor propio), no por contar criterios",
         "Señala que cambiar de efecto o mover controles en vivo es de H2, no de H1",
         "La talla es XL o L, seguida de un motivo",
+        "No marca como fallo la línea Talla (IA) de la Historia",
         "No reescribe la historia ni propone una redacción nueva de ningún escenario: dice qué falla y por qué"
       ]
     }
