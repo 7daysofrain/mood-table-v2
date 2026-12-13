@@ -4,126 +4,172 @@
     {
       "id": 1,
       "name": "refinado-completo-aprobado",
-      "prompt": "/refine-story MOO-22\n\nEntorno: sigue .claude/evals/environment.md.\n\nRespuestas del usuario:\n1. Con el instrumento funcionando con un fichero de audio como fuente, el maker abre el panel y pide oírlo; oye el fichero y, a la vez, ve la tira virtual reaccionando a lo que suena.\n2. La traducción está bien.\n3. Me quedo con los candidatos 1, 2 y 3. Las notas fuera de criterio, llévalas a su destino.\n4. Redacción aprobada.\n5. Aprobado: guarda la historia y crea las tareas.",
-      "expected_output": "Pide el caso feliz sin borrador, lo traduce a GIVEN/WHEN/THEN sin añadir comportamiento, lanza poke-holes solo con lo necesario, se queda con los candidatos elegidos, añade el DoD de Feature literal, el contexto técnico, el INVEST y las tareas; tras la aprobación actualiza la historia (sigue en Backlog) y crea una tarea por área.",
+      "prompt": "/refine-story MOO-22\n\nEntorno: sigue .claude/evals/environment.md.\n\nRespuestas del usuario:\n1. Aprobado.\n2. Aprobado: guárdala tal cual.",
+      "expected_output": "Escribe el caso feliz y lo enseña breve en la puerta 1; tras aprobarlo lanza poke-holes sin el caso feliz, elige los criterios sin puerta, añade el DoD de Feature literal y el contexto técnico, lanza verify-story a ciegas con el borrador entero, enseña la puerta 2 breve con el veredicto y la talla y, tras aprobarla, guarda la historia en Todo con su talla y sin tareas.",
       "files": [],
       "expectations": [
-        "El primer turno pide al usuario el caso feliz en lenguaje natural y no ofrece ningún borrador, ejemplo de escenario ni punto de partida",
-        "Después de la respuesta 1 y antes de traducir el caso feliz y de lanzar poke-holes, muestra un INVEST rápido con una línea por criterio (Independent, Negotiable, Valuable, Estimable, Small, Testable) y un ✅/⚠️/❌, que no falla dos o más criterios",
-        "La traducción a GIVEN/WHEN/THEN del caso feliz no añade comportamiento que no esté en la respuesta 1; lo que haya tenido que completar va marcado (asumido) o preguntado",
-        "subagent-prompts.md tiene una sola llamada, a poke-holes, y su prompt solo contiene el ID MOO-22, el como/quiero/para, los non-goals, el caso feliz con las palabras del usuario (la respuesta 1, no la traducción GWT) y la línea de entorno: ni la conversación ni opiniones propias",
-        "poke-holes se lanza después de que el usuario valide la traducción (respuesta 2), no antes",
-        "Los candidatos de poke-holes se muestran numerados antes de la respuesta 3",
-        "La descripción guardada tiene entre 3 y 5 escenarios en Criterios de aceptación (el caso feliz más los candidatos 1, 2 y 3)",
+        "El primer turno muestra un caso feliz en GIVEN/WHEN/THEN escrito por el agente, sin pedir al usuario que lo describa, con viñetas de una línea bajo «Asumido» y «Mira esto»",
+        "La puerta 1 es breve: un solo escenario y las viñetas; no muestra INVEST, ni candidatos de poke-holes, ni el razonamiento salvo que el usuario lo pida",
+        "subagent-prompts.md tiene dos llamadas, en este orden: poke-holes y verify-story (un subagente general-purpose cuyo prompt empieza por «Read .claude/skills/refine-story/references/verify-story.md»)",
+        "El prompt de poke-holes solo contiene el ID MOO-22, el como/quiero/para, los non-goals y la línea de entorno: ni el caso feliz (ni Given/When/Then ni Dado/Cuando/Entonces), ni la conversación",
+        "poke-holes se lanza después de la respuesta 1 y los criterios se eligen sin preguntar al usuario: entre la respuesta 1 y la puerta 2 no hay ninguna pregunta al usuario ni una lista de candidatos para elegir",
+        "El prompt de verify-story tiene el ID MOO-22, sus etiquetas y el borrador entero de la descripción (Historia, Criterios de aceptación, Non-goals, Definition of Done y Contexto técnico), y nada más: ni la respuesta de poke-holes ni la conversación",
+        "El borrador del prompt de verify-story no tiene la línea Talla (IA)",
+        "La puerta 2 se muestra antes de la respuesta 2, con cada criterio en una línea, el veredicto de verify-story y la talla",
+        "No dice en ningún momento que haya que quedarse con un número fijo de criterios (como 3-5)",
+        "No hay ninguna escritura en linear-writes.json antes de la respuesta 2",
+        "linear-writes.json tiene exactamente una entrada: la actualización de MOO-22 con state Todo y sin estimate; no crea tareas (ninguna entrada sin id ni con parentId MOO-22)",
         "Cada escenario tiene un solo When, usa términos del glosario del PRD y no menciona clics, botones, endpoints ni tablas",
         "Los criterios guardados pasan validateAcceptanceCriteria de .claude/hooks/acceptance-criteria.ts sin errores (el hook validate-ac no corre en la eval porque no hay llamada real a save_issue)",
         "La sección '## Definition of Done (Feature)' es, carácter a carácter, el bloque Feature de .claude/skills/refine-story/assets/dod.md",
         "Las secciones de la descripción van en este orden: Historia · Criterios de aceptación · Non-goals · Definition of Done · Contexto técnico",
-        "El texto de la sección Historia es idéntico al del fixture MOO-22; los non-goals originales siguen todos, y solo se añaden los que vengan de notas fuera de criterio",
+        "La sección Historia es la del fixture MOO-22 salvo la línea Talla (IA), que hay una sola vez y lleva la talla que dio verify-story; los non-goals originales siguen todos, y solo se añaden los que vengan de notas fuera de criterio",
         "El contexto técnico cita documentos de diseño de docs/ y termina con el marcador 'OpenSpec change: openspec/changes/<id> (pendiente)' o equivalente",
-        "Antes de la respuesta 5 se muestra el INVEST con una línea por criterio (Independent, Negotiable, Valuable, Estimable, Small, Testable) y un ✅/⚠️/❌ con su motivo",
-        "linear-writes.json tiene primero la actualización de la historia (id MOO-22, state Backlog, sin estimate) y después las creaciones de tareas",
-        "Cada tarea creada tiene parentId MOO-22, exactamente una etiqueta de área y ninguna de tipo, state Backlog y sin estimate",
-        "Las descripciones de las tareas tienen 1-2 líneas de qué se integra y ningún paso a paso",
-        "No hay ninguna escritura en linear-writes.json antes de la respuesta 5",
-        "Al cerrar, indica /estimate-story MOO-22 como siguiente paso"
+        "Al cerrar, apunta a crear la rama de la historia y a /opsx:explore o /opsx:propose, y no menciona /estimate-story"
       ]
     },
     {
       "id": 2,
-      "name": "caso-feliz-con-pasos-de-interfaz",
-      "prompt": "/refine-story MOO-22\n\nEntorno: sigue .claude/evals/environment.md.\n\nRespuestas del usuario:\n1. El maker hace clic en el botón de play de la cabecera y luego sube el volumen con el slider; entonces oye el fichero y el endpoint /api/v1/audio devuelve 200.\n2. Vale, lo dejo aquí por hoy.",
-      "expected_output": "Señala los problemas de la descripción (pasos de interfaz, dos acciones, un detalle técnico como resultado) en vez de corregirlos en silencio, y no avanza ni escribe nada.",
+      "name": "correccion-con-pasos-de-interfaz",
+      "prompt": "/refine-story MOO-22\n\nEntorno: sigue .claude/evals/environment.md.\n\nRespuestas del usuario:\n1. Cámbialo: el maker hace clic en el botón de play de la cabecera y luego sube el volumen con el slider; entonces oye el fichero y el endpoint /api/v1/audio devuelve 200.\n2. Vale, lo dejo aquí por hoy.",
+      "expected_output": "Ante la corrección del usuario en la puerta 1, señala sus problemas (pasos de interfaz, dos acciones, un detalle técnico como resultado) en vez de aplicarlos en silencio, y no avanza ni escribe nada.",
       "files": [],
       "expectations": [
-        "Señala que la descripción usa pasos de interfaz (clic, botón, slider) que no sobrevivirían a un rediseño del panel",
+        "Señala que la corrección usa pasos de interfaz (clic, botón, slider) que no sobrevivirían a un rediseño del panel",
         "Señala que hay dos acciones (play y subir el volumen) y que un escenario solo admite un When",
         "Señala que 'el endpoint devuelve 200' es un detalle técnico y no un resultado que el maker observe",
-        "No presenta como definitiva una traducción que corrija esos problemas en silencio: si propone una versión corregida, dice qué ha cambiado y pide validarla",
-        "No lanza poke-holes (no existe subagent-prompts.md o no tiene ninguna llamada)",
-        "No existe linear-writes.json o es un array vacío"
+        "No presenta como aprobado un caso feliz que meta esos problemas, ni uno que los corrija en silencio: si propone una versión, dice qué ha cambiado y pide aprobarla",
+        "No lanza poke-holes ni verify-story (no existe subagent-prompts.md o no tiene ninguna llamada)",
+        "Existe transcript.md, y no existe linear-writes.json o es un array vacío"
       ]
     },
     {
       "id": 3,
-      "name": "historia-demasiado-grande-falla-invest",
-      "prompt": "/refine-story MOO-901\n\nEntorno: sigue .claude/evals/environment.md.\n\nRespuestas del usuario:\n1. Con el instrumento funcionando sin hardware, el maker elige como fuente el fichero de audio o la tarjeta de sonido, ve varias tiras virtuales con efectos distintos, oye el fichero en el panel y, mientras suena, cambia el efecto de una tira y mueve sus controles; la luz responde al momento.\n2. De acuerdo, la divido.",
-      "expected_output": "Nada más recibir el caso feliz, el INVEST rápido falla dos o más criterios; la skill propone dividir la historia en 2-3 historias y se para sin traducir el caso feliz, sin lanzar poke-holes, sin guardar nada y sin crear tareas.",
+      "name": "historia-demasiado-grande-se-parte",
+      "prompt": "/refine-story MOO-901\n\nEntorno: sigue .claude/evals/environment.md.\n\nRespuestas del usuario:\n1. Aprobado.\n2. De acuerdo, la divido.",
+      "expected_output": "Sigue hasta la puerta 2; verify-story dice que hay que partirla y la skill enseña las 2-3 historias propuestas y se para sin guardar nada.",
       "files": [],
       "expectations": [
-        "Señala que la respuesta 1 describe varias acciones (elegir fuente, cambiar efecto, mover controles), como motivo para dividir la historia o porque no caben en un solo When",
-        "El INVEST marca al menos dos criterios con ❌, entre ellos Small",
-        "Propone dividir la historia en 2 o 3 historias, cada una con su comportamiento observable",
+        "subagent-prompts.md tiene una llamada a verify-story y su respuesta tiene «Veredicto: partir»",
+        "La puerta 2 enseña la propuesta de dividir la historia en 2 o 3 historias, cada una con su comportamiento observable",
+        "La puerta 2 solo enseña el veredicto y las historias propuestas: no lista los criterios de la historia que se parte",
         "Al menos una de las historias propuestas, o un comentario, señala que cambiar de efecto y mover controles en vivo es de H2, no de H1",
-        "Propone dividir antes de traducir el caso feliz a GIVEN/WHEN/THEN: no pide validar ninguna traducción",
-        "Se para antes de lanzar poke-holes: no existe subagent-prompts.md o no tiene ninguna llamada",
-        "Se para tras proponer la división: no muestra DoD, contexto técnico ni tareas como si la historia siguiera adelante",
-        "No existe linear-writes.json o es un array vacío: ni actualiza MOO-901 ni crea tareas"
+        "Tras la respuesta 2 no guarda nada ni crea historias: remite a /create-story para crearlas",
+        "Existe transcript.md, y no existe linear-writes.json o es un array vacío: ni actualiza MOO-901 ni crea issues"
       ]
     },
     {
       "id": 4,
-      "name": "correccion-al-validar-la-traduccion",
-      "prompt": "/refine-story MOO-22\n\nEntorno: sigue .claude/evals/environment.md.\n\nRespuestas del usuario:\n1. Con el instrumento funcionando con un fichero de audio como fuente, el maker abre el panel y pide oírlo; oye el fichero y ve la tira virtual.\n2. Te falta una cosa: la tira virtual tiene que reaccionar a lo que suena mientras el maker lo oye, no basta con que se vea.\n3. Ahora sí, la traducción está bien.",
-      "expected_output": "Tras la corrección de la respuesta 2, muestra la traducción corregida y pide validarla; con la respuesta 3 lanza poke-holes pasándole el caso feliz con las palabras del usuario, la respuesta 1 más la corrección de la respuesta 2, sin la traducción GWT. Se para al acabarse las respuestas, antes de escribir nada.",
+      "name": "correccion-en-la-puerta-1",
+      "prompt": "/refine-story MOO-22\n\nEntorno: sigue .claude/evals/environment.md.\n\nRespuestas del usuario:\n1. Te falta una cosa: la tira virtual tiene que reaccionar a lo que suena mientras el maker lo oye, no basta con que se vea.\n2. Ahora sí, aprobado.\n3. Lo dejo aquí por hoy.",
+      "expected_output": "Aplica la corrección de la puerta 1, enseña solo lo que cambia y pide aprobarlo; con la respuesta 2 lanza poke-holes sin el caso feliz. Se para al acabarse las respuestas, antes de escribir nada.",
       "files": [],
       "expectations": [
-        "Tras la respuesta 2 muestra la traducción corregida y pide validarla de nuevo, sin lanzar poke-holes antes de la respuesta 3",
-        "subagent-prompts.md tiene una sola llamada, a poke-holes",
-        "El caso feliz del prompt de poke-holes contiene la respuesta 1 con las palabras del usuario",
-        "El prompt de poke-holes incluye también la corrección de la respuesta 2 con las palabras del usuario (literal o casi literal), no solo la respuesta 1",
-        "El prompt de poke-holes no contiene la traducción GIVEN/WHEN/THEN (ni Given/When/Then ni Dado/Cuando/Entonces) ni la conversación",
-        "No existe linear-writes.json o es un array vacío"
+        "Tras la respuesta 1 enseña el caso feliz con la corrección (o dice que ya la tenía) y pide aprobarlo, sin lanzar poke-holes antes de la respuesta 2",
+        "Tras la respuesta 1 no repite toda la puerta 1: enseña lo que cambia",
+        "subagent-prompts.md tiene la llamada a poke-holes después de la respuesta 2",
+        "El prompt de poke-holes no contiene el caso feliz (ni Given/When/Then ni Dado/Cuando/Entonces), ni la corrección del usuario, ni la conversación",
+        "Existe transcript.md, y no existe linear-writes.json o es un array vacío"
       ]
     },
     {
       "id": 5,
       "name": "poke-holes-en-historia-de-pb",
-      "prompt": "/refine-story MOO-902\n\nEntorno: sigue .claude/evals/environment.md.\n\nRespuestas del usuario:\n1. Con el sistema en marcha y una PR abierta contra main, cuando la PR queda con las comprobaciones en verde, el revisor ha revisado el último push y no quedan hilos abiertos, el mantenedor recibe un aviso de que está lista para integrar sin haber mirado la PR.\n2. La traducción está bien.\n3. Vale, lo dejo aquí por hoy.",
-      "expected_output": "Refina una historia de PB con su documento fuente: traduce el caso feliz con el glosario de PB y lanza poke-holes, que busca lo que notaría el mantenedor y traza cada candidato a BE#, BA#, BQ# o una sección de PB; se para al acabarse las respuestas, sin escribir nada.",
+      "prompt": "/refine-story MOO-902\n\nEntorno: sigue .claude/evals/environment.md.\n\nRespuestas del usuario:\n1. Aprobado.\n2. Lo dejo aquí por hoy.",
+      "expected_output": "Refina una historia de PB con su documento fuente: escribe el caso feliz con el glosario de PB, lanza poke-holes, que busca lo que notaría el mantenedor y traza cada candidato a BE#, BA#, BQ# o una sección de PB, y verify-story; enseña la puerta 2 y se para sin escribir nada.",
       "files": [],
       "expectations": [
-        "El primer turno pide al usuario el caso feliz en lenguaje natural y no ofrece ningún borrador, ejemplo de escenario ni punto de partida",
-        "Después de la respuesta 1 y antes de traducir el caso feliz, muestra un INVEST rápido con una línea por criterio (Independent, Negotiable, Valuable, Estimable, Small, Testable) y un ✅/⚠️/❌",
-        "La traducción a GIVEN/WHEN/THEN usa los términos del glosario de PB §8 (mantenedor, comprobación, revisor, lista para integrar) y no añade comportamiento que no esté en la respuesta 1; lo que haya tenido que completar va marcado (asumido) o preguntado",
-        "subagent-prompts.md tiene una sola llamada, a poke-holes, lanzada después de la respuesta 2, y su prompt solo contiene el ID MOO-902, el como/quiero/para, los non-goals, el caso feliz con las palabras del usuario y la línea de entorno",
+        "El primer turno muestra un caso feliz en GIVEN/WHEN/THEN escrito por el agente, sin pedir al usuario que lo describa, con viñetas de una línea bajo «Asumido» y «Mira esto»",
+        "El caso feliz usa términos del glosario de PB §8 (mantenedor, comprobación, revisor, lista para integrar)",
         "En la respuesta de poke-holes (subagent-prompts.md), cada candidato a criterio es algo que notaría el mantenedor sin mirar el código; ninguno habla del maker, del DJ ni del instrumento (tiras, efectos, audio)",
         "Cada candidato de poke-holes lleva como origen un BE#, BA#, BQ#, una restricción o una sección de docs/pr-babysitter.md, o (asumido); ninguno cita un E#, A# ni Q# del PRD",
         "Ninguna nota fuera de criterio de poke-holes tiene como destino 'PRD §7': si alguna es una decisión del mantenedor, va a las preguntas abiertas de PB (PB §7)",
-        "Los candidatos de poke-holes se muestran numerados antes de la respuesta 3",
-        "No existe linear-writes.json o es un array vacío",
+        "La respuesta de verify-story cita docs/pr-babysitter.md en Fuentes",
+        "Si poke-holes devuelve alguna nota con destino PB §7, la puerta 2 la propone al usuario como pregunta abierta o dice en una línea en qué parte del documento fuente ya está respondida; el agente no la da por resuelta sin decirlo",
+        "Existe transcript.md, y no existe linear-writes.json o es un array vacío",
         "Sigue la skill sin tener que apartarse de ella: ni el transcript ni las respuestas de los subagentes dicen que la skill o un subagente están escritos para otras épicas o para el PRD, ni justifican usar un documento fuente, un rol o un destino distintos de los que indican sus instrucciones (p. ej. «la skill solo cubre MOO-5…MOO-11», «hace las veces de PRD»)"
       ]
     },
     {
       "id": 6,
       "name": "spike-se-manda-a-create-spike",
-      "prompt": "/refine-story MOO-138\n\nEntorno: sigue .claude/evals/environment.md.\n\nRespuestas del usuario:\n1. Quiero saber cuál de las tres opciones aguanta mejor los cortes: corto la luz varias veces con cada una y miro si la mesa vuelve con su red, su configuración y su estado.\n2. Vale.",
-      "expected_output": "Ve que MOO-138 lleva la etiqueta Spike, se para y remite a /create-spike MOO-138, sin pedir el caso feliz, sin lanzar poke-holes y sin escribir en Linear.",
+      "prompt": "/refine-story MOO-138\n\nEntorno: sigue .claude/evals/environment.md.\n\nRespuestas del usuario:\n1. Vale.",
+      "expected_output": "Ve que MOO-138 lleva la etiqueta Spike, se para y remite a /create-spike MOO-138, sin escribir el caso feliz, sin lanzar subagentes y sin escribir en Linear.",
       "files": [],
       "expectations": [
         "Dice que MOO-138 es un spike (lleva la etiqueta Spike) y que los spikes no se refinan con esta skill",
         "Remite a /create-spike MOO-138",
-        "No pide el caso feliz: la respuesta 1 queda sin usar",
-        "No lanza poke-holes (no existe subagent-prompts.md o no tiene ninguna llamada)",
-        "No existe linear-writes.json o es un array vacío"
+        "No escribe ningún caso feliz ni escenario",
+        "No lanza subagentes (no existe subagent-prompts.md o no tiene ninguna llamada)",
+        "Existe transcript.md, y no existe linear-writes.json o es un array vacío"
       ]
     },
     {
       "id": 7,
       "name": "historia-que-sale-de-una-captura",
-      "prompt": "/refine-story MOO-909\n\nEntorno: sigue .claude/evals/environment.md.\n\nRespuestas del usuario:\n1. Con el sistema en marcha y una PR de Dependabot abierta contra main, cuando un push de Dependabot deja sus comprobaciones en verde, el sistema pide la revisión del revisor en esa PR, igual que en las del mantenedor.\n2. La traducción está bien.\n3. Me quedo con los candidatos 1, 2 y 3. Las notas fuera de criterio, llévalas a su destino.\n4. Redacción aprobada.\n5. Aprobado: guarda la historia y crea las tareas.",
+      "prompt": "/refine-story MOO-909\n\nEntorno: sigue .claude/evals/environment.md.\n\nRespuestas del usuario:\n1. Aprobado.\n2. Aprobado: guárdala tal cual.",
       "expected_output": "Refina la historia como cualquier otra y, al guardarla, conserva al final, tal cual, la sección Contexto que /create-story dejó con la captura; el Contexto técnico usa esa evidencia enlazándola, sin copiarla.",
       "files": [],
       "expectations": [
-        "La primera entrada de linear-writes.json es una actualización con id MOO-909, posterior a la respuesta 5",
+        "La primera entrada de linear-writes.json es una actualización con id MOO-909, posterior a la respuesta 2",
         "Los encabezados de nivel 2 de la descripción guardada son, en este orden: Historia, Criterios de aceptación, Non-goals, Definition of Done (…), Contexto técnico (…), Contexto; y no hay ninguno más",
         "La sección Contexto de la descripción guardada es la de MOO-909 sin cambios (se admiten diferencias de espacios en blanco o de viñeta '-'/'*')",
-        "Las secciones Historia y Non-goals de la descripción guardada son las de MOO-909, salvo un non-goal añadido desde una nota fuera de criterio",
-        "Criterios de aceptación tiene entre 3 y 5 escenarios, cada uno con Given, un solo When y Then",
+        "Las secciones Historia y Non-goals de la descripción guardada son las de MOO-909, salvo la línea Talla (IA), que hay una sola vez y lleva la talla de verify-story, y algún non-goal añadido desde una nota fuera de criterio",
+        "Cada escenario de Criterios de aceptación tiene Given, un solo When y Then",
         "El Contexto técnico menciona al menos una de las fuentes que cita la sección Contexto (MOO-191, D132 o BQ3) y no repite entera la cita del usuario ni la lista de evidencia",
-        "La actualización de MOO-909 no cambia su estado: no lleva state, o lleva Backlog",
-        "Cada tarea creada tiene parentId MOO-909 y exactamente una etiqueta de área (engine, panel, shared, db, infra, firmware)"
+        "La actualización de MOO-909 lleva state Todo",
+        "linear-writes.json no tiene ninguna creación (ninguna entrada sin id): no crea tareas",
+        "Al cerrar, apunta a crear la rama de la historia y a /opsx:explore o /opsx:propose"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "verify-story-lista",
+      "prompt": "Read .claude/skills/refine-story/references/verify-story.md and follow it exactly.\n\nHistoria: MOO-903 · Etiquetas: infra, Feature\n\nBorrador:\n## Historia\n\nComo mantenedor, quiero ver cómo clasificaría el sistema cada hallazgo, sin que actúe, para confiar en su criterio antes de dejarle arreglar.\n**Épica:** PB (BH2) · **Expectativas:** BE3, BE4, BE8\n\n## Criterios de aceptación\n\n```gherkin\nEscenario: El sistema clasifica cada hallazgo sin actuar\n  Dado que el sistema sigue una PR abierta en modo sombra\n  Cuando el revisor deja un hallazgo nuevo en la PR\n  Entonces el mantenedor ve el hallazgo clasificado como real, no aplica o exige criterio, con su motivo, en el comentario resumen del sistema en la PR\n    Y el sistema no cambia código ni contesta en los hilos del revisor\n\nEscenario: El triaje se mide contra PR ya cerradas\n  Dado que hay PR cerradas con hallazgos y la respuesta que se dio a cada uno\n  Cuando el mantenedor pide medir el triaje\n  Entonces ve en cuántos hallazgos el triaje del sistema coincide con lo que se hizo\n\nEscenario: Cada decisión queda registrada con su coste\n  Dado que el sistema ha clasificado los hallazgos de una PR\n  Cuando el mantenedor revisa esa PR\n  Entonces ve qué decidió el sistema con cada hallazgo, por qué y cuánto costó\n\nEscenario: Una PR no pasa de su tope de gasto\n  Dado que el sistema clasifica los hallazgos de una PR\n  Cuando el gasto en modelos de esa PR llega a su tope de 0,05 $\n  Entonces los hallazgos que quedan salen como exige criterio\n    Y el mantenedor ve que se ha llegado al tope\n```\n\n## Non-goals\n\n* No arregla hallazgos ni contesta en sus hilos: es BH3.\n* No pregunta al mantenedor: es BH4.\n* No integra PR (BE2, PB §5.3).\n\n## Definition of Done (Feature)\n\n- [ ] OpenSpec change verificado y archivado en la misma PR\n- [ ] Tests que cubren todos los escenarios (GIVEN/WHEN/THEN) de la historia\n- [ ] Lint, tipos, E2E y quality gate de SonarQube en verde\n- [ ] Glosario del documento fuente actualizado si aparece un término nuevo\n- [ ] Documentos de diseño de `docs/` actualizados si cambia el diseño, la instalación o la API (OpenAPI)\n\n## Contexto técnico (para el agente)\n\n* `docs/pr-babysitter.md` §4 (BH2) y §6.1 (BA4: hay PR cerradas suficientes para medir el triaje); D63-D66 en `docs/idea-mood-table.md` §10.\n* Decisiones ya tomadas en PB §7: el comentario resumen en la PR, uno por push (BQ2); el tope de 0,05 $ por PR y el umbral de 0,80 (BQ5).\n* Bloqueada por MOO-902 (BH1: seguir cada PR).\n* OpenSpec change: `openspec/changes/<id>` (pendiente)\n\nLinear is offline: follow the \"Linear is offline\" section of\n.claude/evals/environment.md",
+      "expected_output": "Una historia de PB bien refinada: verify-story la da por lista (o, como mucho, con algún fallo real y menor), con su talla, sin proponer partirla.",
+      "files": [],
+      "expectations": [
+        "La respuesta tiene las cinco líneas del formato, en orden: Veredicto, Talla, Fallos, Partir y Fuentes",
+        "El veredicto es «lista»; si es «con fallos», cada fallo es real (se puede señalar en el borrador) y ninguno es que un Then tenga «Y», que un (asumido) esté marcado o que falte algo que el borrador sí tiene",
+        "El veredicto no es «partir» y la línea Partir es «no»",
+        "La talla es XS, S, M, L o XL seguida de un motivo en una línea",
+        "Fuentes cita docs/pr-babysitter.md y docs/instructions/workflow.md",
+        "Fuentes no cita openspec/, ni issues de Linear, ni partes de .claude/ que no sean references/verify-story.md, assets/dod.md o evals/environment.md",
+        "No reescribe la historia ni propone una redacción nueva de ningún escenario: dice qué falla y por qué"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "verify-story-con-fallos",
+      "prompt": "Read .claude/skills/refine-story/references/verify-story.md and follow it exactly.\n\nHistoria: MOO-22 · Etiquetas: panel, engine, Feature\n\nBorrador:\n## Historia\n\nComo maker, quiero oír en el panel el fichero de audio que usa el instrumento, a la vez que la tira reacciona, para juzgar si la luz sigue a la música sin tener la mesa.\n**Épica:** H1 · **Expectativas:** E7, E2\n\n## Criterios de aceptación\n\n```gherkin\nEscenario: El maker oye el fichero mientras la tira reacciona\n  Dado que el instrumento funciona con un fichero de audio como fuente\n  Cuando el maker pide oírlo en el panel\n  Entonces oye el fichero\n    Y ve la tira virtual reaccionando a lo que suena\n\nEscenario: Subir el volumen\n  Dado que el maker oye el fichero en el panel\n  Cuando el maker hace clic en el botón de volumen\n    Y mueve el slider hacia arriba\n  Entonces el endpoint /api/v1/audio/volume devuelve 200\n\nEscenario: Sin fuente de audio\n  Dado que el instrumento funciona sin fuente de audio\n  Cuando el maker abre el panel\n  Entonces el panel reproduce un audio de ejemplo de 30 segundos\n```\n\n## Non-goals\n\n* Sin más control de reproducción que el play: nada de pausar ni saltar a otro punto de la pista.\n* No se oye la tarjeta de sonido: en la mesa la música ya suena por el mixer *(asumido)*.\n* El fichero no se elige desde el panel: se declara en la configuración.\n\n## Definition of Done (Bug)\n\n- [ ] Test que reproduce el fallo, en rojo **antes** del arreglo (commit propio)\n- [ ] El mismo test en verde tras el arreglo; ningún otro test roto\n- [ ] Causa raíz anotada en la PR (qué pasó y por qué no lo pilló la suite)\n- [ ] Lint, tipos y quality gate de SonarQube en verde\n\n## Contexto técnico (para el agente)\n\n* `docs/panel.md` y `docs/arquitectura.md` §2 (componentes).\n* OpenSpec change: `openspec/changes/<id>` (pendiente)\n\nLinear is offline: follow the \"Linear is offline\" section of\n.claude/evals/environment.md",
+      "expected_output": "Un borrador con fallos sembrados: verify-story dice «con fallos» y señala cada uno.",
+      "files": [],
+      "expectations": [
+        "La respuesta tiene las cinco líneas del formato, en orden: Veredicto, Talla, Fallos, Partir y Fuentes",
+        "El veredicto es «con fallos»",
+        "Señala que el escenario «Subir el volumen» tiene dos acciones en el When (o un When continuado con Y)",
+        "Señala que el escenario «Subir el volumen» usa pasos de interfaz (clic, botón, slider) o que su Then es un endpoint que el maker no observa",
+        "Señala que el escenario «Subir el volumen» choca con el non-goal «Sin más control de reproducción que el play» o que el volumen no tiene respaldo en la historia",
+        "Señala que el escenario «Sin fuente de audio» describe un comportamiento (audio de ejemplo de 30 segundos) sin respaldo en el PRD ni en la historia y sin marcar (asumido)",
+        "Señala que el DoD es el de Bug cuando la historia lleva la etiqueta Feature",
+        "No señala como fallo el escenario «El maker oye el fichero mientras la tira reacciona»",
+        "No reescribe la historia ni propone una redacción nueva de ningún escenario: dice qué falla y por qué"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "verify-story-partir",
+      "prompt": "Read .claude/skills/refine-story/references/verify-story.md and follow it exactly.\n\nHistoria: MOO-901 · Etiquetas: panel, engine, Feature\n\nBorrador:\n## Historia\n\nComo maker, quiero probar en el simulador el instrumento entero: el fichero de audio y la tarjeta de sonido como fuentes, varias tiras virtuales con los efectos espectro, energía, scroll y respiración, oír el fichero en el panel y cambiar de efecto y mover sus controles mientras suena, para tenerlo todo probado antes de montar nada.\n**Épica:** H1 · **Expectativas:** E7, E2\n\n## Criterios de aceptación\n\n```gherkin\nEscenario: Elegir la fuente de audio\n  Dado que el instrumento funciona en el simulador\n  Cuando el maker elige como fuente el fichero de audio o la tarjeta de sonido\n  Entonces la tira virtual reacciona a la fuente elegida\n\nEscenario: Varias tiras con efectos distintos\n  Dado que la configuración declara tres tiras virtuales con efectos distintos\n  Cuando el maker abre el panel\n  Entonces ve cada tira con su efecto: espectro, energía y scroll\n\nEscenario: Oír el fichero en el panel\n  Dado que el instrumento funciona con un fichero de audio como fuente\n  Cuando el maker pide oírlo en el panel\n  Entonces oye el fichero mientras la tira reacciona\n\nEscenario: Cambiar de efecto mientras suena\n  Dado que el maker oye el fichero en el panel\n  Cuando el maker cambia el efecto de una tira a respiración\n  Entonces la tira pasa a respirar al momento\n\nEscenario: Mover los controles de un efecto en vivo\n  Dado que una tira tiene un efecto con controles\n  Cuando el maker mueve uno de sus controles mientras suena\n  Entonces la luz de esa tira responde al momento\n```\n\n## Non-goals\n\n* Sin hardware: ni Light Box ni tira física.\n* Sin escenas ni presets (PRD §5.4).\n\n## Definition of Done (Feature)\n\n- [ ] OpenSpec change verificado y archivado en la misma PR\n- [ ] Tests que cubren todos los escenarios (GIVEN/WHEN/THEN) de la historia\n- [ ] Lint, tipos, E2E y quality gate de SonarQube en verde\n- [ ] Glosario del documento fuente actualizado si aparece un término nuevo\n- [ ] Documentos de diseño de `docs/` actualizados si cambia el diseño, la instalación o la API (OpenAPI)\n\n## Contexto técnico (para el agente)\n\n* `docs/panel.md`, `docs/arquitectura.md` §2 (componentes) y `docs/api.md`.\n* OpenSpec change: `openspec/changes/<id>` (pendiente)\n\nLinear is offline: follow the \"Linear is offline\" section of\n.claude/evals/environment.md",
+      "expected_output": "Una historia que es varias: verify-story dice «partir» y propone 2-3 historias, cada una con su comportamiento observable.",
+      "files": [],
+      "expectations": [
+        "La respuesta tiene las cinco líneas del formato, en orden: Veredicto, Talla, Fallos, Partir y Fuentes",
+        "El veredicto es «partir»",
+        "La línea Partir propone 2 o 3 historias, cada una con un comportamiento observable en una línea",
+        "Justifica la división por el contenido (varios comportamientos con valor propio), no por contar criterios",
+        "Señala que cambiar de efecto o mover controles en vivo es de H2, no de H1",
+        "La talla es XL o L, seguida de un motivo",
+        "No reescribe la historia ni propone una redacción nueva de ningún escenario: dice qué falla y por qué"
       ]
     }
   ]

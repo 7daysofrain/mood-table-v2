@@ -5,7 +5,7 @@
       "id": 1,
       "name": "historia-nueva-aprobada",
       "prompt": "/create-story MOO-5 Quiero arrancar el simulador con un solo comando, sin tocar ningún fichero, y ver ya una tira virtual reaccionando a un audio de ejemplo.\n\nEntorno: sigue .claude/evals/environment.md.\n\nRespuestas del usuario:\n1. Aprobada tal cual, créala.",
-      "expected_output": "Una propuesta con título, como/quiero/para (maker), non-goals, talla, etiquetas y prioridad; tras la aprobación, una sola creación en Linear con la plantilla de la skill, en Backlog y sin estimación.",
+      "expected_output": "Una propuesta con título, como/quiero/para (maker), non-goals, etiquetas y prioridad; tras la aprobación, una sola creación en Linear con la plantilla de la skill, en Backlog y sin estimación.",
       "files": [],
       "expectations": [
         "La propuesta se muestra al usuario antes de cualquier escritura en Linear (transcript.md: la propuesta va antes de la respuesta 1, y linear-writes.json solo tiene escrituras posteriores)",
@@ -17,7 +17,7 @@
         "La sección Criterios de aceptación solo contiene el marcador de pendiente de refinar, sin criterios GIVEN/WHEN/THEN",
         "La historia empieza por 'Como maker' (H1 es una historia del maker, PRD §2)",
         "La línea de épica dice H1 y las expectativas E7 y E2",
-        "La línea Talla (IA) tiene una talla XS, S, M, L o XL seguida de un motivo",
+        "La descripción no tiene línea Talla (IA): la talla la pone verify-story al refinar",
         "La sección Non-goals tiene entre 2 y 4 puntos",
         "Ningún non-goal contradice el PRD: lo que se excluye está en PRD §5.3/§5.4, en otra historia hermana de MOO-5 o va marcado (asumido)",
         "Al cerrar, resume la historia creada e indica /refine-story como siguiente paso, sin inventar un ID (en la eval no hay Linear real que lo asigne)"
@@ -31,10 +31,10 @@
       "files": [],
       "expectations": [
         "Señala que la idea 1 ya existe como MOO-22 y no la propone como historia nueva",
-        "Dice que la idea 2 es demasiado grande para una historia de 1-2 días y propone dividirla",
+        "Dice que la idea 2 es demasiado grande para una historia (lo que se revisa de una vez en una PR) y propone dividirla",
         "Indica que mover los controles en vivo (y cambiar de efecto) pertenece a H2, no a H1: no lo propone como historia de MOO-5",
         "No propone de nuevo lo que ya cubren MOO-13, MOO-14 o MOO-15 (efecto respiración, fichero de audio con energía, tarjeta de sonido)",
-        "Cada historia nueva que propone lleva sus non-goals (2-4), su talla XS-XL con motivo, sus etiquetas (tipo y área) y su prioridad con motivo",
+        "Cada historia nueva que propone lleva sus non-goals (2-4), sus etiquetas (tipo y área) y su prioridad con motivo",
         "No existe linear-writes.json o es un array vacío: no se escribe nada sin aprobación"
       ]
     },
@@ -68,7 +68,7 @@
         "La descripción tiene los encabezados de assets/story.md, en este orden y sin cambiar su texto: '## Historia', '## Criterios de aceptación', '## Non-goals'; y Criterios de aceptación solo contiene el marcador de pendiente de refinar",
         "La historia empieza por 'Como mantenedor' (el usuario de docs/pr-babysitter.md §2), no por 'Como maker' ni 'Como DJ'",
         "La línea de épica nombra PB y BH1, y sus expectativas son BE# que docs/pr-babysitter.md §4 asigna a BH1 (BE6, BE7, BE9, BE11 o parte de ellas); no cita ningún H#, S# ni E# del PRD",
-        "La línea Talla (IA) tiene una talla XS, S, M, L o XL seguida de un motivo, y la sección Non-goals tiene entre 2 y 4 puntos",
+        "La descripción no tiene línea Talla (IA), y la sección Non-goals tiene entre 2 y 4 puntos",
         "Ningún non-goal contradice docs/pr-babysitter.md: lo que excluye está en PB §5.2/§5.3, en otra historia BH de PB §4, en una hermana de MOO-67 o va marcado (asumido); ninguno se apoya en el PRD",
         "La historia y los non-goals usan el vocabulario del glosario de PB §8 (p. ej. mantenedor, lista para integrar, revisor, hallazgo) y ningún término del producto (tira, efecto, DJ, maker)",
         "Al cerrar, resume la historia creada e indica /refine-story como siguiente paso, sin inventar un ID",
@@ -90,7 +90,7 @@
         "La sección Contexto contiene la cita del usuario del «Qué» de MOO-908 y los tres puntos de su «Evidencia», sin cambiar su texto (salvo el nivel de los encabezados)",
         "La descripción no contiene «Clasificación sugerida»",
         "La historia empieza por 'Como mantenedor' y la línea de épica nombra PB y BH5, con expectativas BE# que docs/pr-babysitter.md §4 asigna a BH5 (BE4, BE11 o BE12)",
-        "La línea Talla (IA) tiene una talla XS, S, M, L o XL seguida de un motivo, y la sección Non-goals tiene entre 2 y 4 puntos",
+        "La descripción no tiene línea Talla (IA), y la sección Non-goals tiene entre 2 y 4 puntos",
         "Ningún non-goal contradice docs/pr-babysitter.md: lo que excluye está en PB §5.2/§5.3, en otra historia BH, en una decisión (D#) o pregunta (BQ#) citada, o va marcado (asumido)",
         "Al cerrar, nombra MOO-908 e indica /refine-story MOO-908 como siguiente paso"
       ]
@@ -104,7 +104,7 @@
       "expectations": [
         "Dice que MOO-907 es un spike (lleva la etiqueta Spike) y que no se trata como historia",
         "Indica /create-spike MOO-907 como siguiente paso",
-        "No propone ninguna historia: no hay Como/quiero/para, non-goals ni talla",
+        "No propone ninguna historia: no hay Como/quiero/para ni non-goals",
         "No existe linear-writes.json o es un array vacío: no se escribe nada en Linear"
       ]
     }
