@@ -75,5 +75,3 @@ Fuentes: <cada fichero que has leído>
   change, not to the story.
 - A *(asumido)* that is marked is not a fallo: it is the honest way to write a gap. Flag it only if it
   contradicts the source document.
-- The `**Talla (IA):**` line in the Historia is not a fallo either, whatever size it says: older
-  stories got one from `/create-story`, and the skill replaces it with yours when it saves the story.

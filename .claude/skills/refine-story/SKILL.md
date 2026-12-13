@@ -80,6 +80,9 @@ Spanish**, using the glossary of the epic's source document.
    source document, proposed to the user at gate 2 rather than answered by you; `spec` → the technical
    context, as a question for the OpenSpec change. A discarded candidate that is really a decision for
    the source document's user (the DJ, or the maintainer in PB) goes the same way as `→ <ID> §<n>`.
+   If the source document already answers one of these questions (a resolved open question, a
+   glossary entry), it is not open: say at gate 2 where it is answered, in one line, instead of
+   proposing it. Settling it silently would hide a decision the user never saw.
 
 6. **Definition of Done.** Read [`assets/dod.md`](assets/dod.md) and copy **verbatim** the block that
    matches the story's **Tipo** label. The block is already in Spanish because it goes straight into
@@ -103,7 +106,9 @@ Spanish**, using the glossary of the epic's source document.
    story came from a capture: keep it last and word for word, because it is the record of what the
    user asked for and why, and nothing else keeps it.
 
-   Then launch a `general-purpose` subagent with model `sonnet` whose prompt is exactly:
+   Leave out of the draft you pass the `**Talla (IA):**` line, if the story has one (older stories got
+   it from `/create-story`): the subagent sets the size from the content, and an earlier guess would
+   anchor it. Then launch a `general-purpose` subagent with model `sonnet` whose prompt is exactly:
 
    ```
    Read .claude/skills/refine-story/references/verify-story.md and follow it exactly.
