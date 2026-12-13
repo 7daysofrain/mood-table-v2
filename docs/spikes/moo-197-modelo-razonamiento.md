@@ -79,3 +79,37 @@ cambia, el cambio se anota aparte, con su porqué.
   resueltas, la tasa de error puede llegar hasta el 18 % (cota superior al 95 %).
 - **Comparar 3 modelos sobre las mismas filas también es elegir mirándolas.** Si sale un ganador, el
   veredicto lo da como provisional.
+
+## En pausa (13-dic)
+
+El spike se para antes de dar veredicto: primero hay que recalibrar la pregunta de Clef. Los datos de la
+medición están en `.spikes/moo-197/out/resultados.md`, y el análisis por umbrales en
+`.spikes/moo-197/out/umbrales.txt`.
+
+**Lo que se sabe hasta ahora**
+
+- **deepseek-v4-pro** es el único modelo sin errores con confianza.
+  - Con la regla fijada (umbral 0,9) resuelve 11 filas en las dos ejecuciones.
+  - Con 0,8, o solo con la coincidencia, resuelve 17 en ambas, también sin errores. En este modelo la
+    confianza declarada no añade nada a la coincidencia de las 5 muestras. Ese umbral está elegido
+    después de ver los datos: es una pista para la próxima medición, no un resultado.
+  - Cuesta 0,033 $ por hallazgo fuera de hora punta y unos 0,066 $ en punta, frente al tope de 0,05 $
+    por PR.
+- **gpt-oss:120b** se equivoca con confianza con cualquier umbral.
+- **Haiku 5.5** nunca llega a 0,9 en un *sí*. Con umbrales más bajos aparecen errores.
+
+**Los dos bloqueos**
+
+- **SonarQube: la pregunta.** Ni deepseek resuelve más de 5 de 18, con ningún umbral. Hay que
+  recalibrar la pregunta de la regla (D118) antes de valorar un segundo modelo. La herramienta para
+  hacerlo es `MOO-219` (eval reutilizable de Clef).
+- **Revisor: faltan filas negativas.** deepseek resuelve 12-13 de 13, pero nunca contesta «fuera».
+  Sin filas que deban salir fuera del alcance, ese resultado no se distingue de un modelo que dice
+  siempre «dentro». Recalibrar la pregunta no lo arregla: hacen falta esas filas.
+
+**Al volver**
+
+- Si Clef, con la pregunta recalibrada, ya resuelve la banda de SonarQube como queremos, se cierra el
+  spike: no se adopta un segundo modelo para SonarQube.
+- Si no, se repite la medición con la pregunta nueva, añadiendo filas «fuera» para el revisor. Hay que
+  fijar el método antes de medir y decidir si la regla usa solo la coincidencia.
