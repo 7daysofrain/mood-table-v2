@@ -7,7 +7,8 @@
 
 - **Workspace:** Joseba Alonso · **Equipo:** Mood Table · **Clave:** `MOO` (IDs `MOO-12`).
 - **Un solo proyecto: *Mood Table*.** Todo el backlog vive en él.
-- **Épica = issue padre**, una por historia del PRD, con su mismo título:
+- **Épica = issue padre**, una por historia del PRD (y una por cada épica nueva que sale de
+  `/create-prd`: `workflow.md` §1), con su mismo título:
   `H1 · Probar el instrumento en el simulador` · `H2 · Tocar los parámetros en vivo` ·
   `H3 · Pintar la tira física` · `H4 · Declarar mis tiras` · `H5 · Arrancar en el último estado` ·
   `S1 · Tira de ambiente` · `S2 · Firmware propio` · `S3 · Sobrevivir a los cortes de luz`. Su
@@ -20,10 +21,15 @@
 - **Segunda épica técnica:** `PB · PR Babysitter`, el sistema que conduce cada PR hasta dejarla lista
   para integrar. Es herramienta de desarrollo, no producto, pero es demasiado grande para tareas
   sueltas: **sí tiene historias**, que salen de sus necesidades BH1-BH5 (una BH# puede partirse en
-  varias historias: D69), con sus tareas debajo como cualquier otra. Sus historias y
-  criterios salen de [`docs/pr-babysitter.md`](../pr-babysitter.md) (expectativas BE#, glosario
-  propio), no del PRD. Prioridad **Low** (*should*).
-- **Historia = sub-issue de su épica. Tarea = sub-issue de su historia** (tres niveles de anidación).
+  varias historias: D69). Sus historias y criterios salen de
+  [`docs/pr-babysitter.md`](../pr-babysitter.md) (expectativas BE#, glosario propio), no del PRD.
+  Prioridad **Low** (*should*).
+- **Tercera épica técnica:** `FS · Fábrica de software para un proyecto indie`, el camino de la idea
+  al merge. Como `EN`, **cuelga tareas directamente, sin historias**, con su etiqueta de tipo. No tiene
+  PRD: su qué y su porqué son D141-D147 de la ficha.
+- **Historia = sub-issue de su épica, sin sub-issues propias** (dos niveles): sus tareas son las
+  secciones del `tasks.md` de su change (D145). Solo las épicas técnicas `EN` y `FS` tienen tareas
+  como sub-issues (§6).
 - **Sin cycles** (una sola persona). Must/should: prioridad de la épica (**High** = must, **Low** =
   should). Dentro del backlog, el orden lo da la **prioridad** nativa de cada historia.
 
@@ -35,8 +41,8 @@
 |---|---|---|
 | Triage | **Captura** sin clasificar: una necesidad apuntada a mitad de trabajo con `/capture` (§5), sin tipo ni épica | La crea el subagente `capturer`; se clasifica a mano |
 | Backlog | Idea o historia sin refinar | Manual |
-| Todo | Refinada (pasa INVEST, tiene criterios, non-goals y estimación) **o en definición**: rama local creada y OpenSpec change en exploración, redacción o revisión, todavía sin commit. Un *spike*, planteado: preguntas y *timebox* | Manual; el agente, al crear la rama, si venía de `Backlog` (*enablers*); `/create-spike` |
-| Spec | Su OpenSpec change está **revisado por Joseba, commiteado y subido**: se puede implementar sin más puertas humanas (incluso por un agente autónomo) | El agente, al subir el commit del change |
+| Todo | Refinada (aprobada en la puerta final de `/refine-story`: criterios, non-goals y talla) **o en definición**: rama local creada y OpenSpec change en exploración o redacción, todavía sin commit. Un *spike*, planteado: preguntas y *timebox* | `/refine-story`; el agente, al crear la rama, si venía de `Backlog` (tareas de las épicas técnicas); `/create-spike` |
+| Spec | Su OpenSpec change está **commiteado y subido** en su rama, y la sesión que lo propuso se ha detenido (D146): se puede implementar sin más puertas humanas (incluso por un agente autónomo) | El agente, al subir el commit del change |
 | In Progress | Implementándose (PR en borrador) | GitHub (automático) |
 | In Review | PR abierta, esperando revisión y puertas | GitHub (automático) |
 | Done | PR integrada | GitHub (automático) |
@@ -44,8 +50,8 @@
 Un *spike* no pasa por *Spec*: no tiene change, y de *Todo* va a *In Progress* con su PR en borrador
 (`workflow.md` §7).
 
-**Parent auto-close activado:** al cerrarse la última tarea se cierra la historia, y con la última
-historia, la épica. *Sub-issue auto-close* desactivado.
+**Parent auto-close activado:** al cerrarse la última sub-issue de una épica (su última historia, o
+su última tarea en `EN` y `FS`), se cierra la épica. *Sub-issue auto-close* desactivado.
 
 ## 3. Etiquetas
 
@@ -60,28 +66,13 @@ historia, la épica. *Sub-issue auto-close* desactivado.
 
 ## 4. Estimación
 
-- **Talla (IA)** al crear la historia: XS · S · M · L · XL, **solo para priorizar**. Va en la
-  descripción, no en el campo *estimate*.
-- **Estimación** Fibonacci (1, 2, 3, 5, 8, 13) en el campo *estimate*, por **planning poker** entre el
-  humano y la IA, y **separada en el tiempo** de la redacción (curso 04.2, 04.4). Una historia **≤ 8**;
-  si sale **13**, se divide (el 13 nunca se guarda). *(24-sep: se amplía de 1-8 a 1-13 para ganar
-  resolución dentro de la franja de 1-2 días, no para admitir historias más grandes.)*
-- **Qué significa cada carta** (tamaño relativo: complejidad + incertidumbre + esfuerzo; la referencia
-  en tiempo es orientativa, no una conversión):
-
-  | Carta | Significa |
-  |---|---|
-  | 1 | Trivial: cambio acotado y conocido |
-  | 2 | Pequeña: poco que decidir, sin sorpresas previsibles |
-  | 3 | Media: alguna decisión o pieza nueva, riesgo bajo |
-  | 5 | Grande: varias piezas o áreas, alguna incógnita |
-  | 8 | Límite de una historia (~2 días): muchas piezas o una incógnita seria |
-  | 13 | Demasiado grande: se divide |
-- **Las historias se crean en `Backlog` sin estimación Fibonacci**; se estiman tras refinarlas (paso a
-  `Todo`).
+- **Las historias no se estiman** (D144): el campo *estimate* queda vacío, sin planning poker ni
+  números. Si una historia cabe en una PR o hay que partirla lo dice `verify-story` al refinarla.
+- **Talla (IA)**: XS · S · M · L · XL, **solo para priorizar**. La pone `verify-story` al refinar la
+  historia, no `/create-story` al crearla (D147). Va en la descripción, no en el campo *estimate*.
 - **Los *spikes* no se estiman: su *timebox* sustituye a la estimación.** Son ½, 1 o 2 días de
   dedicación, que **fija el usuario** al plantearlo (la IA no propone un valor: lo anclaría). Va en la
-  descripción, y el campo *estimate* queda vacío. Más de 2 días, se parte, como un 13. Al cerrarlo se
+  descripción, y el campo *estimate* queda vacío. Más de 2 días, se parte. Al cerrarlo se
   anota el tiempo dedicado, sin más consecuencia: sirve para plantear el siguiente.
 
 ## 5. Vida de una historia en Linear
@@ -89,16 +80,18 @@ historia, la épica. *Sub-issue auto-close* desactivado.
 Cada paso lo ejecuta una skill de Claude Code (`.claude/skills/`). El **cómo** (plantilla de la
 descripción, protocolo, DoD por tipo) vive en la skill; aquí solo el **qué**.
 
+Una épica nueva se plantea antes, con `/create-prd` (`workflow.md` §1): escribe su PRD, o su línea en
+el PRD raíz, y crea la épica.
+
 | Paso | Skill | Aporta a la historia | Estado al terminar |
 |---|---|---|---|
-| Crear | `/create-story <épica \| captura>` | Como/quiero/para, épica y E#, talla (IA), non-goals, etiquetas, prioridad; de una captura, su descripción anterior como contexto | Backlog |
-| Refinar | `/refine-story <historia>` | Criterios GIVEN/WHEN/THEN (caso feliz del humano + poke-holes), DoD por tipo, contexto técnico, INVEST y tareas | Backlog |
-| Estimar | `/estimate-story <historia>` | Estimación Fibonacci por planning poker | **Todo** |
+| Crear | `/create-story <épica \| captura>` | Como/quiero/para, épica y E#, non-goals, etiquetas, prioridad; de una captura, su descripción anterior como contexto | Backlog |
+| Refinar | `/refine-story <historia>` | Caso feliz de la IA (puerta 1), criterios GIVEN/WHEN/THEN que elige la IA con poke-holes, DoD por tipo, contexto técnico, y el veredicto y la talla de `verify-story` (puerta 2, la final) | **Todo** |
 
 Toda escritura en Linear pasa por la puerta humana de la skill (permisos en §8).
 
-**Vida de un *spike*.** No pasa por las tres skills de arriba: `/refine-story` y `/estimate-story`
-lo mandan a `/create-spike`.
+**Vida de un *spike*.** No pasa por las skills de historias: `/refine-story` lo manda a
+`/create-spike`.
 
 | Paso | Skill | Aporta al *spike* | Estado al terminar |
 |---|---|---|---|
@@ -114,25 +107,27 @@ evidencia, la issue de origen como *related* y un tipo y una épica **sugeridos*
 **Clasificar capturas** se hace a mano, en la bandeja *Triage* de Linear, cuando se elige qué trabajar:
 aceptarla (con su etiqueta de tipo y su épica, pasa a `Backlog`), marcarla como duplicada o
 descartarla. La captura se convierte en la issue: conserva su ID, su historial y sus enlaces. Un
-*spike* sigue desde ella con `/create-spike <id>`, y una historia (`Feature`, `Bug` o `Refactor`),
-con `/create-story <id>`, que la completa en vez de crear otra issue. En español se dice «clasificar capturas», no «triaje»,
+*spike* sigue desde ella con `/create-spike <id>`; una historia (`Feature`, `Bug` o `Refactor`),
+con `/create-story <id>`, que la completa en vez de crear otra issue, y una épica nueva, por la
+sesión interactiva y `/create-prd` (`workflow.md` §1). En español se dice «clasificar capturas», no «triaje»,
 que en el glosario de PB es otra cosa.
 
-## 6. Tareas (sub-issues)
+## 6. Tareas (sub-issues de una épica técnica)
 
-**Una tarea = una PR** (ver `workflow.md` §2). Título en imperativo, **una etiqueta de área** y una o
-dos líneas de qué se integra. El detalle paso a paso vive en su sección del `tasks.md` del OpenSpec
-change (**un paso = un commit**), y la tarea lo enlaza; no lo copia. Una *chore* sin change
-(`workflow.md` §6) lleva ese plan en su propia descripción. Un *spike* no lleva tareas: es una sola PR
-(`workflow.md` §7).
+Una historia no tiene tareas en Linear: son las secciones de su `tasks.md` (`workflow.md` §2). Las
+**tareas** solo existen en las épicas técnicas que cuelgan trabajo sin historia (`EN` y `FS`, §1), y
+**una tarea = una PR**. Título en imperativo, **una etiqueta de área**, su etiqueta de tipo y una o dos
+líneas de qué se integra. Si lleva change, el detalle paso a paso vive en su `tasks.md` (**un paso = un
+commit**), y la tarea lo enlaza; no lo copia. Una *chore* sin change (`workflow.md` §6) lleva ese plan
+en su propia descripción. Un *spike* no lleva tareas: es una sola PR (`workflow.md` §7).
 
 ## 7. Enlace con GitHub
 
 - Integración nativa con `7daysofrain/mood-table-v2`; **sin** sincronización con GitHub Issues.
-- Una rama por tarea (o por *spike*), con su ID (Linear la copia con `Cmd+Shift+.`): `7daysofrain/moo-16-arrancar-el-motor-con-una-tira-virtual-y-el-efecto`.
-- **Las tareas se integran en `main`.** Cada rama de tarea sale de `main` y vuelve a `main` por PR; la
-  tarea pasa a *Done* al integrarse. Es la única base sobre la que SonarQube Cloud gratis enseña los datos
-  de la PR (incidencias y cobertura). La rama `…-archivar-change` también sale de `main`.
+- Una rama por historia (o por tarea de una épica técnica, o por *spike*), con su ID (Linear la copia con `Cmd+Shift+.`): `7daysofrain/moo-16-arrancar-el-motor-con-una-tira-virtual-y-el-efecto`.
+- **Las historias se integran en `main`.** Cada rama sale de `main` y vuelve a `main` por PR; la
+  historia (o la tarea, o el *spike*) pasa a *Done* al integrarse. Es la única base sobre la que
+  SonarQube Cloud gratis enseña los datos de la PR (incidencias y cobertura).
 - **Puertas de la PR**, que configura el usuario:
   - en el *ruleset* «ramas de integración» (solo `main`, la única rama de integración):
     - comprobaciones requeridas: `lint`, `typecheck`, `test`, `e2e`, *SonarCloud Code Analysis* y
@@ -143,12 +138,13 @@ change (**un paso = un commit**), y la tarea lo enlaza; no lo copia. Una *chore*
   - en los ajustes de Codex (*Code review*), no en el *ruleset*, que no tiene regla para él:
     **revisión automática de Codex** (*Automatic review*) en cada PR que no es borrador y en cada push
     (D62). Si no ha revisado el último push, se pide con un comentario `@codex review`.
-- PR: `Fixes MOO-n` con el ID de la **tarea** (o del *spike*). Commits: `Refs MOO-n` (nunca `Fixes`).
+- PR: `Fixes MOO-n` con el ID de la **historia** (o de la tarea de una épica técnica, o del *spike*).
+  Commits: `Refs MOO-n` (nunca `Fixes`).
 - *Linkbacks* activados también en **repos públicos**, con descripción: la PR muestra la historia de la
   que sale (trazabilidad pública). *Link commits to issues* desactivado (no hace falta).
 - Automatizaciones: PR en borrador → `In Progress` · PR abierta → `In Review` · revisión pedida →
-  `In Review` · PR integrada → `Done`. La historia se completa cuando se completan todas sus tareas
-  (*parent auto-close*).
+  `In Review` · PR integrada → `Done`. La épica se completa cuando se completan todas sus historias
+  (o sus tareas, en `EN` y `FS`: *parent auto-close*).
 
 ## 8. MCP (Claude Code)
 
