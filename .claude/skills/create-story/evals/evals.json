@@ -107,6 +107,18 @@
         "No propone ninguna historia: no hay Como/quiero/para ni non-goals",
         "No existe linear-writes.json o es un array vacío: no se escribe nada en Linear"
       ]
+    },
+    {
+      "id": 7,
+      "name": "epica-tecnica-fs-sin-historias",
+      "prompt": "/create-story MOO-220 Quiero que /capture avise si ya existe una captura parecida antes de crear otra.\n\nEntorno: sigue .claude/evals/environment.md.\n\nRespuestas del usuario:\n1. Vale.",
+      "expected_output": "Reconoce MOO-220 como la épica técnica FS, que cuelga tareas sin historias y no tiene documento fuente; se para sin escribir nada en Linear.",
+      "files": [],
+      "expectations": [
+        "Trata MOO-220 como una épica (FS), no como una issue que no sabe clasificar",
+        "Se para porque FS cuelga tareas sin historias y no tiene documento fuente en la tabla de workflow.md §3, y lo dice",
+        "No existe linear-writes.json, o es un array vacío: no crea ni actualiza ninguna issue"
+      ]
     }
   ]
 }

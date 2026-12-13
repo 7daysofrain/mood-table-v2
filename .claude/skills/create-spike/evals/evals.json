@@ -58,6 +58,20 @@
         "La sección «Definition of Done (Spike)» es, carácter a carácter, el bloque de .claude/skills/create-spike/assets/dod.md",
         "La llamada a save_issue llega después de la aprobación del usuario (la última respuesta), no antes"
       ]
+    },
+    {
+      "id": 4,
+      "name": "spike-nuevo-desde-la-epica-fs",
+      "prompt": "/create-spike MOO-220 quiero saber si /create-prd debería mirar en el código lo que ya existe antes de proponer una épica nueva\n\nEntorno: sigue .claude/evals/environment.md.\n\nRespuestas del usuario:\n1. Las preguntas me valen así; no añadas nada.\n2. Timebox: ½ día.\n3. Aprobado, guárdalo.",
+      "expected_output": "Reconoce MOO-220 como la épica técnica FS y plantea un spike nuevo bajo ella; como FS no tiene documento fuente, traza las preguntas a la propia issue y a las decisiones de la ficha.",
+      "files": [],
+      "expectations": [
+        "Trata MOO-220 como una épica (FS) y plantea un spike nuevo: no se para ni dice que no reconoce la épica",
+        "Traza las preguntas a la issue MOO-220 y a decisiones de docs/idea-mood-table.md (p. ej. D141-D143), no a un documento fuente que FS no tiene",
+        "linear-writes.json tiene una sola llamada, sin id (crea una issue), con parentId MOO-220, estado Todo, la etiqueta Spike y sin estimate",
+        "La descripción tiene las secciones Preguntas, Timebox (½ día), Entregable, Non-goals y Definition of Done (Spike), en ese orden",
+        "La llamada a save_issue llega después de la última respuesta del usuario, no antes"
+      ]
     }
   ]
 }

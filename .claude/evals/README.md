@@ -92,6 +92,8 @@ input every time, and the real issues keep changing.
 | `MOO-908.json` | **Synthetic**: a capture accepted as Feature under PB (BH5), in Backlog with its «Clasificación sugerida» | create-story |
 | `MOO-909.json` | **Synthetic**: MOO-908 once `/create-story` completed it: a PB story in Backlog, not refined, with the capture in its Contexto | refine-story |
 | `MOO-910.json` | **Synthetic**: a capture still in Triage, with no type or epic, that the session decides is a new epic (Traktor F1, PRD §5.3) | create-prd |
+| `MOO-220.json` | Epic FS, a technical epic without a source document whose tasks hang without stories (snapshot of 2026-12-13) | create-story, create-spike |
+| `MOO-220.children.json` | Sub-issues of MOO-220: its *chores* | create-spike |
 
 IDs from `MOO-900` up are synthetic: no real issue has them, so a fixture can never be mistaken for a
 snapshot.
