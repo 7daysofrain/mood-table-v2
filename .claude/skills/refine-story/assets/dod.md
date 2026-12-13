@@ -6,11 +6,11 @@
 > para todo es un anti-patrón (curso, 04.6). El de *Spike* vive en `/create-spike`: los *spikes* no
 > pasan por esta skill.
 
-Común a todos los tipos: **PR con revisión humana** y **`Fixes MOO-n`** con el ID de la tarea.
+Común a todos los tipos: **PR con revisión humana** y **`Fixes MOO-n`** con el ID de la historia.
 
 ## Feature
 
-- [ ] OpenSpec change aprobado; archivado tras el merge
+- [ ] OpenSpec change verificado y archivado en la misma PR
 - [ ] Tests que cubren todos los escenarios (GIVEN/WHEN/THEN) de la historia
 - [ ] Lint, tipos, E2E y quality gate de SonarQube en verde
 - [ ] Glosario del documento fuente actualizado si aparece un término nuevo
