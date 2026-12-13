@@ -134,7 +134,7 @@ la *chore* en su tarea de Linear o la actualización de la dependencia. En las d
 
 ### 5.2 Visión (fuera de la primera versión)
 
-- Integrar sin el mantenedor en tipos de PR concretos (p. ej. las de archivar un change), cuando
+- Integrar sin el mantenedor en tipos de PR concretos, cuando
   los datos lo justifiquen.
 - Un revisor propio en local (p. ej. con Ollama), que quitaría la dependencia de BA7. Choca con §5.3
   y §6.2, y se valoraría tras BH2, con su medición.
