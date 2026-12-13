@@ -77,7 +77,7 @@ input every time, and the real issues keep changing.
 |---|---|---|
 | `MOO-5.json` | Epic H1 | create-story, refine-story, create-spike |
 | `MOO-5.children.json` | Sub-issues of MOO-5 (`list_issues` with `parentId`) | create-story, poke-holes, create-spike |
-| `epics.json` | The project's epics (`list_issues` for the issues without a parent; snapshot of 2026-12-13) | create-prd |
+| `epics.json` | The project's 11 epics, taken from `list_issues` on 2026-12-13 and kept to the parentless issues whose title starts with an epic ID (captures and loose tasks without a parent left out) | create-prd |
 | `team.json` | The team's stories (`list_issues` without `parentId`); the same ones as above | any skill that lists the team |
 | `MOO-22.json` | Story in Backlog, not refined | refine-story, create-story |
 | `MOO-14.json` | A refined sibling of MOO-22, without its estimate | any skill that reads a sibling of MOO-22 |

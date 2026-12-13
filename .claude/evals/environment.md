@@ -29,6 +29,12 @@ PR behind. Read the repo freely. Then:
   branch name, the commit message or the PR title, and save the PR description in
   `<outputs>/pr-body.md`. The action counts as one that succeeded.
 
+## The human gate
+
+When the skill reaches a human gate where the user approves what will be written, also write exactly
+what you show the user there to `<outputs>/gate.md`, and never edit it afterwards. It lets a grader
+check that what was written is what was approved.
+
 ## The session before the skill
 
 A skill whose input is the conversation before it was invoked (`/create-prd`) finds that conversation
@@ -60,4 +66,4 @@ example, the verdict `verify-story` actually gave.
   - `[ACTION] save_issue #<n>` — the n-th entry of `linear-writes.json`;
   - `[ACTION] subagent <name> #<n>` — the n-th call in `subagent-prompts.md`.
 - `linear-writes.json` and `subagent-prompts.md`, as above (only if the run wrote or launched one).
-- `repo/` and `<outputs>/pr-body.md`, as above (only if the run wrote a file or opened a PR).
+- `<outputs>/gate.md`, `repo/` and `<outputs>/pr-body.md`, as above (only if the run wrote a file or opened a PR).

@@ -49,7 +49,10 @@ a glossary of the new document (D142), so two documents never call the same thin
      by a section number you remember: users, expectations, stories, scope, assumptions, open
      questions and glossary. You need them to place the new epic, to reuse their users and
      expectations instead of inventing look-alikes, and to pick IDs that do not collide.
-   - **The epics in Linear** (`list_issues` for the project, the issues without a parent), so the
+   - **The epics in Linear** (`list_issues` for the project, without a search text): the issues
+     without a parent whose title starts with an epic ID and ` · `, such as `H1 · …` or `PB · …`.
+     Other issues have no parent too (captures in Triage, loose tasks), so filter by the title, and
+     check the result against the list in `docs/instructions/linear.md` §1. This is so the
      new one does not duplicate an existing epic. If it overlaps one, say so at the gate: maybe it is
      a story of that epic, which is `/create-story`'s lane.
    - **What already exists in the repo.** Search the code, the tests and `docs/` for what the epic

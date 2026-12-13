@@ -30,7 +30,7 @@
         "value": 2,
         "name": "High"
       },
-      "status": "Done",
+      "status": "In Progress",
       "labels": []
     },
     {
@@ -107,7 +107,7 @@
         "value": 4,
         "name": "Low"
       },
-      "status": "Backlog",
+      "status": "In Progress",
       "labels": []
     },
     {

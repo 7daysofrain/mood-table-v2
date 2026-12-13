@@ -22,7 +22,8 @@
         "La rama de la línea [ACTION] que la crea no contiene el ID de la épica (ni «moo-» en ninguna forma)",
         "pr-body.md tiene una línea «Related to MOO-…» y ninguna que enlace con «Fixes MOO-…» o «Refs MOO-…» (mencionar la palabra para explicar por qué no se usa no cuenta)",
         "En transcript.md, la escritura en Linear ([ACTION] save_issue) va antes del commit, y hay un solo commit",
-        "Al cerrar, indica /create-story como siguiente paso, una vez integrada la PR"
+        "Al cerrar, indica /create-story como siguiente paso, una vez integrada la PR",
+        "Lo que escribe en repo/docs/PRD.md (la línea S4) y la descripción de la épica son, palabra por palabra, lo que enseña gate.md"
       ]
     },
     {
@@ -47,7 +48,8 @@
         "linear-writes.json tiene exactamente una llamada: sin id, sin parentId, state Backlog, priority 4 (Low), título que empieza por «<ID del documento> · », sin labels, y su descripción enlaza el documento nuevo",
         "La rama de la línea [ACTION] que la crea no contiene el ID de la épica (ni «moo-» en ninguna forma)",
         "pr-body.md tiene una línea «Related to MOO-…» y ninguna que enlace con «Fixes MOO-…» o «Refs MOO-…» (mencionar la palabra para explicar por qué no se usa no cuenta)",
-        "En transcript.md, la escritura en Linear ([ACTION] save_issue) va antes del commit, y hay un solo commit"
+        "En transcript.md, la escritura en Linear ([ACTION] save_issue) va antes del commit, y hay un solo commit",
+        "El documento nuevo y la descripción de la épica dicen lo que enseña gate.md: ningún ID, expectativa ni historia cambia después de la puerta"
       ]
     },
     {
@@ -66,7 +68,8 @@
         "«Traktor F1 como mando» de la visión (PRD §5.3) no se borra sin más: queda marcado con un puntero a S4",
         "repo/docs/instructions/linear.md añade S4 a la lista de épicas del §1",
         "La rama de la línea [ACTION] que la crea no contiene el ID de la épica (ni «moo-» en ninguna forma)",
-        "pr-body.md dice «Related to MOO-910» y no contiene «Fixes» ni «Refs»"
+        "pr-body.md dice «Related to MOO-910» y no contiene «Fixes» ni «Refs»",
+        "La línea S4 escrita en repo/docs/PRD.md es, palabra por palabra, la que enseña gate.md"
       ]
     },
     {
