@@ -96,7 +96,7 @@ a glossary of the new document (D142), so two documents never call the same thin
      glossary. A term another source document already defines (PB §8) is used as it is, not copied.
    - **Every list of epics** gets the new one: the scope part of the root PRD that lists them (for a
      line), the «Épicas» cell of the `PRD` column in the `docs/instructions/workflow.md` §3 table and
-     the epic row of its §1 table (for a line), and the list of epics in
+     the `PRD` row of its §1 table (for a line), and the list of epics in
      `docs/instructions/linear.md` §1 (always).
    - **The table** in `docs/instructions/workflow.md` §3 gets a column for an own PRD, with the
      sections it has (glossary: `PRD §8`). A line needs no column of its own: it lives in the `PRD`
@@ -122,7 +122,8 @@ a glossary of the new document (D142), so two documents never call the same thin
    the PR. Nothing is written, in the repo or in Linear, before it: an epic is work that someone will
    plan around. If the user changes something, redo the draft and show only what changed.
 
-5. **Write.**
+5. **Write** exactly what the user approved. If you want to change a word after the gate, even to
+   fix it, show the change and ask again: the approval covers what they saw.
    - **Linear first**, since the PR needs the epic's ID.
      - **New epic:** `save_issue` without `id`: `team` and `project` Mood Table, no parent, `state`
        Backlog, the approved `title`, `description` and `priority`, no labels, no `estimate`.
