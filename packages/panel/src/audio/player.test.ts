@@ -518,6 +518,31 @@ describe('el primer arranque espera al reloj de audio en marcha', () => {
     expect(offset).toBeCloseTo(point.value + (when - context.currentTime) + 0.019, 3);
   });
 
+  it('con el primer instante de salida aún en el reloj 0, no arranca; arranca con el siguiente', async () => {
+    // Chromium da un primer instante con `performanceTime` pero con `contextTime` 0, aunque el reloj
+    // ya ha avanzado unos bloques: arrancar con él suena por detrás del visor, y la primera
+    // comprobación salta (`MOO-158`: −20,4 ms en CI).
+    context.currentTime = 0.005;
+    let timestamp = { contextTime: 0, performanceTime: now };
+    context.getOutputTimestamp = () => timestamp;
+    const point = { value: 1 };
+    connection.position(point.value, now);
+
+    player.play();
+    await settle();
+    advance(50, point);
+
+    expect(player.state).toBe('preparing');
+    expect(context.nodes).toHaveLength(0);
+
+    timestamp = { contextTime: context.currentTime - 0.019, performanceTime: now };
+    advance(1, point);
+
+    expect(player.state).toBe('playing');
+    const { when, offset } = lastNode().started ?? { when: 0, offset: 0 };
+    expect(offset).toBeCloseTo(point.value + (when - context.currentTime) + 0.019, 3);
+  });
+
   it('con el contexto sin arrancar, no arranca', async () => {
     context.state = 'suspended';
     context.resume = () => Promise.resolve();

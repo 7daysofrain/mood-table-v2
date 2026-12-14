@@ -97,8 +97,10 @@ interface Track {
 /**
  * Si el reloj de audio ya va al paso del panel (decisión 3). Recién creado, el contexto aún no suena:
  * su reloj no va al paso de `performance.now()`, el retraso declarado puede valer 0 y
- * `getOutputTimestamp()` da `performanceTime = 0`. Arrancar entonces suena tarde y la corrección
- * salta enseguida. Si `STARTUP` después de `requestedAt` (el reloj cuando se pidió oír: al volver a
+ * `getOutputTimestamp()` da `performanceTime = 0`. Su primer instante con `performanceTime` aún
+ * trae `contextTime = 0`, aunque el reloj ya haya avanzado unos bloques: no dice cuándo se oye lo
+ * que suena ahora (`MOO-158`). Arrancar con cualquiera de ellos suena tarde y la corrección salta
+ * enseguida. Si `STARTUP` después de `requestedAt` (el reloj cuando se pidió oír: al volver a
  * oír, el contexto ya es viejo) el navegador sigue sin dar el instante, o no tiene la API, vale el
  * retraso declarado.
  */
@@ -106,7 +108,7 @@ function running(context: AudioContextLike, clock: AudioClock, requestedAt: numb
   if (context.state !== 'running') return false;
   return (
     clock.timestamp === undefined ||
-    clock.timestamp.performanceTime > 0 ||
+    (clock.timestamp.performanceTime > 0 && clock.timestamp.contextTime > 0) ||
     clock.contextTime - requestedAt >= STARTUP
   );
 }
