@@ -463,32 +463,6 @@ avisar de ello.
 - **THEN** el sistema deja de seguirla
 - **AND** el mantenedor no recibe ningún aviso más de esa PR
 
-### Requirement: Los avisos llegan por Linear, en la tarea de la PR
-Cada aviso de una PR SHALL publicarse como comentario en la tarea de Linear enlazada a esa PR,
-mencionar al mantenedor e identificar la PR por su número, su título y su enlace. Lo MUST publicar una
-identidad propia del sistema, no la cuenta del mantenedor. Si la PR no tiene tarea enlazada, el aviso
-SHALL ir al issue buzón del sistema.
-
-> Traza: `MOO-73`, *Contexto técnico* (BQ1 se resuelve en este change; BE9, el mismo canal que usará
-> `MOO-79`). Linear, la identidad propia, la mención y el buzón: decididos por el usuario al explorar el
-> change (25-oct), `design.md` decisiones 1 y 2. Las de Dependabot, al buzón: `MOO-200`, criterio
-> *una PR de Dependabot se atiende como una del mantenedor* (el issue buzón, *asumido* en la historia).
-
-#### Scenario: Aviso de una PR con tarea
-- **GIVEN** el sistema sigue una PR enlazada a una tarea de Linear
-- **WHEN** el sistema avisa del estado de la PR
-- **THEN** la tarea tiene un comentario nuevo del PR Babysitter que menciona al mantenedor y lleva el número, el título y el enlace de la PR
-
-#### Scenario: Aviso de una PR sin tarea
-- **GIVEN** el sistema sigue una PR que no está enlazada a ninguna tarea de Linear
-- **WHEN** el sistema avisa del estado de la PR
-- **THEN** el comentario va al issue buzón del sistema
-
-#### Scenario: Aviso de una PR de Dependabot (asumido)
-- **GIVEN** el sistema sigue una PR de Dependabot, que no está enlazada a ninguna tarea de Linear
-- **WHEN** el sistema avisa del estado de la PR
-- **THEN** el comentario va al issue buzón del sistema y menciona al mantenedor
-
 ### Requirement: Un aviso no se pierde si Linear falla
 Si Linear no acepta un aviso, el sistema SHALL volver a intentarlo hasta publicarlo. Un mismo aviso MAY
 llegar dos veces, pero MUST NOT perderse.
@@ -803,3 +777,25 @@ relanza ninguno.
 - **GIVEN** el sistema ha decidido no relanzar `test` en el último push de una PR
 - **WHEN** las vueltas siguientes ven `test` todavía en su primer intento fallido
 - **THEN** el sistema no lo relanza ni vuelve a preguntar por su causa
+
+### Requirement: Los avisos llegan por Linear, en la issue enlazada a la PR
+Cada aviso de una PR SHALL publicarse como comentario en la issue de Linear enlazada a esa PR,
+mencionar al mantenedor e identificar la PR por su número, su título y su enlace. Lo MUST publicar una identidad propia del sistema, no la del
+mantenedor. Sin issue enlazada, el aviso SHALL ir al issue buzón del sistema.
+
+> Traza: `MOO-73`; Dependabot: `MOO-200`; la issue enlazada: `MOO-226` (D145).
+
+#### Scenario: Aviso de una PR con issue enlazada
+- **GIVEN** el sistema sigue una PR enlazada a una historia de Linear
+- **WHEN** el sistema avisa del estado de la PR
+- **THEN** la historia tiene un comentario nuevo del PR Babysitter que menciona al mantenedor y lleva el número, el título y el enlace de la PR
+
+#### Scenario: Aviso de una PR sin issue enlazada
+- **GIVEN** el sistema sigue una PR que no está enlazada a ninguna issue de Linear
+- **WHEN** el sistema avisa del estado de la PR
+- **THEN** el comentario va al issue buzón del sistema
+
+#### Scenario: Aviso de una PR de Dependabot (asumido)
+- **GIVEN** el sistema sigue una PR de Dependabot, que no está enlazada a ninguna issue de Linear
+- **WHEN** el sistema avisa del estado de la PR
+- **THEN** el comentario va al issue buzón del sistema y menciona al mantenedor
