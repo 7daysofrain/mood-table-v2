@@ -86,31 +86,6 @@ de cobertura. Los E2E MUST ejecutarse aparte y no entrar en el informe de cobert
 - **THEN** no se ejecuta ningún E2E
 - **AND** ese código aparece en el informe como no cubierto
 
-### Requirement: El quality gate de SonarQube Cloud bloquea cada PR a una rama de integración
-Cada PR a una rama de integración SHALL analizarse en SonarQube Cloud con el informe de cobertura de
-los tests, tomando como código nuevo lo que la PR añade respecto a su rama destino. Si no supera el *quality gate* (que exige ≥ 80 % de cobertura en código nuevo), la
-comprobación de la PR MUST quedar en rojo.
-
-> Traza: `MOO-28` («análisis de SonarQube Cloud con su *quality gate*»); umbral de `docs/arquitectura.md` §6.
-> PR de una tarea contra `main`: `MOO-42` («PR limpia contra main»).
-
-#### Scenario: Código nuevo con cobertura insuficiente
-- **GIVEN** una PR a una rama de integración cuyo código nuevo tiene menos del 80 % de cobertura
-- **WHEN** termina el análisis de SonarQube Cloud
-- **THEN** la comprobación del *quality gate* de la PR está en rojo
-
-#### Scenario: Código nuevo que supera el quality gate
-- **GIVEN** una PR a una rama de integración cuyo código nuevo cumple todas las condiciones del *quality gate*
-- **WHEN** termina el análisis de SonarQube Cloud
-- **THEN** la comprobación del *quality gate* de la PR está en verde
-- **AND** la cobertura que muestra SonarQube coincide con la del informe de los tests
-
-#### Scenario: PR limpia de una tarea contra main
-- **GIVEN** una PR de una tarea contra `main` sin incidencias nuevas de SonarQube
-- **WHEN** termina el análisis de SonarQube Cloud
-- **THEN** la comprobación del *quality gate* y la de incidencias nuevas están en verde
-- **AND** las incidencias y la cobertura de la PR se pueden consultar en SonarQube Cloud, en la web y por su API
-
 ### Requirement: Una PR con comprobaciones en rojo no se integra
 Cada rama de integración MUST exigir que las comprobaciones de lint, tipos, tests, E2E, *quality gate*
 e incidencias nuevas de SonarQube estén en verde para integrar una PR. La de incidencias nuevas cuenta
@@ -264,14 +239,38 @@ resultado MUST conservar lo necesario para ver por qué.
 - **WHEN** termina la CI
 - **THEN** el informe de los E2E, con la traza del navegador del E2E que ha fallado, se puede descargar desde la ejecución de la CI
 
-### Requirement: Las PR van contra main
-Las PR de las tareas, las de archivado de OpenSpec y las de Dependabot SHALL ir contra `main`, la
-única rama de integración.
+### Requirement: El quality gate de SonarQube Cloud bloquea cada PR a una rama de integración y deja ver la de una historia
+Cada PR a una rama de integración SHALL analizarse en SonarQube Cloud con el informe de cobertura de
+los tests, tomando como código nuevo lo que la PR añade respecto a su rama destino. Si no supera el *quality gate* (que exige ≥ 80 % de cobertura en código nuevo), la
+comprobación de la PR MUST quedar en rojo.
 
-> Traza: `MOO-42` («El agente sabe a qué rama va una tarea»), que pasa del requisito anterior sin la
-> rama de entrega. `MOO-213` (change `standalone-project`) quita la rama de entrega: D138.
+> Traza: `MOO-28`; umbral de `docs/arquitectura.md` §6. PR de una historia: `MOO-226`, por D145.
 
-#### Scenario: El agente sabe a qué rama va una tarea
-- **GIVEN** una sesión nueva de Claude Code sin el contexto de esta tarea
-- **WHEN** se le pregunta a qué rama va la PR de una tarea
+#### Scenario: Código nuevo con cobertura insuficiente
+- **GIVEN** una PR a una rama de integración cuyo código nuevo tiene menos del 80 % de cobertura
+- **WHEN** termina el análisis de SonarQube Cloud
+- **THEN** la comprobación del *quality gate* de la PR está en rojo
+
+#### Scenario: Código nuevo que supera el quality gate
+- **GIVEN** una PR a una rama de integración cuyo código nuevo cumple todas las condiciones del *quality gate*
+- **WHEN** termina el análisis de SonarQube Cloud
+- **THEN** la comprobación del *quality gate* de la PR está en verde
+- **AND** la cobertura que muestra SonarQube coincide con la del informe de los tests
+
+#### Scenario: PR limpia de una historia contra main
+- **GIVEN** una PR de una historia contra `main` sin incidencias nuevas de SonarQube
+- **WHEN** termina el análisis de SonarQube Cloud
+- **THEN** la comprobación del *quality gate* y la de incidencias nuevas están en verde
+- **AND** las incidencias y la cobertura de la PR se pueden consultar en SonarQube Cloud, en la web y por su API
+
+### Requirement: Las PR de las historias, las tareas y los spikes van contra main
+Las PR de las historias, las de las tareas de las épicas técnicas y los *spikes*, y las de Dependabot
+SHALL ir contra `main`, la única rama de integración. No hay PR de archivado: el change se archiva en
+la PR de su historia.
+
+> Traza: `MOO-42`; sin rama de entrega: `MOO-213`, D138; sin PR de archivado: `MOO-226`, D145.
+
+#### Scenario: El agente sabe a qué rama va una historia
+- **GIVEN** una sesión nueva de Claude Code sin el contexto de esta historia
+- **WHEN** se le pregunta a qué rama va la PR de una historia
 - **THEN** responde `main`, citando `linear.md` §7

@@ -125,15 +125,16 @@ Sale de `docs/instructions/workflow.md` §4.4. El sistema escala al mantenedor c
 
 BH1-BH5.
 
-**Qué PR atiende:** todas las PR contra `main` del mantenedor (de tarea, *chores* sin change y de
-archivar un change) y las de **Dependabot**. En las que no tienen spec, el alcance lo da el plan de
+**Qué PR atiende:** todas las PR contra `main` del mantenedor (de una historia, de una tarea de una
+épica técnica o de un *spike*, y *chores* sin change) y las de **Dependabot**. Con una PR por historia,
+el change se archiva dentro de su PR: no hay PR de archivado (D145). En las que no tienen spec, el alcance lo da el plan de
 la *chore* en su tarea de Linear o la actualización de la dependencia. En las de Dependabot, ese alcance lo escribe el sistema y su descripción no cuenta: son notas de versión de terceros (BE6, D134).
 
 **Mínimo útil:** BH1. Ya quita al mantenedor el papel de reloj.
 
 ### 5.2 Visión (fuera de la primera versión)
 
-- Integrar sin el mantenedor en tipos de PR concretos (p. ej. las de archivar un change), cuando
+- Integrar sin el mantenedor en tipos de PR concretos, cuando
   los datos lo justifiquen.
 - Un revisor propio en local (p. ej. con Ollama), que quitaría la dependencia de BA7. Choca con §5.3
   y §6.2, y se valoraría tras BH2, con su medición.
