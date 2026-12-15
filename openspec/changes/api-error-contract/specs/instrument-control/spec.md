@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: Todos los errores de la API responden `{ message }`
-Cada error de la API, bajo `/api/`, SHALL responder un objeto JSON con un solo campo, `message`, un
+Cada error `4xx` de la API, bajo `/api/`, SHALL responder un objeto JSON con un solo campo, `message`, un
 texto no vacío. Esto MUST valer también para el `404` de una ruta de la API que no existe, el `415`
 de un tipo de cuerpo que no acepta y el `413` de un cuerpo de más de 1 MiB.
 
