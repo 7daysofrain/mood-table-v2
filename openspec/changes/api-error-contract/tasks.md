@@ -24,7 +24,7 @@
     responde el `404` de Fastify (`message`, `error` y `statusCode`).
 
   Verificar: fallan los de `404`, `415` y `413` de la API; los de lo que no es API y el resto, en verde.
-- [ ] 1.2 El contrato en `packages/engine/src/adapters/server.ts`: `setNotFoundHandler` en la raíz que
+- [x] 1.2 El contrato en `packages/engine/src/adapters/server.ts`: `setNotFoundHandler` en la raíz que
   decide por la ruta (decisión 1), y el `413` y el `415` en el `setErrorHandler` de la API (decisión 2),
   con sus mensajes ya en inglés. En `docs/api.md`, las filas nuevas de la tabla de errores (`404` de
   una ruta que no existe, `415` y `413`) y la frase del contrato, que pasa a decir que vale para toda

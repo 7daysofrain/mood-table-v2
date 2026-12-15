@@ -51,7 +51,12 @@ import {
   type StripsMessage,
   type StripState,
 } from '@moodtable/shared';
-import Fastify, { type FastifyError, type FastifyInstance } from 'fastify';
+import Fastify, {
+  type FastifyError,
+  type FastifyInstance,
+  type FastifyReply,
+  type FastifyRequest,
+} from 'fastify';
 import Type from 'typebox';
 
 import type { Commands } from '../core/control.ts';
@@ -152,6 +157,36 @@ const INTENSITY_ROUTE = '/api/intensity';
 const BAD_INTENSITY_BODY =
   'el cuerpo debe ser un objeto JSON con el campo `intensity`, un número de 0 a 1, y ninguno más';
 
+/** Lo que se dice de un cuerpo con un tipo que no es JSON (`415`). */
+const UNSUPPORTED_BODY = 'the body must be JSON (Content-Type: application/json)';
+
+/** Lo que se dice de un cuerpo de más de 1 MiB, el límite de Fastify por defecto (`413`). */
+const BODY_TOO_LARGE = 'the body is larger than 1 MiB';
+
+/** Si `path`, una ruta sin la *query*, es de la API: `/api` o lo que cuelga de `/api/`. */
+function isApiPath(path: string): boolean {
+  return path === '/api' || path.startsWith('/api/');
+}
+
+/**
+ * El `404` de una ruta que no existe. Va en la raíz y no en el plugin de la API: el comodín del
+ * panel (`@fastify/static`) se queda con los `GET` que no son de nadie y, si no hay fichero, los
+ * manda aquí (decisión 1 del change api-error-contract). Lo que no es API responde como Fastify por
+ * defecto.
+ */
+function notFound(request: FastifyRequest, reply: FastifyReply): void {
+  const [path = ''] = request.url.split('?');
+  if (isApiPath(path)) {
+    void reply.code(404).send({ message: `the API has no route ${request.method} ${path}` });
+    return;
+  }
+  void reply.code(404).send({
+    message: `Route ${request.method}:${request.url} not found`,
+    error: 'Not Found',
+    statusCode: 404,
+  });
+}
+
 /**
  * El mensaje de un `400`: si el cuerpo tiene la forma buena, lo que falla es el efecto, y se dicen
  * los que hay, como en el fichero de configuración.
@@ -211,11 +246,24 @@ function apiPlugin(strips: PanelStrips | undefined, intensity: PanelIntensity | 
     const api = plugin
       .setValidatorCompiler(TypeBoxValidatorCompiler)
       .withTypeProvider<TypeBoxTypeProvider>();
-    // Los 400 (un JSON roto o que no cumple el esquema) responden `{ message }`, como los demás.
+    // Los errores que genera Fastify responden `{ message }`, como los demás: los 400 (un JSON roto o
+    // que no cumple el esquema), los 415 y los 413 (decisión 2 del change api-error-contract). Los
+    // 5xx no son parte del contrato.
     api.setErrorHandler((error: FastifyError, request, reply) => {
-      if (error.statusCode !== 400) throw error;
-      const message = badRequestMessage(request.routeOptions.url, request.body);
-      void reply.code(400).send({ message });
+      if (error.statusCode === 400) {
+        const message = badRequestMessage(request.routeOptions.url, request.body);
+        void reply.code(400).send({ message });
+        return;
+      }
+      if (error.statusCode === 415) {
+        void reply.code(415).send({ message: UNSUPPORTED_BODY });
+        return;
+      }
+      if (error.statusCode === 413) {
+        void reply.code(413).send({ message: BODY_TOO_LARGE });
+        return;
+      }
+      throw error;
     });
     api.put(
       '/api/strips/:stripId/effect',
@@ -387,6 +435,7 @@ export async function buildServer({
     const body = Buffer.from(audioBytes.buffer, audioBytes.byteOffset, audioBytes.byteLength);
     return reply.type('audio/wav').send(body);
   });
+  app.setNotFoundHandler(notFound);
   await app.register(apiPlugin(strips, intensity));
   app.get(OPENAPI_PATH, () => app.swagger());
 

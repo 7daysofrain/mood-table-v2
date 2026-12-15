@@ -67,7 +67,7 @@ Respuesta `200`: la intensidad aplicada.
 { "intensity": 0.4 }
 ```
 
-Los errores responden `{ "message": "…" }`, sin cambiar nada:
+Todo error de una ruta bajo `/api/` responde `{ "message": "…" }` y nada más, sin cambiar nada, también los que no son de ninguna ruta (los tres últimos de la tabla). Lo que no es API (el panel, el visor y `/audio`) no sigue este contrato:
 
 | Código | Ruta | Cuándo | Ejemplo de `message` |
 |---|---|---|---|
@@ -76,5 +76,8 @@ Los errores responden `{ "message": "…" }`, sin cambiar nada:
 | `400` | `intensity` | El cuerpo no es `{ "intensity": <número de 0 a 1> }`: falta, sobra un campo, no es un número o está fuera de rango | el cuerpo debe ser un objeto JSON con el campo `intensity`, un número de 0 a 1, y ninguno más |
 | `404` | `effect` y `values` | La tira no existe | la tira «luces» no existe |
 | `409` | `effect` | El efecto es reactivo y el instrumento no tiene fuente de audio (D80) | la tira «demo», efecto `energy`: necesita una fuente de audio |
+| `404` | Cualquiera bajo `/api/` | La ruta no existe, con ese método | the API has no route PUT /api/strips |
+| `415` | Todas | El cuerpo no es JSON (`Content-Type` distinto de `application/json`) | the body must be JSON (Content-Type: application/json) |
+| `413` | Todas | El cuerpo pasa de 1 MiB | the body is larger than 1 MiB |
 
 **Estado y frames del visor (WebSocket).** Lo que el motor cuenta al panel (los frames, la fuente de audio y su nivel, las tiras con su efecto activo y sus valores, la intensidad) no va por la API HTTP, sino por un WebSocket con mensajes binarios. Su formato, byte a byte, está en [`docs/instructions/viewer-protocol.md`](instructions/viewer-protocol.md).
