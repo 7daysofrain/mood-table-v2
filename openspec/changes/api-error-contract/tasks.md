@@ -12,7 +12,7 @@
 
 ## 1. engine
 
-- [ ] 1.1 **(test en rojo)** Tests del contrato en `packages/engine/src/adapters/server.test.ts`, con el
+- [x] 1.1 **(test en rojo)** Tests del contrato en `packages/engine/src/adapters/server.test.ts`, con el
   panel construido (el `panelDir` de los tests), cada uno comprobando que el cuerpo es exactamente
   `{ message }` con un texto no vacío:
   - `404` de `PUT /api/strips` y de `GET /api/nada` (este último lo atrapa hoy `@fastify/static`,
