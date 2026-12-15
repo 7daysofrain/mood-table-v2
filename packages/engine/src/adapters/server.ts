@@ -138,14 +138,17 @@ export const AUDIO_PATH = '/audio';
 /** Ruta del OpenAPI de la API, generado de los esquemas de sus rutas. */
 export const OPENAPI_PATH = '/api/openapi.json';
 
-/** Lo que se dice de un efecto reactivo sin fuente de audio, como en el fichero (decisión 5). */
-const NEEDS_AUDIO_SOURCE = 'necesita una fuente de audio';
+/**
+ * Lo que se dice de un efecto reactivo sin fuente de audio. Lo mismo que dice el fichero al arrancar
+ * (decisión 5), pero en inglés: la API está en inglés y el arranque en español (D150).
+ */
+const NEEDS_AUDIO_SOURCE = 'needs an audio source';
 
 /** Lo que se dice de un cuerpo que no es `{ "effect": "<id>" }`. */
-const BAD_BODY = 'el cuerpo debe ser un objeto JSON con el campo `effect` y ninguno más';
+const BAD_BODY = 'the body must be a JSON object with the `effect` field and no other';
 
 /** Lo que se dice de un cuerpo de la ruta de valores que no es JSON. */
-const BAD_VALUES_BODY = 'el cuerpo debe ser un objeto JSON con todos los valores del efecto activo';
+const BAD_VALUES_BODY = 'the body must be a JSON object with all the values of the active effect';
 
 /** La ruta de los valores de una tira (decisión 4 del change strip-effect-values). */
 const VALUES_ROUTE = '/api/strips/:stripId/values';
@@ -155,7 +158,7 @@ const INTENSITY_ROUTE = '/api/intensity';
 
 /** Lo que se dice de un cuerpo que no es `{ "intensity": <0..1> }`. */
 const BAD_INTENSITY_BODY =
-  'el cuerpo debe ser un objeto JSON con el campo `intensity`, un número de 0 a 1, y ninguno más';
+  'the body must be a JSON object with the `intensity` field, a number from 0 to 1, and no other';
 
 /** Lo que se dice de un cuerpo con un tipo que no es JSON (`415`). */
 const UNSUPPORTED_BODY = 'the body must be JSON (Content-Type: application/json)';
@@ -199,7 +202,7 @@ function describeBadRequest(body: unknown): string {
     return BAD_BODY;
   }
   const allowed = EFFECT_CATALOG.map((effect) => `\`${effect.id}\``).join(', ');
-  return `«${field[1]}» no es un efecto (hay: ${allowed})`;
+  return `"${field[1]}" is not an effect (available: ${allowed})`;
 }
 
 /** La tira `stripId` como la ven los paneles. Solo se pide de una tira que el búfer conoce. */
@@ -293,11 +296,11 @@ function apiPlugin(strips: PanelStrips | undefined, intensity: PanelIntensity | 
         const { effect } = request.body;
         const result = strips?.setEffect(stripId, effect) ?? 'unknown-strip';
         if (result === 'unknown-strip') {
-          void reply.code(404).send({ message: `la tira «${stripId}» no existe` });
+          void reply.code(404).send({ message: `strip "${stripId}" does not exist` });
           return;
         }
         if (result === 'needs-audio-source') {
-          const message = `la tira «${stripId}», efecto \`${effect}\`: ${NEEDS_AUDIO_SOURCE}`;
+          const message = `strip "${stripId}", effect \`${effect}\`: ${NEEDS_AUDIO_SOURCE}`;
           void reply.code(409).send({ message });
           return;
         }
@@ -337,12 +340,12 @@ function apiPlugin(strips: PanelStrips | undefined, intensity: PanelIntensity | 
         const { stripId } = request.params;
         const result = strips?.setValues(stripId, request.body) ?? 'unknown-strip';
         if (result === 'unknown-strip') {
-          void reply.code(404).send({ message: `la tira «${stripId}» no existe` });
+          void reply.code(404).send({ message: `strip "${stripId}" does not exist` });
           return;
         }
         const strip = stripState(strips, stripId);
         if (typeof result === 'object') {
-          const message = `la tira «${stripId}», efecto \`${strip.effect}\`: ${result.invalid}`;
+          const message = `strip "${stripId}", effect \`${strip.effect}\`: ${result.invalid}`;
           void reply.code(400).send({ message });
           return;
         }

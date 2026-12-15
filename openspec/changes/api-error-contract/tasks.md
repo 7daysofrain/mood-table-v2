@@ -36,7 +36,7 @@
   `packages/engine/src/core/control.test.ts`. Los de arranque (`config-file.test.ts`,
   `restore.test.ts`) no se tocan.
   Verificar: fallan solo los tests cambiados.
-- [ ] 1.4 Los mensajes, en inglés, donde están (decisión 3): las constantes y los mensajes de las rutas
+- [x] 1.4 Los mensajes, en inglés, donde están (decisión 3): las constantes y los mensajes de las rutas
   en `server.ts`, y `describeError` e `invalidReason` en `core/control.ts`. En `docs/api.md`, los
   ejemplos de `message` de la tabla de errores y el mensaje del cuerpo de valores sin objeto JSON, en
   inglés.
