@@ -1175,6 +1175,45 @@ describe('el contrato de errores de la API', () => {
     expect(control.intensity()).toBe(0.4);
   });
 
+  it.each([
+    ['un JSON roto', '{bad', 400, 'the body is not valid JSON'],
+    ['de más de 1 MiB', JSON.stringify({ x: 'x'.repeat(2 ** 20) }), 413, 'the body is larger than 1 MiB'],
+  ] as const)(
+    'una ruta de la API que no existe, con un cuerpo %s, responde con solo { message }',
+    async (_name, payload, status, message) => {
+      const { app } = await intensityApi();
+
+      const response = await app.inject({
+        method: 'PUT',
+        url: '/api/nada',
+        headers: { 'content-type': 'application/json' },
+        payload,
+      });
+
+      expect(response.statusCode).toBe(status);
+      expect(response.json()).toEqual({ message });
+    },
+  );
+
+  it('una URL de la API mal codificada responde 400 con solo { message }', async () => {
+    const { app, control } = await apiWith(demo, true);
+
+    const response = await putEffect(app, '%zz', '{"effect":"breathing"}');
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toEqual({ message: 'the URL is not valid' });
+    expect(control.slot(0).effect).toBe('energy');
+  });
+
+  it('lo que no es la API no cambia: una URL mal codificada da el 400 de Fastify', async () => {
+    const { app } = await intensityApi();
+
+    const response = await app.inject({ method: 'GET', url: '/%zz' });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({ code: 'FST_ERR_BAD_URL', statusCode: 400 });
+  });
+
   it('lo que no es la API no cambia: /audio sin fichero sigue en texto plano', async () => {
     const { app } = await intensityApi();
 

@@ -42,3 +42,15 @@
   inglés.
   Verificar: los tests de 1.3 pasan; `pnpm test` entero en verde (también `config-file.test.ts` y
   `restore.test.ts`, que siguen en español), y `docs/openapi.yaml` no cambia.
+
+> **Hallazgos de `/opsx:verify`** (antes del archivo): en una ruta de la API que no existe, un cuerpo
+> JSON roto o de más de 1 MiB, y una URL de la API mal codificada, salían con el formato de Fastify.
+> Entran en el requisito (todo `4xx` bajo `/api/`): decisiones 5 y 6 de `design.md`.
+
+- [x] 1.5 **(test en rojo)** En `server.test.ts`: `PUT /api/nada` con un JSON roto (`400`) y con un
+  cuerpo de más de 1 MiB (`413`), y `PUT /api/strips/%zz/effect` (`400`), con solo `{ message }`; una
+  URL mal codificada fuera de la API (`GET /%zz`) sigue con el `400` de Fastify.
+  Verificar: fallan los tres de la API; el de fuera, en verde.
+- [ ] 1.6 Un `setErrorHandler` en la raíz que da forma a los `4xx` de la API que no llegan al plugin
+  (decisión 5), y `frameworkErrors` en `Fastify()` para las URL mal codificadas (decisión 6).
+  Verificar: los tests de 1.5 pasan, y `pnpm test` entero en verde.
