@@ -51,6 +51,6 @@
   cuerpo de más de 1 MiB (`413`), y `PUT /api/strips/%zz/effect` (`400`), con solo `{ message }`; una
   URL mal codificada fuera de la API (`GET /%zz`) sigue con el `400` de Fastify.
   Verificar: fallan los tres de la API; el de fuera, en verde.
-- [ ] 1.6 Un `setErrorHandler` en la raíz que da forma a los `4xx` de la API que no llegan al plugin
+- [x] 1.6 Un `setErrorHandler` en la raíz que da forma a los `4xx` de la API que no llegan al plugin
   (decisión 5), y `frameworkErrors` en `Fastify()` para las URL mal codificadas (decisión 6).
   Verificar: los tests de 1.5 pasan, y `pnpm test` entero en verde.

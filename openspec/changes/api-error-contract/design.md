@@ -45,15 +45,19 @@ no cambie.
   (registra una ruta por fichero al arrancar, y un panel reconstruido con el motor en marcha dejaría de
   servirse).
 
-### 2. El `413` y el `415`, en el manejador de errores de la API
+### 2. El `413` y el `415`, en un manejador de errores de la raíz
 
-El `setErrorHandler` del plugin, que ya responde los `400`, responde también el `413` y el `415` con su
-`message`, y sigue relanzando lo demás (los `5xx`). No se pasa el `message` de Fastify: está escrito
-para quien programa Fastify, no para quien llama a la API, y menciona códigos internos.
+El `setErrorHandler` del plugin de la API sigue respondiendo solo los `400` de sus rutas, con lo que
+pide cada una, y deja subir lo demás. Un `setErrorHandler` en la raíz (`apiError`) responde los `4xx`
+de una ruta bajo `/api/` con `{ message }`, y deja los `5xx` y lo que no es API al manejador por
+defecto. No se pasa el `message` de Fastify cuando hay uno nuestro: está escrito para quien programa
+Fastify, no para quien llama a la API.
 
 - `415`: `the body must be JSON (Content-Type: application/json)`.
 - `413`: `the body is larger than 1 MiB`. El límite es el de Fastify por defecto (`bodyLimit`, 1 MiB),
   que no cambia; el mensaje lo dice porque quien llama no lo conoce.
+- **Primero iban en el manejador del plugin**; se movieron a la raíz con la decisión 5, para que haya
+  un solo sitio que los responda.
 
 ### 3. Los mensajes, en inglés, en el mismo sitio que hoy
 
@@ -81,6 +85,20 @@ acento grave para los ids y campos del motor (`` `period` must be <= 20 ``), com
 > arranque y los logs los lee quien maneja la mesa. Las descripciones del OpenAPI son documentación y
 > siguen en español, como `docs/api.md`. `MOO-208`, change `api-error-contract`; decidido por el usuario
 > el 15-dic al clasificarla.
+
+### 5. Los `4xx` de una ruta de la API que no existe *(hallazgo de `/opsx:verify`)*
+
+Fastify lee el cuerpo antes de saber que la ruta no existe. En `PUT /api/nada`, un JSON roto da un
+`400` y un cuerpo de más de 1 MiB un `413`, y los dos se lanzan en el contexto de la raíz, no en el del
+plugin. Los recoge `apiError` (decisión 2): un cuerpo que no es JSON se dice
+`the body is not valid JSON`, y cualquier otro `4xx` de Fastify bajo `/api/`, con su propio mensaje,
+que ya está en inglés.
+
+### 6. Una URL mal codificada *(hallazgo de `/opsx:verify`)*
+
+Una URL como `/api/strips/%zz/effect` falla antes de buscar la ruta (`FST_ERR_BAD_URL`) y no pasa por
+ningún manejador de errores. Fastify la deja en manos de `frameworkErrors`, una opción de `Fastify()`:
+si la ruta es de la API responde `400` con `the URL is not valid`; si no, como Fastify por defecto.
 
 ## Risks / Trade-offs
 

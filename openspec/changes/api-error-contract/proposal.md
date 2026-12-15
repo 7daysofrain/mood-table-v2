@@ -16,10 +16,11 @@ ya están en inglés (D52).
 
 ## What Changes
 
-- **Todos los errores de la API responden `{ "message": "…" }`**, también:
+- **Todos los errores `4xx` de la API responden `{ "message": "…" }`**, también:
   - el **404** de una ruta bajo `/api/` que no existe, con cualquier método;
   - el **415** de un cuerpo con un `Content-Type` que la API no acepta;
-  - el **413** de un cuerpo de más de 1 MiB (el límite de Fastify, que no cambia).
+  - el **413** de un cuerpo de más de 1 MiB (el límite de Fastify, que no cambia);
+  - el **400** de una URL mal codificada, y los de una ruta que no existe con un cuerpo que no es JSON.
 - **Los mensajes de error de la API pasan a inglés** (D150): los de los 400, 404 y 409 de hoy, el
   detalle de por qué unos valores no cumplen el esquema del efecto activo y los nuevos. La tabla de
   errores de `docs/api.md` se pone al día, con los ejemplos en inglés y las filas nuevas.

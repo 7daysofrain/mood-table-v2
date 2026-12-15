@@ -67,7 +67,7 @@ Respuesta `200`: la intensidad aplicada.
 { "intensity": 0.4 }
 ```
 
-Todo error de una ruta bajo `/api/` responde `{ "message": "…" }` y nada más, con el mensaje en inglés (D150), sin cambiar nada, también los que no son de ninguna ruta (los tres últimos de la tabla). Lo que no es API (el panel, el visor y `/audio`) no sigue este contrato:
+Todo error `4xx` de una ruta bajo `/api/` responde `{ "message": "…" }` y nada más, con el mensaje en inglés (D150), sin cambiar nada, también los que no son de ninguna ruta (los cuatro últimos de la tabla). Los `5xx` son fallos del motor y no siguen este contrato, como tampoco lo que no es API (el panel, el visor y `/audio`):
 
 | Código | Ruta | Cuándo | Ejemplo de `message` |
 |---|---|---|---|
@@ -79,5 +79,6 @@ Todo error de una ruta bajo `/api/` responde `{ "message": "…" }` y nada más,
 | `404` | Cualquiera bajo `/api/` | La ruta no existe, con ese método | the API has no route PUT /api/strips |
 | `415` | Todas | El cuerpo no es JSON (`Content-Type` distinto de `application/json`) | the body must be JSON (Content-Type: application/json) |
 | `413` | Todas | El cuerpo pasa de 1 MiB | the body is larger than 1 MiB |
+| `400` | Cualquiera bajo `/api/` | La URL está mal codificada (`%zz`), o el cuerpo de una ruta que no existe no es JSON | the URL is not valid · the body is not valid JSON |
 
 **Estado y frames del visor (WebSocket).** Lo que el motor cuenta al panel (los frames, la fuente de audio y su nivel, las tiras con su efecto activo y sus valores, la intensidad) no va por la API HTTP, sino por un WebSocket con mensajes binarios. Su formato, byte a byte, está en [`docs/instructions/viewer-protocol.md`](instructions/viewer-protocol.md).

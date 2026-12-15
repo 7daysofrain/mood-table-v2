@@ -1132,7 +1132,7 @@ describe('la intensidad que recibe cada panel', () => {
   });
 });
 
-// Requisito «Todos los errores de la API responden `{ message }`» del change api-error-contract.
+// Requisito «Los errores 4xx de la API responden `{ message }`» del change api-error-contract.
 describe('el contrato de errores de la API', () => {
   it.each([
     ['PUT', '/api/strips', 'the API has no route PUT /api/strips'],
