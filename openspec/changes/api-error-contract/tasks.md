@@ -30,7 +30,7 @@
   una ruta que no existe, `415` y `413`) y la frase del contrato, que pasa a decir que vale para toda
   ruta bajo `/api/`.
   Verificar: los tests de 1.1 pasan.
-- [ ] 1.3 **(test en rojo)** Los mensajes de los tests que ya existen, en inglés: los de la API en
+- [x] 1.3 **(test en rojo)** Los mensajes de los tests que ya existen, en inglés: los de la API en
   `server.test.ts` (efecto que no existe, tira que no existe, efecto reactivo sin fuente de audio,
   cuerpos no válidos de cada ruta, valores fuera de esquema) y los de `invalidReason` en
   `packages/engine/src/core/control.test.ts`. Los de arranque (`config-file.test.ts`,

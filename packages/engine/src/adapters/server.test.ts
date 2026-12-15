@@ -612,7 +612,7 @@ describe('la API: cambiar el efecto de una tira', () => {
     const response = await putEffect(app, 'luces', '{"effect":"breathing"}');
 
     expect(response.statusCode).toBe(404);
-    expect(response.json()).toEqual({ message: 'la tira «luces» no existe' });
+    expect(response.json()).toEqual({ message: 'strip "luces" does not exist' });
   });
 
   it('con un efecto que no existe, responde 400 con { message } y la tira no cambia', async () => {
@@ -622,7 +622,7 @@ describe('la API: cambiar el efecto de una tira', () => {
 
     expect(response.statusCode).toBe(400);
     expect(response.json()).toEqual({
-      message: '«strobe» no es un efecto (hay: `breathing`, `spectrum`, `scroll`, `energy`)',
+      message: '"strobe" is not an effect (available: `breathing`, `spectrum`, `scroll`, `energy`)',
     });
     expect(control.slot(0).effect).toBe('energy');
   });
@@ -639,7 +639,7 @@ describe('la API: cambiar el efecto de una tira', () => {
 
     expect(response.statusCode).toBe(400);
     expect(response.json()).toEqual({
-      message: 'el cuerpo debe ser un objeto JSON con el campo `effect` y ninguno más',
+      message: 'the body must be a JSON object with the `effect` field and no other',
     });
     expect(control.slot(0).effect).toBe('energy');
   });
@@ -653,7 +653,7 @@ describe('la API: cambiar el efecto de una tira', () => {
 
       expect(response.statusCode).toBe(409);
       expect(response.json()).toEqual({
-        message: `la tira «demo», efecto \`${effect}\`: necesita una fuente de audio`,
+        message: `strip "demo", effect \`${effect}\`: needs an audio source`,
       });
       expect(control.slot(0).effect).toBe('breathing');
     },
@@ -710,19 +710,19 @@ describe('la API: cambiar los valores de una tira', () => {
       'un periodo fuera de rango',
       breathingDemo,
       '{"color":"#FFA957","period":25}',
-      'la tira «demo», efecto `breathing`: `period` debe ser <= 20',
+      'strip "demo", effect `breathing`: `period` must be <= 20',
     ],
     [
       'un campo de más',
       breathingDemo,
       '{"color":"#FFA957","period":7,"speed":2}',
-      'la tira «demo», efecto `breathing`: no declara `speed`',
+      'strip "demo", effect `breathing`: unknown `speed`',
     ],
     [
       'los valores de la respiración en una tira con energía',
       demo,
       '{"color":"#FFA957","period":7}',
-      'la tira «demo», efecto `energy`: no declara `color`, `period`',
+      'strip "demo", effect `energy`: unknown `color`, `period`',
     ],
   ])('con %s, responde 400 con { message } y la tira no cambia', async (_name, strip, body, message) => {
     const { app, control } = await apiWith(strip, true);
@@ -742,7 +742,7 @@ describe('la API: cambiar los valores de una tira', () => {
 
     expect(response.statusCode).toBe(400);
     expect(response.json()).toEqual({
-      message: 'el cuerpo debe ser un objeto JSON con todos los valores del efecto activo',
+      message: 'the body must be a JSON object with all the values of the active effect',
     });
   });
 
@@ -752,7 +752,7 @@ describe('la API: cambiar los valores de una tira', () => {
     const response = await putValues(app, 'luces', '{"color":"#FFA957","period":7}');
 
     expect(response.statusCode).toBe(404);
-    expect(response.json()).toEqual({ message: 'la tira «luces» no existe' });
+    expect(response.json()).toEqual({ message: 'strip "luces" does not exist' });
   });
 
   it('al volver a la respiración, el cambio de efecto responde 200 con los valores que dejó', async () => {
@@ -1032,7 +1032,7 @@ describe('la API: cambiar la intensidad', () => {
 
     expect(response.statusCode).toBe(400);
     expect(response.json()).toEqual({
-      message: 'el cuerpo debe ser un objeto JSON con el campo `intensity`, un número de 0 a 1, y ninguno más',
+      message: 'the body must be a JSON object with the `intensity` field, a number from 0 to 1, and no other',
     });
     expect(control.intensity()).toBe(0.4);
   });

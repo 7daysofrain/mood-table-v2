@@ -204,12 +204,12 @@ describe('el búfer de control', () => {
     });
 
     it.each([
-      ['un periodo fuera de rango', 'b', { color: '#FFA957', period: 25 }, '`period` debe ser <= 20'],
-      ['un campo de más', 'b', { ...BLUE, speed: 2 }, 'no declara `speed`'],
-      ['un valor que falta', 'b', { color: '#2040FF' }, 'falta `period`'],
-      ['un color que no es #RRGGBB', 'b', { color: 'azul', period: 7 }, '`color` no tiene el formato'],
-      ['los valores de otro efecto', 'a', BLUE, 'no declara `color`, `period`'],
-      ['algo que no es un objeto', 'b', 7, 'los valores deben ser un objeto'],
+      ['un periodo fuera de rango', 'b', { color: '#FFA957', period: 25 }, '`period` must be <= 20'],
+      ['un campo de más', 'b', { ...BLUE, speed: 2 }, 'unknown `speed`'],
+      ['un valor que falta', 'b', { color: '#2040FF' }, 'missing `period`'],
+      ['un color que no es #RRGGBB', 'b', { color: 'azul', period: 7 }, '`color` does not match the format'],
+      ['los valores de otro efecto', 'a', BLUE, 'unknown `color`, `period`'],
+      ['algo que no es un objeto', 'b', 7, 'the values must be an object'],
     ])('%s da invalid con su motivo y no toca la tira', (_name, id, values, reason) => {
       const { control, notices } = twoStrips();
       const index = id === 'a' ? 0 : 1;
