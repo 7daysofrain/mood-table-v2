@@ -51,7 +51,12 @@ import {
   type StripsMessage,
   type StripState,
 } from '@moodtable/shared';
-import Fastify, { type FastifyError, type FastifyInstance } from 'fastify';
+import Fastify, {
+  type FastifyError,
+  type FastifyInstance,
+  type FastifyReply,
+  type FastifyRequest,
+} from 'fastify';
 import Type from 'typebox';
 
 import type { Commands } from '../core/control.ts';
@@ -133,14 +138,17 @@ export const AUDIO_PATH = '/audio';
 /** Ruta del OpenAPI de la API, generado de los esquemas de sus rutas. */
 export const OPENAPI_PATH = '/api/openapi.json';
 
-/** Lo que se dice de un efecto reactivo sin fuente de audio, como en el fichero (decisión 5). */
-const NEEDS_AUDIO_SOURCE = 'necesita una fuente de audio';
+/**
+ * Lo que se dice de un efecto reactivo sin fuente de audio. Lo mismo que dice el fichero al arrancar
+ * (decisión 5), pero en inglés: la API está en inglés y el arranque en español (D150).
+ */
+const NEEDS_AUDIO_SOURCE = 'needs an audio source';
 
 /** Lo que se dice de un cuerpo que no es `{ "effect": "<id>" }`. */
-const BAD_BODY = 'el cuerpo debe ser un objeto JSON con el campo `effect` y ninguno más';
+const BAD_BODY = 'the body must be a JSON object with the `effect` field and no other';
 
 /** Lo que se dice de un cuerpo de la ruta de valores que no es JSON. */
-const BAD_VALUES_BODY = 'el cuerpo debe ser un objeto JSON con todos los valores del efecto activo';
+const BAD_VALUES_BODY = 'the body must be a JSON object with all the values of the active effect';
 
 /** La ruta de los valores de una tira (decisión 4 del change strip-effect-values). */
 const VALUES_ROUTE = '/api/strips/:stripId/values';
@@ -150,7 +158,84 @@ const INTENSITY_ROUTE = '/api/intensity';
 
 /** Lo que se dice de un cuerpo que no es `{ "intensity": <0..1> }`. */
 const BAD_INTENSITY_BODY =
-  'el cuerpo debe ser un objeto JSON con el campo `intensity`, un número de 0 a 1, y ninguno más';
+  'the body must be a JSON object with the `intensity` field, a number from 0 to 1, and no other';
+
+/** Lo que se dice de un cuerpo con un tipo que no es JSON (`415`). */
+const UNSUPPORTED_BODY = 'the body must be JSON (Content-Type: application/json)';
+
+/** Lo que se dice de un cuerpo de más de 1 MiB, el límite de Fastify por defecto (`413`). */
+const BODY_TOO_LARGE = 'the body is larger than 1 MiB';
+
+/** Si `path`, una ruta sin la *query*, es de la API: `/api` o lo que cuelga de `/api/`. */
+function isApiPath(path: string): boolean {
+  return path === '/api' || path.startsWith('/api/');
+}
+
+/** Lo que se dice de un cuerpo que no es JSON aunque lo diga su `Content-Type`. */
+const INVALID_JSON = 'the body is not valid JSON';
+
+/** Lo que se dice de una URL mal codificada, como `/api/strips/%zz/effect`. */
+const BAD_URL = 'the URL is not valid';
+
+/** La ruta de una petición, sin la *query*. */
+function pathOf(request: FastifyRequest): string {
+  const [path = ''] = request.url.split('?');
+  return path;
+}
+
+/** El mensaje de un `4xx` de la API que no escribe ninguna ruta: el de Fastify, en nuestras palabras. */
+function clientErrorMessage(error: FastifyError): string {
+  if (error.statusCode === 413) return BODY_TOO_LARGE;
+  if (error.statusCode === 415) return UNSUPPORTED_BODY;
+  if (error.code === 'FST_ERR_BAD_URL') return BAD_URL;
+  // `String`: un error que no es de Fastify puede no traer `code`.
+  if (String(error.code).startsWith('FST_ERR_CTP_')) return INVALID_JSON;
+  return error.message;
+}
+
+/**
+ * Los `4xx` de la API que no llegan al manejador de su plugin, o que este deja subir: el `413` y el
+ * `415`, y los de una ruta que no existe, cuyo cuerpo Fastify lee antes de saber que no existe
+ * (decisiones 2 y 5 del change api-error-contract). Lo que no es API y los `5xx` siguen al manejador
+ * por defecto.
+ */
+function apiError(error: FastifyError, request: FastifyRequest, reply: FastifyReply): void {
+  const status = error.statusCode ?? 500;
+  if (!isApiPath(pathOf(request)) || status < 400 || status >= 500) throw error;
+  void reply.code(status).send({ message: clientErrorMessage(error) });
+}
+
+/**
+ * Los errores de Fastify antes de buscar la ruta, como una URL mal codificada (decisión 6 del change
+ * api-error-contract). No pasan por los manejadores de errores: los de la API responden aquí, con
+ * `{ message }`, y los demás, como Fastify por defecto.
+ */
+function frameworkError(error: FastifyError, request: FastifyRequest, reply: FastifyReply): void {
+  if (isApiPath(pathOf(request))) {
+    void reply.code(error.statusCode ?? 400).send({ message: clientErrorMessage(error) });
+    return;
+  }
+  void reply.send(error);
+}
+
+/**
+ * El `404` de una ruta que no existe. Va en la raíz y no en el plugin de la API: el comodín del
+ * panel (`@fastify/static`) se queda con los `GET` que no son de nadie y, si no hay fichero, los
+ * manda aquí (decisión 1 del change api-error-contract). Lo que no es API responde como Fastify por
+ * defecto.
+ */
+function notFound(request: FastifyRequest, reply: FastifyReply): void {
+  const path = pathOf(request);
+  if (isApiPath(path)) {
+    void reply.code(404).send({ message: `the API has no route ${request.method} ${path}` });
+    return;
+  }
+  void reply.code(404).send({
+    message: `Route ${request.method}:${request.url} not found`,
+    error: 'Not Found',
+    statusCode: 404,
+  });
+}
 
 /**
  * El mensaje de un `400`: si el cuerpo tiene la forma buena, lo que falla es el efecto, y se dicen
@@ -164,7 +249,7 @@ function describeBadRequest(body: unknown): string {
     return BAD_BODY;
   }
   const allowed = EFFECT_CATALOG.map((effect) => `\`${effect.id}\``).join(', ');
-  return `«${field[1]}» no es un efecto (hay: ${allowed})`;
+  return `"${field[1]}" is not an effect (available: ${allowed})`;
 }
 
 /** La tira `stripId` como la ven los paneles. Solo se pide de una tira que el búfer conoce. */
@@ -211,7 +296,9 @@ function apiPlugin(strips: PanelStrips | undefined, intensity: PanelIntensity | 
     const api = plugin
       .setValidatorCompiler(TypeBoxValidatorCompiler)
       .withTypeProvider<TypeBoxTypeProvider>();
-    // Los 400 (un JSON roto o que no cumple el esquema) responden `{ message }`, como los demás.
+    // Los 400 de una ruta (un JSON roto o que no cumple el esquema) responden `{ message }`, con lo
+    // que pide esa ruta. Lo demás sube al manejador de la raíz, `apiError` (decisión 2 del change
+    // api-error-contract).
     api.setErrorHandler((error: FastifyError, request, reply) => {
       if (error.statusCode !== 400) throw error;
       const message = badRequestMessage(request.routeOptions.url, request.body);
@@ -245,11 +332,11 @@ function apiPlugin(strips: PanelStrips | undefined, intensity: PanelIntensity | 
         const { effect } = request.body;
         const result = strips?.setEffect(stripId, effect) ?? 'unknown-strip';
         if (result === 'unknown-strip') {
-          void reply.code(404).send({ message: `la tira «${stripId}» no existe` });
+          void reply.code(404).send({ message: `strip "${stripId}" does not exist` });
           return;
         }
         if (result === 'needs-audio-source') {
-          const message = `la tira «${stripId}», efecto \`${effect}\`: ${NEEDS_AUDIO_SOURCE}`;
+          const message = `strip "${stripId}", effect \`${effect}\`: ${NEEDS_AUDIO_SOURCE}`;
           void reply.code(409).send({ message });
           return;
         }
@@ -289,12 +376,12 @@ function apiPlugin(strips: PanelStrips | undefined, intensity: PanelIntensity | 
         const { stripId } = request.params;
         const result = strips?.setValues(stripId, request.body) ?? 'unknown-strip';
         if (result === 'unknown-strip') {
-          void reply.code(404).send({ message: `la tira «${stripId}» no existe` });
+          void reply.code(404).send({ message: `strip "${stripId}" does not exist` });
           return;
         }
         const strip = stripState(strips, stripId);
         if (typeof result === 'object') {
-          const message = `la tira «${stripId}», efecto \`${strip.effect}\`: ${result.invalid}`;
+          const message = `strip "${stripId}", effect \`${strip.effect}\`: ${result.invalid}`;
           void reply.code(400).send({ message });
           return;
         }
@@ -344,7 +431,7 @@ export async function buildServer({
   strips,
   intensity,
 }: AppOptions): Promise<EngineApp> {
-  const app = Fastify();
+  const app = Fastify({ frameworkErrors: frameworkError });
   // El OpenAPI solo describe las rutas con etiqueta: la API, no el panel, el visor ni el audio.
   await app.register(fastifySwagger, {
     openapi: {
@@ -387,6 +474,8 @@ export async function buildServer({
     const body = Buffer.from(audioBytes.buffer, audioBytes.byteOffset, audioBytes.byteLength);
     return reply.type('audio/wav').send(body);
   });
+  app.setNotFoundHandler(notFound);
+  app.setErrorHandler(apiError);
   await app.register(apiPlugin(strips, intensity));
   app.get(OPENAPI_PATH, () => app.swagger());
 

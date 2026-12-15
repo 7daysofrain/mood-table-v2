@@ -144,24 +144,24 @@ function fieldNames(names: unknown): string {
   return Array.isArray(names) ? names.map((name) => `\`${String(name)}\``).join(', ') : '';
 }
 
-/** Un error de TypeBox, en castellano y sin la jerga de JSON Schema. */
+/** Un error de TypeBox, en inglés, como los mensajes de la API (D150), sin la jerga de JSON Schema. */
 function describeError(error: { keyword: string; instancePath: string; params: object }): string {
   const params = error.params as Record<string, unknown>;
   const field = `\`${error.instancePath.slice(1)}\``;
   switch (error.keyword) {
     case 'required':
-      return `falta ${fieldNames(params.requiredProperties)}`;
+      return `missing ${fieldNames(params.requiredProperties)}`;
     case 'additionalProperties':
-      return `no declara ${fieldNames(params.additionalProperties)}`;
+      return `unknown ${fieldNames(params.additionalProperties)}`;
     case 'minimum':
     case 'maximum':
     case 'exclusiveMinimum':
     case 'exclusiveMaximum':
-      return `${field} debe ser ${String(params.comparison)} ${String(params.limit)}`;
+      return `${field} must be ${String(params.comparison)} ${String(params.limit)}`;
     case 'pattern':
-      return `${field} no tiene el formato \`${String(params.pattern)}\``;
+      return `${field} does not match the format \`${String(params.pattern)}\``;
     default:
-      return `${field} no es válido`;
+      return `${field} is not valid`;
   }
 }
 
@@ -172,7 +172,7 @@ function describeError(error: { keyword: string; instancePath: string; params: o
 function invalidReason(schema: TSchema, values: unknown): string | undefined {
   if (Value.Check(schema, values)) return undefined;
   if (typeof values !== 'object' || values === null || Array.isArray(values)) {
-    return 'los valores deben ser un objeto';
+    return 'the values must be an object';
   }
   return Value.Errors(schema, values)
     .filter((error) => error.keyword !== 'boolean')

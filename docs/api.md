@@ -67,14 +67,18 @@ Respuesta `200`: la intensidad aplicada.
 { "intensity": 0.4 }
 ```
 
-Los errores responden `{ "message": "…" }`, sin cambiar nada:
+Todo error `4xx` de una ruta bajo `/api/` responde `{ "message": "…" }` y nada más, con el mensaje en inglés (D150), sin cambiar nada, también los que no son de ninguna ruta (los cuatro últimos de la tabla). Los `5xx` son fallos del motor y no siguen este contrato, como tampoco lo que no es API (el panel, el visor y `/audio`):
 
 | Código | Ruta | Cuándo | Ejemplo de `message` |
 |---|---|---|---|
-| `400` | `effect` | El cuerpo no es `{ "effect": "<id>" }` o el efecto no existe | «strobe» no es un efecto (hay: `breathing`, `spectrum`, `scroll`, `energy`) |
-| `400` | `values` | El cuerpo no es un objeto JSON, o los valores no cumplen el esquema del efecto activo: falta uno, sobra uno o está fuera de rango (D86). Sin objeto JSON, el mensaje es «el cuerpo debe ser un objeto JSON con todos los valores del efecto activo» | la tira «demo», efecto `breathing`: `period` debe ser <= 20 |
-| `400` | `intensity` | El cuerpo no es `{ "intensity": <número de 0 a 1> }`: falta, sobra un campo, no es un número o está fuera de rango | el cuerpo debe ser un objeto JSON con el campo `intensity`, un número de 0 a 1, y ninguno más |
-| `404` | `effect` y `values` | La tira no existe | la tira «luces» no existe |
-| `409` | `effect` | El efecto es reactivo y el instrumento no tiene fuente de audio (D80) | la tira «demo», efecto `energy`: necesita una fuente de audio |
+| `400` | `effect` | El cuerpo no es `{ "effect": "<id>" }` o el efecto no existe | "strobe" is not an effect (available: `breathing`, `spectrum`, `scroll`, `energy`) |
+| `400` | `values` | El cuerpo no es un objeto JSON, o los valores no cumplen el esquema del efecto activo: falta uno, sobra uno o está fuera de rango (D86). Sin objeto JSON, el mensaje es «the body must be a JSON object with all the values of the active effect» | strip "demo", effect `breathing`: `period` must be <= 20 |
+| `400` | `intensity` | El cuerpo no es `{ "intensity": <número de 0 a 1> }`: falta, sobra un campo, no es un número o está fuera de rango | the body must be a JSON object with the `intensity` field, a number from 0 to 1, and no other |
+| `404` | `effect` y `values` | La tira no existe | strip "luces" does not exist |
+| `409` | `effect` | El efecto es reactivo y el instrumento no tiene fuente de audio (D80) | strip "demo", effect `energy`: needs an audio source |
+| `404` | Cualquiera bajo `/api/` | La ruta no existe, con ese método | the API has no route PUT /api/strips |
+| `415` | Todas | El cuerpo no es JSON (`Content-Type` distinto de `application/json`) | the body must be JSON (Content-Type: application/json) |
+| `413` | Todas | El cuerpo pasa de 1 MiB | the body is larger than 1 MiB |
+| `400` | Cualquiera bajo `/api/` | La URL está mal codificada (`%zz`), o el cuerpo de una ruta que no existe no es JSON | the URL is not valid · the body is not valid JSON |
 
 **Estado y frames del visor (WebSocket).** Lo que el motor cuenta al panel (los frames, la fuente de audio y su nivel, las tiras con su efecto activo y sus valores, la intensidad) no va por la API HTTP, sino por un WebSocket con mensajes binarios. Su formato, byte a byte, está en [`docs/instructions/viewer-protocol.md`](instructions/viewer-protocol.md).

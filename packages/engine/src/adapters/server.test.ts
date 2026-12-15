@@ -612,7 +612,7 @@ describe('la API: cambiar el efecto de una tira', () => {
     const response = await putEffect(app, 'luces', '{"effect":"breathing"}');
 
     expect(response.statusCode).toBe(404);
-    expect(response.json()).toEqual({ message: 'la tira «luces» no existe' });
+    expect(response.json()).toEqual({ message: 'strip "luces" does not exist' });
   });
 
   it('con un efecto que no existe, responde 400 con { message } y la tira no cambia', async () => {
@@ -622,7 +622,7 @@ describe('la API: cambiar el efecto de una tira', () => {
 
     expect(response.statusCode).toBe(400);
     expect(response.json()).toEqual({
-      message: '«strobe» no es un efecto (hay: `breathing`, `spectrum`, `scroll`, `energy`)',
+      message: '"strobe" is not an effect (available: `breathing`, `spectrum`, `scroll`, `energy`)',
     });
     expect(control.slot(0).effect).toBe('energy');
   });
@@ -639,7 +639,7 @@ describe('la API: cambiar el efecto de una tira', () => {
 
     expect(response.statusCode).toBe(400);
     expect(response.json()).toEqual({
-      message: 'el cuerpo debe ser un objeto JSON con el campo `effect` y ninguno más',
+      message: 'the body must be a JSON object with the `effect` field and no other',
     });
     expect(control.slot(0).effect).toBe('energy');
   });
@@ -653,7 +653,7 @@ describe('la API: cambiar el efecto de una tira', () => {
 
       expect(response.statusCode).toBe(409);
       expect(response.json()).toEqual({
-        message: `la tira «demo», efecto \`${effect}\`: necesita una fuente de audio`,
+        message: `strip "demo", effect \`${effect}\`: needs an audio source`,
       });
       expect(control.slot(0).effect).toBe('breathing');
     },
@@ -710,19 +710,19 @@ describe('la API: cambiar los valores de una tira', () => {
       'un periodo fuera de rango',
       breathingDemo,
       '{"color":"#FFA957","period":25}',
-      'la tira «demo», efecto `breathing`: `period` debe ser <= 20',
+      'strip "demo", effect `breathing`: `period` must be <= 20',
     ],
     [
       'un campo de más',
       breathingDemo,
       '{"color":"#FFA957","period":7,"speed":2}',
-      'la tira «demo», efecto `breathing`: no declara `speed`',
+      'strip "demo", effect `breathing`: unknown `speed`',
     ],
     [
       'los valores de la respiración en una tira con energía',
       demo,
       '{"color":"#FFA957","period":7}',
-      'la tira «demo», efecto `energy`: no declara `color`, `period`',
+      'strip "demo", effect `energy`: unknown `color`, `period`',
     ],
   ])('con %s, responde 400 con { message } y la tira no cambia', async (_name, strip, body, message) => {
     const { app, control } = await apiWith(strip, true);
@@ -742,7 +742,7 @@ describe('la API: cambiar los valores de una tira', () => {
 
     expect(response.statusCode).toBe(400);
     expect(response.json()).toEqual({
-      message: 'el cuerpo debe ser un objeto JSON con todos los valores del efecto activo',
+      message: 'the body must be a JSON object with all the values of the active effect',
     });
   });
 
@@ -752,7 +752,7 @@ describe('la API: cambiar los valores de una tira', () => {
     const response = await putValues(app, 'luces', '{"color":"#FFA957","period":7}');
 
     expect(response.statusCode).toBe(404);
-    expect(response.json()).toEqual({ message: 'la tira «luces» no existe' });
+    expect(response.json()).toEqual({ message: 'strip "luces" does not exist' });
   });
 
   it('al volver a la respiración, el cambio de efecto responde 200 con los valores que dejó', async () => {
@@ -1032,7 +1032,7 @@ describe('la API: cambiar la intensidad', () => {
 
     expect(response.statusCode).toBe(400);
     expect(response.json()).toEqual({
-      message: 'el cuerpo debe ser un objeto JSON con el campo `intensity`, un número de 0 a 1, y ninguno más',
+      message: 'the body must be a JSON object with the `intensity` field, a number from 0 to 1, and no other',
     });
     expect(control.intensity()).toBe(0.4);
   });
@@ -1129,5 +1129,110 @@ describe('la intensidad que recibe cada panel', () => {
     await closing.close();
 
     expect(watching).toBe(0);
+  });
+});
+
+// Requisito «Los errores 4xx de la API responden `{ message }`» del change api-error-contract.
+describe('el contrato de errores de la API', () => {
+  it.each([
+    ['PUT', '/api/strips', 'the API has no route PUT /api/strips'],
+    // El comodín del panel (`@fastify/static`) atrapa los GET antes que la API: decisión 1.
+    ['GET', '/api/nada?x=1', 'the API has no route GET /api/nada'],
+  ] as const)('%s %s responde 404 con solo { message }', async (method, url, message) => {
+    const { app } = await intensityApi();
+
+    const response = await app.inject({ method, url });
+
+    expect(response.statusCode).toBe(404);
+    expect(response.json()).toEqual({ message });
+  });
+
+  it('un cuerpo que no es JSON responde 415 con solo { message } y la tira no cambia', async () => {
+    const { app, control } = await apiWith(demo, true);
+
+    const response = await app.inject({
+      method: 'PUT',
+      url: '/api/strips/demo/effect',
+      headers: { 'content-type': 'application/xml' },
+      payload: '<effect>breathing</effect>',
+    });
+
+    expect(response.statusCode).toBe(415);
+    expect(response.json()).toEqual({
+      message: 'the body must be JSON (Content-Type: application/json)',
+    });
+    expect(control.slot(0).effect).toBe('energy');
+  });
+
+  it('un cuerpo de más de 1 MiB responde 413 con solo { message } y no cambia nada', async () => {
+    const { app, control } = await intensityApi();
+    control.setIntensity(0.4);
+
+    const response = await putIntensity(app, JSON.stringify({ intensity: 1, x: 'x'.repeat(2 ** 20) }));
+
+    expect(response.statusCode).toBe(413);
+    expect(response.json()).toEqual({ message: 'the body is larger than 1 MiB' });
+    expect(control.intensity()).toBe(0.4);
+  });
+
+  it.each([
+    ['un JSON roto', '{bad', 400, 'the body is not valid JSON'],
+    ['de más de 1 MiB', JSON.stringify({ x: 'x'.repeat(2 ** 20) }), 413, 'the body is larger than 1 MiB'],
+  ] as const)(
+    'una ruta de la API que no existe, con un cuerpo %s, responde con solo { message }',
+    async (_name, payload, status, message) => {
+      const { app } = await intensityApi();
+
+      const response = await app.inject({
+        method: 'PUT',
+        url: '/api/nada',
+        headers: { 'content-type': 'application/json' },
+        payload,
+      });
+
+      expect(response.statusCode).toBe(status);
+      expect(response.json()).toEqual({ message });
+    },
+  );
+
+  it('una URL de la API mal codificada responde 400 con solo { message }', async () => {
+    const { app, control } = await apiWith(demo, true);
+
+    const response = await putEffect(app, '%zz', '{"effect":"breathing"}');
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toEqual({ message: 'the URL is not valid' });
+    expect(control.slot(0).effect).toBe('energy');
+  });
+
+  it('lo que no es la API no cambia: una URL mal codificada da el 400 de Fastify', async () => {
+    const { app } = await intensityApi();
+
+    const response = await app.inject({ method: 'GET', url: '/%zz' });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({ code: 'FST_ERR_BAD_URL', statusCode: 400 });
+  });
+
+  it('lo que no es la API no cambia: /audio sin fichero sigue en texto plano', async () => {
+    const { app } = await intensityApi();
+
+    const response = await app.inject({ method: 'GET', url: '/audio' });
+
+    expect(response.statusCode).toBe(404);
+    expect(response.headers['content-type']).toMatch(/^text\/plain/);
+  });
+
+  it('lo que no es la API no cambia: una ruta del panel que no existe da el 404 de Fastify', async () => {
+    const { app } = await intensityApi();
+
+    const response = await app.inject({ method: 'GET', url: '/nada.js' });
+
+    expect(response.statusCode).toBe(404);
+    expect(response.json()).toEqual({
+      message: 'Route GET:/nada.js not found',
+      error: 'Not Found',
+      statusCode: 404,
+    });
   });
 });
