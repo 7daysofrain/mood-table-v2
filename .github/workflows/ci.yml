@@ -53,7 +53,7 @@ jobs:
       # Sin el secreto (PR desde un fork) no se analiza.
       - name: Análisis de SonarQube Cloud
         if: env.SONAR_TOKEN != ''
-        uses: SonarSource/sonarqube-scan-action@v8
+        uses: SonarSource/sonarqube-scan-action@v9
 
       # Dice a `sonar-issues` qué análisis esperar (`ceTaskUrl`), el servidor y el proyecto.
       - name: Guardar el informe del análisis
